@@ -296,7 +296,7 @@ function CardTab({ persona }: { persona: Persona }) {
   );
 }
 
-function LanguageFields({ persona, setSettings }: { persona: Persona; setSettings: Props["setSettings"] }) {
+export function LanguageFields({ persona, setSettings }: { persona: Persona; setSettings: Props["setSettings"] }) {
   const setPair = (patch: Partial<{ patientLang: string; doctorLang: string; local: string }>) =>
     setSettings((s) => {
       const cur = s.pairs[persona.id] || { patientLang: persona.language, doctorLang: persona.trip.doctorLanguage, local: persona.trip.country };

@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import DoctorCard from "./components/DoctorCard";
 import "./styles.css";
-import "./tandem.css";
 import "./focus.css";
 import "./refresh.css";
 

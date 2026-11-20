@@ -13,7 +13,6 @@
 
 /* ---------- background: one faint glow at the top, otherwise flat ---------- */
 .app::before { background: radial-gradient(90% 38% at 50% -6%, rgb(49 95 152 / 9%), transparent 70%), var(--bg); }
-[data-brand="tandem"].app::before { background: radial-gradient(90% 36% at 50% -8%, rgb(243 178 60 / 10%), transparent 70%), #0b2452; }
 
 /* ---------- the logo as a loading loop ---------- */
 .logo-loader { --ll: 26px; display: inline-grid; place-items: center; width: var(--ll); height: var(--ll); flex: none; color: var(--accent); }
@@ -62,11 +61,6 @@
 .picker-label { display: grid; min-width: 0; }
 .picker-label small { font-size: 13px; color: var(--ink-3); font-weight: 450; }
 .row .picker { margin-left: auto; }
-[data-brand="tandem"] .picker-btn { background: rgb(255 255 255 / 6%); box-shadow: inset 0 0 0 1.5px rgb(247 241 227 / 18%); }
-[data-brand="tandem"] .picker.inline .picker-btn { background: transparent; box-shadow: inset 0 0 0 1.5px var(--t-gold); color: var(--t-gold); }
-[data-brand="tandem"] .picker-list { background: #12336f; box-shadow: 0 0 0 1px rgb(247 241 227 / 14%), 0 18px 44px rgb(0 0 0 / 45%); }
-[data-brand="tandem"] .picker-list li.hi { background: rgb(247 241 227 / 8%); }
-[data-brand="tandem"] .picker-list li .icon { color: var(--t-gold); }
 
 /* ---------- the mic: state shown by size, motion and colour, not a caption ---------- */
 .orb-label { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
@@ -87,50 +81,33 @@
 .orb.error .orb-ring { background: transparent; }
 @keyframes orbShake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 .orb-next { position: absolute; top: 2px; right: 0; z-index: 2; display: grid; place-items: center; padding: 3px; border-radius: 8px; background: var(--panel-solid); box-shadow: 0 1px 4px rgb(23 36 58 / 22%); animation: flagPop .45s cubic-bezier(.3, 1.6, .5, 1) both; }
-[data-brand="tandem"] .orb.listening .orb-core { background: var(--t-gold); }
-[data-brand="tandem"] .orb.speech .orb-core { background: var(--who); color: var(--t-navy); }
-[data-brand="tandem"] .orb.who-clinician { --who: var(--t-sky); }
-[data-brand="tandem"] .orb.muted .orb-core, [data-brand="tandem"] .orb.paused .orb-core { background: transparent; color: var(--t-cream); box-shadow: inset 0 0 0 2.5px rgb(247 241 227 / 45%); }
-[data-brand="tandem"] .orb-ring { background: color-mix(in srgb, var(--who) 18%, transparent); }
-[data-brand="tandem"] .orb-next { background: var(--t-navy-2); }
 
 /* ---------- colour rule applied across the app ---------- */
 .avatar { background: var(--patient); color: #fff; }
-[data-brand="tandem"] .avatar { background: var(--t-gold); color: var(--t-navy); }
 .idle-mark { background: var(--accent); color: #fff; }
 .toast-icon { background: var(--danger); color: #fff; }
-[data-brand="tandem"] .toast-icon { color: var(--t-navy); }
 .tool.on .tool-icon, .tool.on { background: transparent; color: inherit; }
 .tool.on .tool-icon { background: var(--accent); color: var(--accent-ink); }
-[data-brand="tandem"] .tool.on .tool-icon { background: var(--t-gold); color: var(--t-navy); }
 .mic-error { background: transparent; box-shadow: inset 0 0 0 1.5px var(--danger); color: var(--danger); font-weight: 550; }
 .ctx-row.alert .ctx-icon, .fact.alert .fact-icon, .ctx-tile.alert .tile-icon { background: var(--danger); color: #fff; }
-[data-brand="tandem"] .ctx-row.alert .ctx-icon, [data-brand="tandem"] .fact.alert .fact-icon, [data-brand="tandem"] .ctx-tile.alert .tile-icon { color: var(--t-navy); }
 .ctx-icon, .fact-icon, .tile-icon { background: transparent; }
 .ctx-tile.alert { background: var(--panel-solid); box-shadow: inset 0 0 0 1.5px var(--danger); }
-[data-brand="tandem"] .ctx-tile.alert { background: rgb(255 255 255 / 5%); }
 .ctx-row.alert, .fact.alert { background: transparent; box-shadow: inset 0 0 0 1.5px var(--danger); }
-[data-brand="tandem"] .fact.alert { background: transparent; }
 .tiles-alerts { background: var(--danger); color: #fff; }
-[data-brand="tandem"] .tiles-alerts { color: var(--t-navy); }
 /* medicine names in the text: the word in colour, underlined, no highlighter fill */
 .drug, [data-brand="tandem"] .drug { background: none; box-shadow: none; padding: 0; border-radius: 0; color: var(--warn); font-weight: 650; text-decoration: underline; text-decoration-thickness: .09em; text-underline-offset: .14em; }
 .drug.danger, [data-brand="tandem"] .drug.danger { background: none; box-shadow: none; color: var(--danger); }
 .drug.swaps { text-decoration: none; }
 .drug.swaps .drug-to { text-decoration: underline; text-decoration-thickness: .09em; text-underline-offset: .14em; }
-[data-brand="tandem"] .drug { color: #ffd27a; }
-[data-brand="tandem"] .drug.danger { color: #ffb2a6; }
 /* Focus layout */
 .f-mini { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c); }
 .f-note { background: var(--panel); }
 .f-note { border-radius: 0 14px 14px 0; }
 .f-note::before { border-radius: 0; }
 .f-note-icon { background: var(--c); color: #fff; }
-[data-brand="tandem"] .f-note-icon { color: var(--t-navy); }
 .f-note.relevant .f-note-icon { background: transparent; color: var(--c); }
 .f-dot.on { background: transparent; }
 .f-chip.on { background: var(--panel-solid); }
-[data-brand="tandem"] .f-chip.on { background: rgb(255 255 255 / 8%); }
 
 /* ---------- home ---------- */
 .home-top { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; justify-items: center; }
@@ -153,11 +130,6 @@
 .btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 18px; padding: 14px; background: transparent; color: var(--ink); font-size: 16.5px; font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--line-2); transition: box-shadow .2s, transform .15s; }
 .btn-outline:active { transform: scale(.985); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
 .btn-outline kbd { margin-left: 2px; }
-[data-brand="tandem"] .btn-start-icon { background: var(--t-navy); color: var(--t-gold); }
-[data-brand="tandem"] .btn-start-icon::after { box-shadow: 0 0 0 2px rgb(11 36 82 / 45%); }
-[data-brand="tandem"] .btn-start { box-shadow: 0 10px 26px rgb(243 178 60 / 22%); }
-[data-brand="tandem"] .btn-outline { color: var(--t-cream); box-shadow: inset 0 0 0 1.5px rgb(247 241 227 / 28%); }
-[data-brand="tandem"] .pc-open:active { background: rgb(255 255 255 / 4%); }
 
 /* ---------- the record ---------- */
 .edit-hint { display: none; }
@@ -189,13 +161,11 @@
 /* Add: outline pill, then a two-choice menu */
 .add-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 99px; padding: 6px 13px 6px 10px; background: transparent; color: var(--c); font: inherit; font-size: 14.5px; font-weight: 650; box-shadow: inset 0 0 0 1.5px var(--c); transition: background .2s, color .2s; }
 .add-btn.on { background: var(--c); color: #fff; }
-[data-brand="tandem"] .add-btn.on { color: var(--t-navy); }
 .add-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; animation: menuIn .25s cubic-bezier(.2, .9, .3, 1.2) both; transform-origin: top right; }
 @keyframes menuIn { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
 .add-menu button { display: flex; align-items: center; gap: 10px; border: 0; border-radius: 14px; padding: 13px 12px; background: var(--panel-solid); color: var(--ink); font: inherit; font-size: 15.5px; font-weight: 600; text-align: left; box-shadow: inset 0 0 0 1px var(--line-2); }
 .add-menu button .icon { color: var(--c); flex: none; }
 .add-menu button:active { transform: scale(.98); }
-[data-brand="tandem"] .add-menu button { background: rgb(255 255 255 / 6%); }
 
 /* documents: a thumbnail of the page, place and date on one line, the note cut to two lines */
 .rec-section .doc-row { display: grid !important; grid-template-columns: auto 1fr; gap: 2px 14px; align-items: start; text-align: left; width: 100%; border: 0; font: inherit; color: inherit; }
@@ -234,25 +204,13 @@
 .manual .btn-primary:disabled { opacity: .45; }
 
 /* Tandem record */
-[data-brand="tandem"] .rec-section.condition { --c: #c9a6ff; }
-[data-brand="tandem"] .rec-section .list { background: var(--t-navy-2); box-shadow: 0 1px 0 rgb(247 241 227 / 8%), 0 -1px 0 rgb(247 241 227 / 8%); }
-[data-brand="tandem"] .swipe-row > .list-row { background: var(--t-navy-2); }
-[data-brand="tandem"] .rec-title { font-family: var(--serif); font-weight: 700; font-size: 17px; }
-[data-brand="tandem"] .tag.danger, [data-brand="tandem"] .lab-value.high em, [data-brand="tandem"] .lab-value.low em { color: var(--t-navy); }
-[data-brand="tandem"] .doc-thumb { background: var(--t-cream); }
-[data-brand="tandem"] .paper { background: var(--t-cream); color: #1b2230; }
-[data-brand="tandem"] .manual textarea { background: rgb(255 255 255 / 7%); color: var(--t-cream); border-color: rgb(247 241 227 / 16%); }
 
 /* the allergy banner: the red edge runs straight down a square left side, with a solid outline */
 .toast, .toast.panel { border-radius: 0 18px 18px 0; box-shadow: inset 0 0 0 1.5px var(--danger), 0 10px 26px rgb(23 36 58 / 12%); }
 .toast::before { width: 5px; border-radius: 0; }
-[data-brand="tandem"] .toast, [data-brand="tandem"] .toast.panel { box-shadow: inset 0 0 0 1.5px var(--danger), 0 12px 30px rgb(0 0 0 / 35%); }
 
 /* fields: an accent edge when focused, no browser ring */
 .scan-field input:focus, .manual textarea:focus { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-[data-brand="tandem"] .tile-icon, [data-brand="tandem"] .ctx-icon, [data-brand="tandem"] .fact-icon, [data-brand="tandem"] .tag.plain { background: transparent; }
-[data-brand="tandem"] .ctx-tile.alert { background: rgb(255 255 255 / 5%); box-shadow: inset 0 0 0 1.5px var(--danger); }
-[data-brand="tandem"] .ctx-tile.alert .tile-icon, [data-brand="tandem"] .ctx-row.alert .ctx-icon, [data-brand="tandem"] .fact.alert .fact-icon { background: var(--danger); color: var(--t-navy); }
 
 /* Focus: a record alert under the line reads as an alert, filled red with white text and a little larger. */
 .f-note.alert { background: var(--danger); color: #fff; padding: 13px 14px 13px 14px; border-radius: 16px; box-shadow: 0 8px 22px color-mix(in srgb, var(--danger) 28%, transparent); }
@@ -260,9 +218,6 @@
 .f-note.alert .f-note-icon { width: 40px; height: 40px; background: rgb(255 255 255 / 18%); color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 55%); }
 .f-note.alert .f-note-text strong { color: #fff; font-size: 18px; }
 .f-note.alert .f-note-text span { color: rgb(255 255 255 / 92%); font-size: 15.5px; -webkit-line-clamp: 3; }
-[data-brand="tandem"] .f-note.alert, [data-brand="tandem"] .f-note.alert .f-note-text strong, [data-brand="tandem"] .f-note.alert .f-note-icon { color: var(--t-navy); }
-[data-brand="tandem"] .f-note.alert .f-note-text span { color: rgb(11 36 82 / 88%); }
-[data-brand="tandem"] .f-note.alert .f-note-icon { background: rgb(11 36 82 / 10%); box-shadow: inset 0 0 0 1.5px rgb(11 36 82 / 45%); }
 
 /* ---------------------------------------------------------------- private mode (P) */
 /* Solid fill, white icon: the lock in each header while everything runs on the device. */
@@ -276,15 +231,11 @@
 @keyframes deviceNote { 0% { opacity: 0; transform: translateY(-8px); } 8%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .app.embedded .device-note { top: 12px; }
 /* Tandem's green is light: navy on it reads, white doesn't. */
-[data-brand="tandem"] .device-tag, [data-brand="tandem"] .device-note.on { color: #0b2452; }
 
 /* ---------------------------------------------------------------- round 8 */
 /* Medicine names are highlighted like a marker: dark text on a solid pale marker, not coloured text. */
 .drug, [data-brand="tandem"] .drug { color: var(--ink); background: #ffe08a; box-shadow: none; text-decoration: none; border-radius: 4px; padding: 0 .14em; font-weight: 650; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .drug.danger, [data-brand="tandem"] .drug.danger { color: var(--ink); background: #ffc8bf; box-shadow: none; }
-[data-brand="tandem"] .drug, [data-brand="tandem"] .drug.danger { color: #0b2452; }
-[data-brand="tandem"] .drug { background: #f3c45f; }
-[data-brand="tandem"] .drug.danger { background: #ff9f92; }
 /* A medicine whose name changes for the listener is a small stack: the name they use, highlighted, and the name that
    was said in small type underneath ("albuterol" over "Ventolin"). In the speaker's own line the flip lands on top;
    in the translation the server's "albuterol (Ventolin)" is split the same way. It is a real block in the line,
@@ -292,13 +243,10 @@
 .drug.swaps, .drug.named { display: inline-flex; flex-direction: column; align-items: flex-start; vertical-align: baseline; margin: 0 .04em; padding: 0; background: none; cursor: pointer; }
 .drug.swaps .drug-stack, .drug.named .drug-main { background: #ffe08a; border-radius: 4px; padding: 0 .14em; }
 .drug.danger.swaps .drug-stack, .drug.danger.named .drug-main { background: #ffc8bf; }
-[data-brand="tandem"] .drug.swaps .drug-stack, [data-brand="tandem"] .drug.named .drug-main { background: #f3c45f; }
-[data-brand="tandem"] .drug.danger.swaps .drug-stack, [data-brand="tandem"] .drug.danger.named .drug-main { background: #ff9f92; }
 .drug.swaps, .drug.named, [data-brand="tandem"] .drug.swaps, [data-brand="tandem"] .drug.named { background: none; }
 .drug.swaps .drug-to { text-decoration: none; }
 .drug.swaps .drug-caption, .drug.named .drug-sub { position: static; transform: none; display: block; margin: .12em 0 0 .14em; font-size: max(11px, .42em); font-weight: 550; line-height: 1.15; letter-spacing: 0; white-space: nowrap; color: var(--ink-3); opacity: 1; }
 .drug.swaps .drug-caption { animation: fadeIn .3s ease-out calc(var(--d) + 1200ms) both; }
-[data-brand="tandem"] .drug.swaps .drug-caption, [data-brand="tandem"] .drug.named .drug-sub { color: rgb(247 241 227 / 72%); }
 /* The profile's lists: the hairlines above and below are enough; the 1px border read as a bright frame in Tandem. */
 .rec-section .list, [data-brand="tandem"] .rec-section .list { border: 0; }
 
@@ -309,8 +257,6 @@
 .tabbar button { display: grid; justify-items: center; gap: 2px; padding: 6px 0 4px; border: 0; background: none; color: var(--ink-3); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .tabbar button.on { color: var(--accent); }
 .tabbar button.on span { font-weight: 700; }
-[data-brand="tandem"] .tabbar { background: var(--t-navy-2); box-shadow: 0 -1px 0 rgb(247 241 227 / 10%); }
-[data-brand="tandem"] .tabbar button.on { color: var(--t-gold); }
 @media (min-width: 700px) { .tabbar { padding-bottom: 22px; } }
 .tab-title { margin: 2px 0 -6px; font-family: var(--serif); font-weight: 400; font-size: 30px; letter-spacing: -.02em; color: var(--ink); }
 
@@ -361,13 +307,7 @@
 .sounds, .row-main span.sounds { display: block; font-size: 14.5px; line-height: 1.35; color: var(--ink); }
 .sounds b { font-size: 12.5px; font-weight: 600; color: var(--accent); margin-right: 6px; }
 .conv-result .sounds { font-size: 16px; }
-[data-brand="tandem"] .conv-input { background: rgb(255 255 255 / 6%); border-color: rgb(247 241 227 / 18%); color: var(--t-cream); }
-[data-brand="tandem"] .conv-input:focus { border-color: var(--t-gold); }
-[data-brand="tandem"] .conv-recent button { border-color: rgb(247 241 227 / 18%); color: var(--t-cream); }
-[data-brand="tandem"] .meds-mine .list { box-shadow: 0 1px 0 rgb(247 241 227 / 8%), 0 -1px 0 rgb(247 241 227 / 8%); }
 .conv-route .picker { flex: 1; }
-[data-brand="tandem"] .record-page .seg { background: rgb(255 255 255 / 6%); box-shadow: inset 0 0 0 1px rgb(247 241 227 / 14%); }
-[data-brand="tandem"] .record-page .seg button:not(.on) { color: rgb(247 241 227 / 80%); }
 
 /* ---------------------------------------------------------------- card, QR and doctor page */
 /* The patient's card (components/ParityCard.tsx), in the Tessera app's "midnight" card look. */

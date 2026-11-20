@@ -4,6 +4,7 @@ import type { Persona } from "./lib/types";
 import { loadSettings, saveSettings, type Settings } from "./lib/store";
 import { health } from "./lib/api";
 import Home from "./components/Home";
+import TandemApp from "./tandem/TandemApp";
 import Conversation from "./components/Conversation";
 import { toggleDemoVoices, toggleFastDemo, unlockAudio } from "./lib/audioSession";
 import { embedded, hostPersona, notifyHost, onHostPersona } from "./lib/host";
@@ -55,7 +56,7 @@ export default function App() {
     document.title = brand === "tandem" ? "Tandem" : "Parity";
     const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
     if (icon) icon.href = brand === "tandem" ? TANDEM_ICON : "/icon.svg";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", brand === "tandem" ? "#0b2452" : "#f2f2ef");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", brand === "tandem" ? "#0b1d5a" : "#f2f2ef");
   }, [brand]);
 
   // Screen changes animate inside the phone (the incoming screen and its header/mic glide in, clipped by the frame).
@@ -177,7 +178,22 @@ export default function App() {
           {deviceNote}
         </div>
       )}
-      {screen === "home" ? (
+      {screen === "home" && brand === "tandem" && !embedded() ? (
+        <TandemApp
+          persona={persona}
+          personas={personas}
+          settings={settings}
+          setSettings={setSettings}
+          onStart={() => {
+            unlockAudio();
+            go("talk", () => setDemoRequest(0));
+          }}
+          onDemo={() => {
+            unlockAudio();
+            setDemoRequest((n) => n + 1);
+          }}
+        />
+      ) : screen === "home" ? (
         <Home
           persona={persona}
           personas={personas}

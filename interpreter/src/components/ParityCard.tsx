@@ -13,7 +13,7 @@ export const cardUrl = (id: string) => `${window.location.origin}/card/${encodeU
 /** Only the built-in patients have a page a doctor's phone can open (their record ships with the app). */
 export const hasCard = (id: string) => PERSONAS.some((p) => p.id === id);
 
-function useQr(text: string) {
+export function useQr(text: string) {
   const [svg, setSvg] = useState("");
   useEffect(() => {
     let live = true;
