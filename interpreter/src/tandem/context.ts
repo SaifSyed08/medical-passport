@@ -4,6 +4,9 @@ import type { Persona } from "../lib/types";
 import type { Settings, TripCache } from "../lib/store";
 import type { Key } from "./i18n";
 
+/** Where the language a patient flipped Tandem to is kept (per patient). */
+export const UI_LANG_KEY = "ti.tandem.uiLang.";
+
 export type Route = "home" | "docs" | "docsAll" | "interpret" | "meds";
 
 export type TandemCtx = {
@@ -13,7 +16,9 @@ export type TandemCtx = {
   setSettings: (f: (s: Settings) => Settings) => void;
   route: Route;
   /** Move to another screen; the shell picks the direction of the slide from where the screens sit in the nav. */
-  go: (r: Route) => void;
+  go: (r: Route, params?: Record<string, string>) => void;
+  /** What the last go() passed along (e.g. { filter: "xray" } to open All Documents filtered). */
+  params: Record<string, string>;
   /** Open the live interpreter (the conversation screen). */
   onStart: () => void;
   /** Play the recorded demo conversation. */

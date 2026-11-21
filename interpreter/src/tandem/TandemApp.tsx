@@ -11,7 +11,7 @@ import Icon from "../components/Icon";
 import Flag from "../components/Flag";
 import { TandemMark } from "../components/TandemLogo";
 import { LanguageFields } from "../components/Home";
-import { Ctx, type Route, type TandemCtx } from "./context";
+import { Ctx, UI_LANG_KEY, type Route, type TandemCtx } from "./context";
 import { tr, type Key } from "./i18n";
 import HomeScreen from "./HomeScreen";
 import DocsScreen from "./DocsScreen";
@@ -43,8 +43,6 @@ const NAV_OF: Record<Route, "interpret" | "home" | "docs"> = { interpret: "inter
 const ROUTES: Route[] = ["home", "docs", "docsAll", "interpret", "meds"];
 const asked = new URLSearchParams(location.search).get("screen") as Route | null;
 let lastRoute: Route = asked && ROUTES.includes(asked) ? asked : "home";
-const UI_LANG_KEY = "ti.tandem.uiLang.";
-
 function readUiLang(id: string, fallback: string) {
   try {
     return localStorage.getItem(UI_LANG_KEY + id) || fallback;
@@ -68,7 +66,9 @@ export default function TandemApp({ persona, personas, settings, setSettings, on
   const [dir, setDir] = useState<"fwd" | "back" | "none">("none");
   const seq = useRef(0);
 
-  const go = useCallback((next: Route) => {
+  const [params, setParams] = useState<Record<string, string>>({});
+  const go = useCallback((next: Route, p: Record<string, string> = {}) => {
+    setParams(p);
     setRoute((cur) => {
       if (cur === next) return cur;
       const d = SLOT[next] >= SLOT[cur] ? "fwd" : "back";
@@ -149,6 +149,7 @@ export default function TandemApp({ persona, personas, settings, setSettings, on
       setSettings,
       route,
       go,
+      params,
       onStart,
       onDemo,
       trip,
@@ -164,7 +165,7 @@ export default function TandemApp({ persona, personas, settings, setSettings, on
       setArch,
       openSettings: () => setSettingsOpen(true),
     }),
-    [persona, personas, settings, setSettings, route, go, onStart, onDemo, trip, prep, prepError, prepare, lang, setUiLang, localLang, first, setArch],
+    [persona, personas, settings, setSettings, route, go, params, onStart, onDemo, trip, prep, prepError, prepare, lang, setUiLang, localLang, first, setArch],
   );
 
   return (

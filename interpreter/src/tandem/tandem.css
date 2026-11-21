@@ -70,7 +70,7 @@ html[data-brand="tandem"] body { background: radial-gradient(1000px 700px at 50%
   [data-brand="tandem"].app { box-shadow: 0 0 0 10px #0a0d18, 0 0 0 11.5px #2d3550, 0 40px 100px rgb(7 20 63 / 35%); border-radius: 44px; }
 }
 [data-brand="tandem"].app, [data-brand="tandem"].app::before { background: #fff; }
-[data-brand="tandem"].app > * { animation: tBrandIn .55s var(--t-ease) both; }
+[data-brand="tandem"].app > *:not(.device-bar) { animation: tBrandIn .55s var(--t-ease) backwards; }
 @keyframes tBrandIn { from { opacity: 0; transform: scale(.985); filter: blur(6px); } }
 
 /* the status bar floats over the screens (white on navy; screens with a white top turn it navy) */
@@ -81,6 +81,13 @@ html[data-brand="tandem"] body { background: radial-gradient(1000px 700px at 50%
 .t-root { --arch-default: calc(100% - 46px); position: relative; flex: 1; min-height: 0; overflow: hidden; background: #fff; color: var(--t-ink); font-family: var(--t-font); }
 .t-root[data-route="home"] { --arch-default: 56%; --arch-b: 118px; --arch-sag: 68px; }
 .t-stage { position: absolute; inset: 0; z-index: 2; }
+/* Screens scroll under the arch, not over its navy: cut the stage along the same white curve the arch draws
+   (a rectangle down to where the curve starts, plus the arch's ellipse). Home lays its own content on the navy. */
+.t-root:not([data-route="home"]) .t-stage {
+  --cut: var(--arch-top, var(--arch-default));
+  -webkit-mask: linear-gradient(#000, #000) top / 100% calc(var(--cut) - var(--arch-sag)) no-repeat, radial-gradient(56% var(--arch-b) at 50% calc(var(--cut) - var(--arch-b)), #000 99.4%, transparent 100%);
+  mask: linear-gradient(#000, #000) top / 100% calc(var(--cut) - var(--arch-sag)) no-repeat, radial-gradient(56% var(--arch-b) at 50% calc(var(--cut) - var(--arch-b)), #000 99.4%, transparent 100%);
+}
 .t-layer { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .t-layer.t-out { pointer-events: none; z-index: 1; }
 .t-layer.t-in { z-index: 2; }
@@ -136,6 +143,8 @@ html[data-brand="tandem"] body { background: radial-gradient(1000px 700px at 50%
 .t-nav-btn .tandem-mark { transition: transform .5s var(--t-spring); }
 .t-nav-btn.mid.on .tandem-mark { transform: rotate(-8deg) scale(1.05); }
 .t-home-ind { position: absolute; left: 50%; bottom: 9px; width: 36px; height: 3.5px; margin-left: -18px; border-radius: 2px; background: rgb(255 255 255 / 85%); z-index: 41; pointer-events: none; }
+/* the shell draws its own (light) home indicator; hide the phone frame's dark one under it */
+[data-brand="tandem"].app:has(.t-root)::after { display: none; }
 @media (min-width: 560px) { .t-home-ind { width: 120px; margin-left: -60px; height: 5px; border-radius: 3px; } }
 
 /* ---------- building blocks ---------- */
@@ -208,6 +217,8 @@ button.t-chip:active { transform: scale(.94); }
 
 /* the wordmark */
 .tandem-mark { display: block; flex: none; }
+/* Parity sizes every wordmark svg; Tandem's mark takes its size from the component */
+[data-brand="tandem"] .wordmark.tandem svg { width: auto; height: auto; }
 [data-brand="tandem"] .wordmark.tandem { display: inline-flex; align-items: flex-end; gap: 0; color: #0a0d18; }
 [data-brand="tandem"] .tandem-word { font: 800 34px/0.82 var(--t-font); letter-spacing: -.045em; margin-left: -3px; }
 

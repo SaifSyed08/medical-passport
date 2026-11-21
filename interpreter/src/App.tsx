@@ -12,13 +12,14 @@ import { TANDEM_ICON } from "./components/TandemLogo";
 import Icon from "./components/Icon";
 import { applyEdits, useEdits } from "./lib/edits";
 import { onDevice, setOnDevice, useOnDevice, warmLocal } from "./lib/onDevice";
+import { CAPITAL } from "./lib/langs";
 
 export function effectivePersona(settings: Settings, personas: Persona[] = PERSONAS): Persona {
   const base = personas.find((p) => p.id === settings.personaId) || personas[0];
   const pair = settings.pairs[base.id];
   const edited = applyEdits(base);
   if (!pair) return edited;
-  return { ...edited, language: pair.patientLang, trip: { ...base.trip, country: pair.local, doctorLanguage: pair.doctorLang } };
+  return { ...edited, language: pair.patientLang, trip: { ...base.trip, country: pair.local, doctorLanguage: pair.doctorLang, city: pair.local === base.trip.country ? base.trip.city : CAPITAL[pair.local] || "" } };
 }
 
 export default function App() {
