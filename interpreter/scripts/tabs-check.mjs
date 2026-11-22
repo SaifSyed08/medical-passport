@@ -3,6 +3,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import puppeteer from "puppeteer-core";
+import { spawnSync } from "node:child_process";
+
+// Tandem has its own screens and nav now (no tab bar), with its own check.
+if (process.argv.includes("--tandem")) {
+  const r = spawnSync(process.execPath, [path.resolve("scripts/tandem-check.mjs"), ...process.argv.slice(2).filter((a) => a !== "--tandem")], { stdio: "inherit" });
+  process.exit(r.status ?? 1);
+}
 
 const BASE = process.env.BASE || "http://localhost:5173";
 const brand = process.argv.includes("--tandem") ? "tandem" : "parity";

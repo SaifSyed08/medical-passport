@@ -1,1 +1,86 @@
-/* Tandem: interpret (owned by its screen) */
+/* Tandem: interpret (the landing for the interpreter). A tall navy header, the gold button riding its edge,
+   and past conversations as soft cards two to a row. */
+
+.t-interp-head { padding: calc(var(--t-top) + 46px) 30px 54px; border-radius: 0 0 42px 42px; }
+.t-interp-head .t-title { font-size: 32px; line-height: 1.16; font-weight: 600; letter-spacing: -.015em; max-width: 300px; }
+.t-interp-head .t-sub { margin: 8px 0 0; font-size: 16px; color: rgb(255 255 255 / 86%); }
+.t-interp-gear { flex: none; margin: 2px -6px 0 0; color: #fff; }
+.t-interp-gear .icon { transition: transform .7s var(--t-spring); }
+.t-interp-gear:hover .icon { transform: rotate(60deg); }
+
+/* the gold button sits half on the header's edge */
+.t-interp-cta { position: relative; z-index: 4; flex: none; margin-top: -22px; padding: 0 30px; }
+.t-interp-start { width: 100%; justify-content: space-between; min-height: 44px; padding: 0 16px 0 22px; font-size: 16px; font-weight: 600; letter-spacing: -.005em; overflow: hidden; position: relative;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 75%) inset, 0 8px 22px rgb(242 193 78 / 45%), 0 2px 6px rgb(11 29 90 / 12%); }
+.t-interp-start .icon { transition: transform .4s var(--t-spring); }
+.t-interp-start:hover .icon { transform: translateX(3px); }
+.t-interp-start:active { transform: scale(.97); filter: brightness(.98); }
+/* a soft sheen crosses the button once it lands, and again on press */
+.t-interp-start::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 55%) 50%, transparent 70%); transform: translateX(-110%); pointer-events: none; }
+.t-layer.t-in .t-interp-start::after { animation: tSheen 1.1s .45s var(--t-ease) both; }
+.t-interp-start:active::after { animation: tSheen .7s var(--t-ease) both; }
+@keyframes tSheen { to { transform: translateX(110%); } }
+.t-layer.t-in .t-interp-cta { animation: tCtaIn .6s .12s var(--t-spring) both; }
+@keyframes tCtaIn { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+
+.t-interp-body { padding: 24px 30px 170px; gap: 12px; }
+.t-interp-sec { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 38px; }
+.t-interp-sec h2 { margin: 0; font: 600 21px/1.2 var(--t-font); letter-spacing: -.01em; color: var(--t-ink); }
+.t-interp-filter { color: var(--t-ink); margin-right: -8px; }
+.t-interp-filter:hover { background: var(--t-card); }
+.t-interp-filter.on { background: var(--t-navy); color: #fff; }
+.t-interp-filter .icon { transition: transform .45s var(--t-spring); }
+.t-interp-filter.on .icon { transform: rotate(180deg); }
+
+/* the cards */
+.t-interp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.t-interp-cell { position: relative; min-width: 0; animation: tCardIn .55s calc(.14s + var(--i, 0) * .06s) var(--t-ease) both; }
+@keyframes tCardIn { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+button.t-interp-card, .t-interp-card { width: 100%; height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 18px 16px 30px; border-radius: 18px; text-align: center;
+  background: linear-gradient(160deg, #f9faff 0%, #eef1fa 55%, #e7ebf7 100%); border-color: #e3e8f4; box-shadow: 0 6px 16px rgb(11 29 90 / 7%); }
+.t-interp-card strong { font: 500 18.5px/1.2 var(--t-font); color: var(--t-ink); letter-spacing: -.01em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.t-interp-date { position: absolute; left: 0; right: 0; bottom: 12px; font: 500 11px/1 var(--t-font); color: var(--t-ink-3); letter-spacing: .02em; }
+button.t-interp-card:hover { box-shadow: 0 10px 24px rgb(11 29 90 / 12%); transform: translateY(-2px); }
+button.t-interp-card:active { transform: scale(.97); }
+
+.t-interp-star { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: none; color: #c9cfdf; transition: color .25s ease, transform .3s var(--t-spring); }
+.t-interp-star.on { color: var(--t-gold); }
+.t-interp-star .icon { filter: drop-shadow(0 1px 1px rgb(183 121 31 / 0%)); transition: filter .3s ease; }
+.t-interp-star.on .icon { filter: drop-shadow(0 1px 2px rgb(183 121 31 / 35%)); }
+.t-interp-star:active { transform: scale(.85); }
+.t-interp-star.pop .icon { animation: tStarPop .55s var(--t-spring) both; }
+.t-interp-star.pop.on::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 2px solid var(--t-gold-2); animation: tStarRing .55s ease-out both; pointer-events: none; }
+@keyframes tStarPop { 0% { transform: scale(.6) rotate(-25deg); } 55% { transform: scale(1.3) rotate(8deg); } 100% { transform: none; } }
+@keyframes tStarRing { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+
+/* the recorded visit, before there are any of their own */
+.t-interp-card.demo { border-style: dashed; border-color: #cfd7ea; }
+.t-interp-card.demo .t-tag { position: absolute; top: 12px; left: 12px; }
+.t-interp-play { position: absolute; bottom: 10px; left: 50%; margin-left: -14px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--t-navy); color: #fff; box-shadow: 0 4px 10px rgb(11 29 90 / 25%); transition: transform .35s var(--t-spring); }
+.t-interp-play .icon { margin-left: 2px; }
+.t-interp-card.demo:hover .t-interp-play { transform: scale(1.12); }
+.t-interp-empty { display: flex; align-items: center; gap: 12px; margin: 6px 0 0; padding: 14px 16px; border-radius: 16px; background: #fff; border: 1px dashed var(--t-line); font: 400 13.5px/1.4 var(--t-font); color: var(--t-ink-2); animation: tRise .55s .3s var(--t-ease) both; }
+.t-interp-empty.wide { grid-column: 1 / -1; margin: 0; justify-content: center; }
+.t-interp-empty-ico { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--t-card); color: var(--t-navy); }
+
+/* a past conversation, read back */
+.t-past { display: grid; gap: 12px; padding-bottom: 12px; }
+.t-past-date { margin: -4px 0 2px; font: 500 12px/1 var(--t-font); color: var(--t-ink-3); }
+.t-past-line { display: grid; gap: 4px; max-width: 86%; padding: 12px 14px; border-radius: 18px; background: var(--t-card); border: 1px solid var(--t-line); justify-self: end; animation: tRise .45s calc(var(--i, 0) * .04s) var(--t-ease) both; }
+.t-past-line.patient { justify-self: start; background: linear-gradient(160deg, var(--t-navy-2), var(--t-navy) 70%); border-color: transparent; color: #fff; }
+.t-past-who { font: 600 11px/1.2 var(--t-font); color: var(--t-ink-3); }
+.t-past-line.patient .t-past-who { color: rgb(255 255 255 / 70%); }
+.t-past-orig { margin: 0; font-size: 13px; line-height: 1.4; color: var(--t-ink-2); }
+.t-past-line.patient .t-past-orig { color: rgb(255 255 255 / 78%); }
+.t-past-tr { margin: 0; padding-top: 6px; border-top: 1px solid var(--t-line); font-size: 16px; line-height: 1.35; font-weight: 500; color: var(--t-ink); }
+.t-past-line.patient .t-past-tr { color: #fff; border-top-color: rgb(255 255 255 / 16%); }
+
+/* round flag dots (also used in the conversation) */
+.t-dot { position: relative; flex: none; display: inline-block; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 1px rgb(255 255 255 / 55%); vertical-align: middle; }
+.t-dot .flag { position: absolute; top: 0; left: 50%; height: 100%; width: auto; transform: translateX(-50%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .t-interp-cell, .t-interp-empty, .t-past-line, .t-interp-start::after, .t-interp-star .icon, .t-interp-star::before { animation: none !important; }
+}
+.t-interp-over { position: absolute; inset: 0; z-index: 80; }
+.t-interp-card.demo { padding: 36px 14px 46px; }

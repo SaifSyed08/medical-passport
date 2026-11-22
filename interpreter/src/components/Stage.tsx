@@ -13,7 +13,7 @@ const SPEAK_IN: Record<string, string> = {
 };
 
 /** Before anyone talks: two people in conversation (an illustration, not a button), one line per language. */
-export function IdleHero({ persona, live }: { persona: Persona; live: boolean }) {
+export function IdleHero({ persona, live, hint }: { persona: Persona; live: boolean; hint?: string }) {
   return (
     <div className={`idle ${live ? "live" : ""}`}>
       <div className="hero-art" aria-hidden>
@@ -46,7 +46,7 @@ export function IdleHero({ persona, live }: { persona: Persona; live: boolean })
           "Listening. Either of you can talk; each is translated for the other."
         ) : (
           <>
-            Tap the microphone below to begin
+            {hint || "Tap the microphone below to begin"}
             <span className="hint-arrow">
               <Icon name="chevron" size={18} />
             </span>

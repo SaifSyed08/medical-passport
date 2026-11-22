@@ -21,6 +21,10 @@ import { DeviceTag, Sheet } from "./bits";
 import { useOnDevice } from "../lib/onDevice";
 import Icon from "./Icon";
 import Flag from "./Flag";
+import { TalkHead } from "../tandem/InterpretTalk";
+import { tandemUiLang } from "../tandem/InterpretBits";
+import { tr } from "../tandem/i18n";
+import { saveConversation, topicOf } from "../tandem/history";
 
 type Props = {
   persona: Persona;
@@ -87,6 +91,9 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
   const toastTimer = useRef<number | undefined>(undefined);
   const demoToken = useRef<{ cancelled: boolean } | null>(null);
   const pace = (ms: number) => sleep(fastDemo() ? ms / 1.8 : ms);
+  // Tandem (press 3) draws its own header and ID card here, in its own words.
+  const tandem = settings.brand === "tandem";
+  const uiLang = useMemo(() => tandemUiLang(persona), [persona]);
 
   const patch = useCallback((id: string, p: Partial<Turn> | ((t: Turn) => Partial<Turn>)) => {
     setTurns((all) => all.map((t) => (t.id === id ? { ...t, ...(typeof p === "function" ? p(t) : p) } : t)));
@@ -505,6 +512,17 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
     setDemo("off");
   }, []);
 
+  // Past Conversations (Tandem's Interpret screen): saved once a line is translated, kept up to date after.
+  const convId = useRef(uid());
+  const doneSig = turns.map((t) => (t.status === "done" ? `${t.id}:${t.speaker}:${t.translation.length}` : "")).join("|");
+  useEffect(() => {
+    const done = turnsRef.current.filter((t) => t.status === "done" && t.translation);
+    if (!done.length) return;
+    const lines = done.map((t) => ({ speaker: t.speaker, original: t.cleaned || t.raw, translation: t.translation, lang: t.language, listenerLang: t.listenerLang }));
+    saveConversation({ id: convId.current, personaId: persona.id, at: done[0].at, title: topicOf(lines, persona.trip.reason), lines });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doneSig]);
+
   /** Forget the current conversation. Anything still in flight from it is ignored when it lands. */
   const resetConversation = () => {
     pinned.current = true;
@@ -515,6 +533,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
     segInFlight.current.clear();
     speechChain.current = Promise.resolve();
     playerRef.current!.stop();
+    convId.current = uid();
     setTurns([]);
     setCtx([]);
     setToast(null);
@@ -530,6 +549,8 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
     setDemo("loading");
     micRef.current?.stop();
     resetConversation();
+    // Replays of the recorded visit keep one entry in Past Conversations.
+    convId.current = `demo-${persona.id}`;
     setTyping(false);
     setSheet("none");
     setMicError("");
@@ -803,6 +824,9 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
         />
       ) : (
         <>
+      {tandem ? (
+        <TalkHead persona={persona} lang={uiLang} onDevice={onDevice} setSettings={setSettings} onBack={onBack} onMenu={() => setSheet("menu")} />
+      ) : (
       <header className="talk-bar panel">
         <button className="icon-btn" onClick={onBack} aria-label="Back">
           <Icon name="back" />
@@ -822,6 +846,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
           <Icon name="more" />
         </button>
       </header>
+      )}
 
 
 
@@ -834,7 +859,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
       {!focus && (
       <div className="transcript" ref={stageRef}>
         {turns.length === 0 ? (
-          <IdleHero persona={persona} live={live} />
+          <IdleHero persona={persona} live={live} hint={tandem ? tr(uiLang, "tapMic") : undefined} />
         ) : (
           turns.map((t, i) => (
             <TurnBlock
@@ -870,7 +895,14 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
         )}
         <footer className="controls panel">
           {/* The record lives inside the bottom bar: one panel, so the translation keeps the screen. */}
-          <ContextTiles items={ctx} persona={persona} flashId={toast?.id} onOpen={setOpenCtx} onOpenRecord={() => setSheet("record")} />
+          <ContextTiles
+            items={ctx}
+            persona={persona}
+            flashId={toast?.id}
+            onOpen={setOpenCtx}
+            onOpenRecord={() => setSheet("record")}
+            labels={tandem ? { title: tr(uiLang, "record", { name: first }), all: (n) => tr(uiLang, "allN", { n: String(n) }), less: tr(uiLang, "less"), full: tr(uiLang, "fullRecord") } : undefined}
+          />
           {micError && <div className="mic-error">{micError}</div>}
           {typing && typer}
           {/* Either person just talks and is recognised by language. The switch is for when that guess needs help. */}
@@ -882,7 +914,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
                 ) : (
                   <>
                     <Flag code={s === "patient" ? persona.home : persona.trip.country} size={18} />
-                    <span>{s === "patient" ? first : "Doctor"}</span>
+                    <span>{s === "patient" ? first : tandem ? tr(uiLang, "doctor") : "Doctor"}</span>
                   </>
                 )}
               </button>

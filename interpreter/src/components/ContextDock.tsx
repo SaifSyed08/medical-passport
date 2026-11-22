@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import type { ContextItem, Persona } from "../lib/types";
 import { KindIcon } from "./bits";
 import Icon from "./Icon";
@@ -10,13 +10,15 @@ type Props = {
   flashId?: string | null;
   onOpen: (c: ContextItem) => void;
   onOpenRecord: () => void;
+  /** Words for the head (Tandem passes its own languages); English when left out. */
+  labels?: { title: string; all: (n: number) => string; less: string; full: string };
 };
 
 /**
  * Record items that matter right now, as compact two-column tiles inside the bottom bar.
  * Collapsed: one row (alerts first, then what the latest utterance brought up). "All N" shows the rest.
  */
-export default function ContextTiles({ items: unsorted, persona, flashId, onOpen, onOpenRecord }: Props) {
+export default function ContextTiles({ items: unsorted, persona, flashId, onOpen, onOpenRecord, labels }: Props) {
   const [open, setOpen] = useState(false);
   if (!unsorted.length) return null;
   const items = [...unsorted].sort((a, b) => (a.level === b.level ? b.at - a.at : a.level === "alert" ? -1 : 1));
@@ -27,7 +29,7 @@ export default function ContextTiles({ items: unsorted, persona, flashId, onOpen
   return (
     <section className={`tiles ${open ? "open" : ""}`} aria-label="From the patient's record">
       <div className="tiles-head">
-        <span className="tiles-title">{persona.name.split(" ")[0]}'s record</span>
+        <span className="tiles-title">{labels ? labels.title : `${persona.name.split(" ")[0]}'s record`}</span>
         {alerts > 0 && (
           <span className="tiles-alerts">
             <Icon name="alert" size={15} />
@@ -37,16 +39,16 @@ export default function ContextTiles({ items: unsorted, persona, flashId, onOpen
         <span className="spacer" />
         {(open || items.length > shown.length) && (
           <button className="tiles-link" onClick={() => setOpen((v) => !v)}>
-            {open ? "Less" : `All ${items.length}`}
+            {open ? (labels ? labels.less : "Less") : labels ? labels.all(items.length) : `All ${items.length}`}
           </button>
         )}
         <button className="tiles-link" onClick={onOpenRecord}>
-          Full record
+          {labels ? labels.full : "Full record"}
         </button>
       </div>
       <ul className="tile-grid">
-        {shown.map((c) => (
-          <li key={c.id}>
+        {shown.map((c, i) => (
+          <li key={c.id} style={{ "--i": i } as CSSProperties}>
             <button className={`ctx-tile ${c.level} ${flashId === c.id ? "flash" : ""}`} onClick={() => onOpen(c)} title={c.detail}>
               <span className="tile-icon">
                 <KindIcon id={c.id} size={20} />
