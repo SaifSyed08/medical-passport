@@ -178,7 +178,7 @@ export default function TandemApp({ persona, personas, settings, setSettings, on
               {SCREENS[leaving.route]()}
             </div>
           )}
-          <div key={`in-${route}`} className={`t-layer t-in ${leaving ? leaving.dir : "first"}`} data-route={route}>
+          <div key={`in-${route}`} className={`t-layer t-in ${dir === "none" ? "first" : dir}`} data-route={route}>
             {SCREENS[route]()}
           </div>
         </div>
