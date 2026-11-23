@@ -21,10 +21,17 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
   await page.goto(BASE, { waitUntil: "networkidle0" });
-  // Start in Parity, as a phone would, and press 3.
+  // A new phone opens in Tandem, and so does one that saved Parity back when Parity was the default.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: "networkidle0" });
+  check((await page.title()) === "Tandem" && (await page.$(".t-root")), "Tandem is the default look");
+  await page.evaluate(() => localStorage.setItem("ti.settings.v1", JSON.stringify({ personaId: "sofia", brand: "parity", tab: "card" })));
+  await page.reload({ waitUntil: "networkidle0" });
+  check(await page.$(".t-root"), "a phone that saved Parity before moves to Tandem once");
+  // Start in Parity (chosen with 3, so it's remembered), and press 3.
   await page.evaluate((persona) => {
     localStorage.clear();
-    localStorage.setItem("ti.settings.v1", JSON.stringify({ personaId: persona, mode: "auto", speak: true, pairs: {}, brand: "parity", layout: "classic", tab: "card" }));
+    localStorage.setItem("ti.settings.v1", JSON.stringify({ personaId: persona, mode: "auto", speak: true, pairs: {}, brand: "parity", lookV: 2, layout: "classic", tab: "card" }));
   }, persona);
   await page.reload({ waitUntil: "networkidle0" });
   check(await page.$(".tabbar"), "Parity has its tab bar");

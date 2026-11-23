@@ -28,7 +28,7 @@ try {
   await page.goto(BASE, { waitUntil: "networkidle0" });
   await page.evaluate((persona, mx) => {
     const pairs = mx && persona === "jordan" ? { jordan: { patientLang: "en", doctorLang: "es", local: "MX" } } : {};
-    localStorage.setItem("ti.settings.v1", JSON.stringify({ personaId: persona, mode: "auto", speak: true, pairs, brand: "tandem", layout: "classic", tab: "card" }));
+    localStorage.setItem("ti.settings.v1", JSON.stringify({ personaId: persona, mode: "auto", speak: true, pairs, brand: "tandem", lookV: 2, layout: "classic", tab: "card" }));
   }, persona, mx);
   for (const s of list) {
     const url = s === "talk" ? `${BASE}/?talk` : `${BASE}/?screen=${s}`;

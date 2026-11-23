@@ -34,7 +34,7 @@ try {
   // An old phone still remembers the look as "tessera": it must come up as Parity.
   await page.evaluate((brand) => {
     localStorage.clear();
-    localStorage.setItem("ti.settings.v1", JSON.stringify({ personaId: "sofia", mode: "auto", speak: true, pairs: {}, brand: brand === "tandem" ? "tandem" : "tessera", layout: "classic" }));
+    localStorage.setItem("ti.settings.v1", JSON.stringify({ personaId: "sofia", mode: "auto", speak: true, pairs: {}, brand: "tessera", lookV: 2, layout: "classic" }));
   }, brand);
   await page.reload({ waitUntil: "networkidle0" });
   const text = () => page.evaluate(() => document.body.innerText);

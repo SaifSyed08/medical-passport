@@ -33,7 +33,7 @@ try {
     if (sessionStorage.getItem("seeded")) return;
     sessionStorage.setItem("seeded", "1");
     localStorage.clear();
-    localStorage.setItem("ti.settings.v1", JSON.stringify({ tab: "talk", personaId: persona, mode: "auto", speak: true, pairs: {}, brand, layout: "focus" }));
+    localStorage.setItem("ti.settings.v1", JSON.stringify({ tab: "talk", personaId: persona, mode: "auto", speak: true, pairs: {}, brand, lookV: 2, layout: "focus" }));
   }, persona, brand);
   await page.goto(BASE, { waitUntil: "networkidle2" });
   await page.keyboard.press("f"); // fast demo
