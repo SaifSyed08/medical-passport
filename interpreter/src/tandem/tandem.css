@@ -243,3 +243,7 @@ button.t-chip:active { transform: scale(.94); }
 @media (prefers-reduced-motion: reduce) {
   .t-root *, .t-root *::before, .t-root *::after, .t-arch, .t-nav { animation-duration: .01s !important; transition-duration: .01s !important; }
 }
+
+/* the patient's picture fills its tile (Medical ID, the conversation's ID card, the patient list) */
+.t-face-img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; -webkit-user-drag: none; user-select: none; }
+[data-brand="tandem"] .t-avatar { overflow: hidden; padding: 0; }

@@ -24,6 +24,7 @@ import "./docs.css";
 import "./interpret.css";
 import "./meds.css";
 import "./talk.css";
+import Portrait from "./Portrait";
 
 type Props = {
   persona: Persona;
@@ -214,7 +215,7 @@ function TandemSettings({ onClose, ctx }: { onClose: () => void; ctx: TandemCtx 
         <div className="group-title">Patient</div>
         {personas.map((p) => (
           <button key={p.id} className="row" onClick={() => setSettings((s) => ({ ...s, personaId: p.id }))}>
-            <span className="avatar sm">{p.initials}</span>
+            <span className="avatar sm t-avatar"><Portrait persona={p} /></span>
             <span className="row-main">
               <strong>{p.name}</strong>
               <span className="pc-val">

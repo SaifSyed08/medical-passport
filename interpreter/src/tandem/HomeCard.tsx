@@ -4,6 +4,7 @@ import type { Persona } from "../lib/types";
 import { country } from "../lib/langs";
 import Icon from "../components/Icon";
 import { useTandem } from "./context";
+import Portrait from "./Portrait";
 
 /** "Mexico City, Mexico": where the patient is now. */
 export function placeLine(p: Persona) {
@@ -23,7 +24,7 @@ export function HomeIdRow({ persona, onOpen }: { persona: Persona; onOpen?: () =
   return (
     <Tag className="t-home-id" onClick={onOpen} {...(onOpen ? { type: "button" as const } : {})}>
       <span className="t-portrait t-home-face" aria-hidden>
-        {persona.initials}
+        <Portrait persona={persona} />
       </span>
       <span className="t-home-who">
         <strong>{persona.name}</strong>

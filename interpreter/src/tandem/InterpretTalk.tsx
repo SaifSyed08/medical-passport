@@ -10,6 +10,7 @@ import Icon from "../components/Icon";
 import { DeviceTag } from "../components/bits";
 import { tr } from "./i18n";
 import { FlagDot, Gear, shortDob, whereNow } from "./InterpretBits";
+import Portrait from "./Portrait";
 
 type Props = {
   persona: Persona;
@@ -97,7 +98,7 @@ export function TalkHead({ persona, lang, onDevice, setSettings, onBack, onMenu 
         <div className="tt-id-clip">
           <section className="tt-card" aria-label={persona.name}>
             <button className="tt-card-head" onClick={() => setOpen(false)} aria-label={`${persona.name}: close`}>
-              <span className="tt-avatar">{persona.initials}</span>
+              <span className="tt-avatar"><Portrait persona={persona} /></span>
               <span className="tt-card-name">
                 <strong>{persona.name}</strong>
                 <span>

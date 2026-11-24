@@ -28,11 +28,12 @@ const GRID_H = 142;
 const GRID_GAP = 12;
 const VIEW_KEY = "ti.tandem.docsView";
 
+/** Squares unless the patient picked the list. */
 function readView(): View {
   try {
-    return localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "list";
+    return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "grid";
   } catch {
-    return "list";
+    return "grid";
   }
 }
 

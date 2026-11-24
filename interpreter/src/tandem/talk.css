@@ -43,7 +43,7 @@
   opacity: 0; transform: translateY(-18px) scale(.97); transform-origin: top center; transition: opacity .3s ease, transform .5s var(--t-ease); }
 [data-brand="tandem"] .talk .tt-id.open .tt-card { opacity: 1; transform: none; transition: opacity .4s .05s ease, transform .55s var(--t-spring); }
 [data-brand="tandem"] .talk .tt-card-head { width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 14px; border: 0; border-bottom: 1px solid var(--tt-bubble-line); background: none; text-align: left; color: var(--t-ink); font: inherit; border-radius: 16px 16px 0 0; }
-[data-brand="tandem"] .talk .tt-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, var(--t-navy-3), var(--t-navy) 70%); color: #fff; font: 600 12px/1 var(--t-font); letter-spacing: .03em; box-shadow: 0 0 0 1.5px var(--t-gold), 0 3px 8px rgb(11 29 90 / 25%); }
+[data-brand="tandem"] .talk .tt-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, var(--t-navy-3), var(--t-navy) 70%); color: #fff; font: 600 12px/1 var(--t-font); letter-spacing: .03em; overflow: hidden; box-shadow: 0 0 0 1.5px var(--t-gold), 0 3px 8px rgb(11 29 90 / 25%); }
 [data-brand="tandem"] .talk .tt-card-name { flex: 1; min-width: 0; display: grid; gap: 2px; }
 [data-brand="tandem"] .talk .tt-card-name strong { font: 600 18px/1.2 var(--t-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 [data-brand="tandem"] .talk .tt-card-name span { font: 400 11.5px/1.3 var(--t-font); color: var(--t-ink-2); }
@@ -127,8 +127,14 @@
 [data-brand="tandem"] .talk .turn .drug.danger.named, [data-brand="tandem"] .talk .turn .drug.danger.swaps { background: none; }
 [data-brand="tandem"] .talk .turn .drug-sub, [data-brand="tandem"] .talk .turn .drug-caption { font-family: var(--t-font); font-weight: 400; color: var(--t-ink-2); }
 [data-brand="tandem"] .talk .turn.patient .drug-sub, [data-brand="tandem"] .talk .turn.patient .drug-caption { color: rgb(255 255 255 / 70%); }
-[data-brand="tandem"] .talk .translation:lang(en) .drug-sub::before { content: "also called "; }
-[data-brand="tandem"] .talk .translation:lang(es) .drug-sub::before { content: "también llamado "; }
+/* The medicine's other name sits in the line in brackets, at the line's own size ("metamizole (Neo-Melubrina)"):
+   small type under the name was too small to read. */
+[data-brand="tandem"] .talk .drug.swaps, [data-brand="tandem"] .talk .drug.named { display: inline; margin: 0; vertical-align: baseline; }
+[data-brand="tandem"] .talk .drug.swaps .drug-stack { display: inline-grid; vertical-align: bottom; }
+[data-brand="tandem"] .talk .drug.named .drug-main { display: inline; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+[data-brand="tandem"] .talk .drug.swaps .drug-caption, [data-brand="tandem"] .talk .drug.named .drug-sub { display: inline; position: static; transform: none; margin: 0 0 0 .28em; font-size: 1em; font-weight: 400; line-height: inherit; letter-spacing: inherit; white-space: normal; opacity: 1; pointer-events: none; }
+[data-brand="tandem"] .talk .drug.swaps .drug-caption::before, [data-brand="tandem"] .talk .drug.named .drug-sub::before { content: "("; }
+[data-brand="tandem"] .talk .drug.swaps .drug-caption::after, [data-brand="tandem"] .talk .drug.named .drug-sub::after { content: ")"; }
 
 /* "Cleaned up · show original speech" */
 [data-brand="tandem"] .talk .turn .link.small { margin-top: 10px; font: 600 11.5px/1.2 var(--t-font); color: var(--t-navy); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; animation: tFade .4s 1s both; }
