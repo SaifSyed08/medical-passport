@@ -7,7 +7,6 @@ import { loadTrip, norm } from "../lib/store";
 import { LANGS, langName } from "../lib/langs";
 import Picker, { type PickerOption } from "../components/Picker";
 import Icon from "../components/Icon";
-import { DeviceTag } from "../components/bits";
 import { tr } from "./i18n";
 import { FlagDot, Gear, shortDob, whereNow } from "./InterpretBits";
 import Portrait from "./Portrait";
@@ -16,13 +15,12 @@ type Props = {
   persona: Persona;
   /** The language the Tandem words are in. */
   lang: string;
-  onDevice: boolean;
   setSettings: (f: (s: Settings) => Settings) => void;
   onBack: () => void;
   onMenu: () => void;
 };
 
-export function TalkHead({ persona, lang, onDevice, setSettings, onBack, onMenu }: Props) {
+export function TalkHead({ persona, lang, setSettings, onBack, onMenu }: Props) {
   const [open, setOpen] = useState(false);
   // The card clips while it grows and shrinks; once open it lets the language list spill out.
   const [settled, setSettled] = useState(false);
@@ -68,7 +66,6 @@ export function TalkHead({ persona, lang, onDevice, setSettings, onBack, onMenu 
         <button className="tt-title" aria-expanded={open} aria-controls={id} onClick={(e) => (e.stopPropagation(), setOpen((v) => !v))}>
           <strong>
             {persona.name}
-            {onDevice && <DeviceTag />}
           </strong>
           <span className="tt-pair">
             <span className="tt-lang dr">

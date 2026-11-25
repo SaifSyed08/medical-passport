@@ -79,7 +79,7 @@ export default function App() {
           // Locked servers say so on the line that fails; no red bar over the app.
           h.locked
             ? null
-            : h.key
+            : h.key || onDevice()
               ? null
               : "The server has no OPENAI_API_KEY, so live translation won't work. The demo (D) still does.",
         ),

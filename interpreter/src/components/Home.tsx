@@ -4,8 +4,7 @@ import type { Equivalent, Persona } from "../lib/types";
 import { equivalents } from "../lib/api";
 import { COUNTRIES, LANGS, country, langName } from "../lib/langs";
 import { loadTrip, norm, saveEquivalents, type Settings, type TripCache } from "../lib/store";
-import { DeviceTag, Sheet } from "./bits";
-import { useOnDevice } from "../lib/onDevice";
+import { Sheet } from "./bits";
 import Icon from "./Icon";
 import { TandemWordmark } from "./TandemLogo";
 import Flag from "./Flag";
@@ -44,7 +43,6 @@ export default function Home({ persona, personas, settings, setSettings, onStart
   const [prep, setPrep] = useState<"idle" | "busy" | "error">("idle");
   const [prepError, setPrepError] = useState("");
   const [sheet, setSheet] = useState<"none" | "settings" | "record">("none");
-  const onDevice = useOnDevice();
 
   const prepare = useCallback(async () => {
     setPrep("busy");
@@ -99,7 +97,7 @@ export default function Home({ persona, personas, settings, setSettings, onStart
     <div className="shell">
     <main className={`home tab-${tab}`}>
       <header className="home-top">
-        <span className="home-top-side">{onDevice && <DeviceTag />}</span>
+        <span className="home-top-side" />
         {settings.brand === "tandem" ? <TandemWordmark /> : <Wordmark />}
         <button className="icon-btn" onClick={() => setSheet("settings")} aria-label="Settings">
           <Icon name="settings" />

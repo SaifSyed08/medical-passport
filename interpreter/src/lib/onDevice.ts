@@ -1,15 +1,16 @@
-// Private mode (press P): the patient's voice, words and record are handled by small models on this device
-// instead of the cloud. Every request then carries X-On-Device, and the server answers it locally
-// (server/local.mjs) without ever falling back to OpenAI. Remembered on this phone.
+// Private mode, the default: the patient's voice, words and record are handled by small models on this device
+// instead of the cloud, and the record check is plain rules (server/rules.mjs). Every request then carries
+// X-On-Device, and the server answers it locally (server/local.mjs) without ever falling back to OpenAI.
+// P switches to the cloud models; the choice is remembered on this phone.
 import { useSyncExternalStore } from "react";
 import { accessHeaders } from "./access.ts";
 
 const KEY = "ti.onDevice";
 let on = (() => {
   try {
-    return localStorage.getItem(KEY) === "1";
+    return localStorage.getItem(KEY) !== "0";
   } catch {
-    return false;
+    return true;
   }
 })();
 const subs = new Set<() => void>();

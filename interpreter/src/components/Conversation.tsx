@@ -17,8 +17,7 @@ import DrugSheet from "./DrugSheet";
 import RecordSheet from "./RecordSheet";
 import { FocusDock, FocusView } from "./Focus";
 import ContextSheet from "./ContextSheet";
-import { DeviceTag, Sheet } from "./bits";
-import { useOnDevice } from "../lib/onDevice";
+import { Sheet } from "./bits";
 import Icon from "./Icon";
 import Flag from "./Flag";
 import { TalkHead } from "../tandem/InterpretTalk";
@@ -52,7 +51,6 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export default function Conversation({ persona, settings, setSettings, onBack, demoRequest }: Props) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [ctx, setCtx] = useState<ContextItem[]>([]);
-  const onDevice = useOnDevice();
   // Re-renders the Options sheet after a module-level toggle (speakers' voices in the demo).
   const [, bump] = useState(0);
   const [micState, setMicState] = useState<MicState>("off");
@@ -825,7 +823,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
       ) : (
         <>
       {tandem ? (
-        <TalkHead persona={persona} lang={uiLang} onDevice={onDevice} setSettings={setSettings} onBack={onBack} onMenu={() => setSheet("menu")} />
+        <TalkHead persona={persona} lang={uiLang} setSettings={setSettings} onBack={onBack} onMenu={() => setSheet("menu")} />
       ) : (
       <header className="talk-bar panel">
         <button className="icon-btn" onClick={onBack} aria-label="Back">
@@ -834,7 +832,6 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
         <button className="talk-title" onClick={() => setSheet("record")}>
           <strong>
             {persona.name}
-            {onDevice && <DeviceTag />}
           </strong>
           <span>
             <Flag code={persona.home} size={20} className="pt" /> {langName(persona.language)}

@@ -6,7 +6,6 @@ import type { Equivalent, Persona } from "../lib/types";
 import { equivalents } from "../lib/api";
 import { COUNTRIES, country } from "../lib/langs";
 import { norm, type TripCache } from "../lib/store";
-import { useOnDevice } from "../lib/onDevice";
 import { StatusBadge } from "./bits";
 import Flag from "./Flag";
 import Icon from "./Icon";
@@ -48,7 +47,6 @@ export default function Medicines({ persona, trip, prep, prepError, onRefresh }:
   const [to, setTo] = useState(persona.trip.country === persona.home ? "US" : persona.trip.country);
   const [state, setState] = useState<{ kind: "idle" } | { kind: "busy" } | { kind: "done"; q: Lookup; eq: Equivalent | null } | { kind: "error"; msg: string }>({ kind: "idle" });
   const [recent, setRecent] = useState<Lookup[]>(loadRecent);
-  const onDevice = useOnDevice();
 
   const run = async (q: Lookup) => {
     if (!q.name.trim()) return;
@@ -120,7 +118,7 @@ export default function Medicines({ persona, trip, prep, prepError, onRefresh }:
       {state.kind === "done" && !state.eq && (
         <p className="conv-msg">
           {`No match for “${state.q.name}”.`}
-          {onDevice ? " Private mode only uses the checked list; press P for the cloud's suggestion." : " Check the spelling, or try the generic name."}
+          {" Check the spelling, or try the generic name."}
         </p>
       )}
       {state.kind === "done" && state.eq && <Result eq={state.eq} q={state.q} />}
