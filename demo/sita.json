@@ -1,0 +1,214 @@
+{
+ "persona": "sita",
+ "recordedAt": "2026-11-17T20:20:43.931Z",
+ "equivalents": [
+  {
+   "key": "ibuprofen-paracetamol",
+   "generic": "ibuprofen + paracetamol",
+   "drug_class": "NSAID",
+   "home_name": "ibuprofen + paracetamol (Flexon)",
+   "home_strength": "400 mg + 325 mg",
+   "local_name": "ibuprofen + acetaminophen",
+   "local_brands": [
+    "Advil Dual Action"
+   ],
+   "local_strength": "125 mg + 250 mg per tablet",
+   "status": "different_strength",
+   "note": "Contains ibuprofen, an NSAID. US combination tablets are lower strength (Advil Dual Action 125 mg + 250 mg).",
+   "source": "curated",
+   "id": "med_flexon",
+   "input": "Flexon"
+  },
+  {
+   "key": "salbutamol",
+   "generic": "salbutamol (albuterol)",
+   "drug_class": "",
+   "home_name": "salbutamol (Asthalin)",
+   "home_strength": "100 mcg per puff",
+   "local_name": "albuterol",
+   "local_brands": [
+    "Ventolin HFA",
+    "Proventil HFA",
+    "ProAir HFA"
+   ],
+   "local_strength": "90 mcg per puff",
+   "status": "different_name",
+   "note": "Same medicine under its US name. US inhalers state the dose leaving the mouthpiece (90 mcg); Mexico and Japan state the valve dose (100 mcg).",
+   "source": "curated",
+   "id": "med_asthalin",
+   "input": "Asthalin inhaler"
+  },
+  {
+   "key": "budesonide-inhaler",
+   "generic": "budesonide inhaler",
+   "drug_class": "",
+   "home_name": "budesonide (Budecort)",
+   "home_strength": "200 mcg per puff",
+   "local_name": "budesonide",
+   "local_brands": [
+    "Pulmicort"
+   ],
+   "local_strength": "",
+   "status": "same_name",
+   "note": "",
+   "source": "curated",
+   "id": "med_budecort",
+   "input": "Budecort 200 inhaler"
+  }
+ ],
+ "lines": [
+  {
+   "speaker": "patient",
+   "audio": "/demo/sita-0.wav",
+   "audioMs": 10600,
+   "speech": "/demo/sita-0-tr.mp3",
+   "stt": {
+    "text": "डाक्टर, अ, मेरो कम्मर एकदमै दुखिरहेको छ। मैले दुई धेरे सिटामोल खाएँ तर कत्ति पनि कम भएन।",
+    "ms": 1092
+   },
+   "interpret": {
+    "language": "ne",
+    "speaker": "patient",
+    "listenerLang": "en",
+    "raw": "डाक्टर, अ, मेरो कम्मर एकदमै दुखिरहेको छ। मैले दुई धेरे सिटामोल खाएँ तर कत्ति पनि कम भएन।",
+    "cleaned": "डाक्टर, मेरो कम्मर एकदमै दुखिरहेको छ। मैले दुईवटा सिटामोल खाएँ, तर कत्ति पनि कम भएन।",
+    "translation": "Doctor, my lower back hurts a lot. I took two acetaminophen (paracetamol, Cetamol), but it hasn’t eased at all.",
+    "drugs": [
+     {
+      "key": "acetaminophen",
+      "mentioned": "सिटामोल",
+      "translated": "acetaminophen (paracetamol, Cetamol)",
+      "inCleaned": true,
+      "inTranslation": true,
+      "generic": "acetaminophen (paracetamol)",
+      "drug_class": "",
+      "home_name": "paracetamol (Cetamol)",
+      "home_strength": "",
+      "local_name": "acetaminophen",
+      "local_brands": [
+       "Tylenol"
+      ],
+      "local_strength": "",
+      "status": "different_name",
+      "note_listener": "अमेरिकामा यसलाई acetaminophen भनिन्छ; Tylenol एउटा ब्रान्ड हो।",
+      "note_doctor": "",
+      "curated_note": "",
+      "med_id": "med_flexon",
+      "source": "curated"
+     }
+    ],
+    "ms": 3480
+   },
+   "context": [
+    {
+     "id": "cnd_backpain",
+     "level": "relevant",
+     "title": "Recurrent low back pain",
+     "detail": "Recurring after lifting at work; 2025 X-ray showed no injury.",
+     "why": "Relevant to her severe current back pain."
+    },
+    {
+     "id": "alg_nsaid",
+     "level": "relevant",
+     "title": "NSAID-induced asthma",
+     "detail": "Severe wheezing and asthma attack after aspirin; avoid aspirin and NSAIDs, including ibuprofen.",
+     "why": "Important when considering pain treatment for her back."
+    },
+    {
+     "id": "med_flexon",
+     "level": "relevant",
+     "title": "Flexon contains ibuprofen",
+     "detail": "OTC tablet contains ibuprofen 400 mg plus acetaminophen 325 mg; listed for pain as needed.",
+     "why": "Her pain medicine may contain an NSAID despite her report of taking acetaminophen."
+    }
+   ]
+  },
+  {
+   "speaker": "clinician",
+   "audio": "/demo/sita-1.wav",
+   "audioMs": 8000,
+   "speech": "/demo/sita-1-tr.mp3",
+   "stt": {
+    "text": "Okay, I'm going to give you ketorolac for the pain and get a CT scan with contrast.",
+    "ms": 715
+   },
+   "interpret": {
+    "language": "en",
+    "speaker": "clinician",
+    "listenerLang": "ne",
+    "raw": "Okay, I'm going to give you ketorolac for the pain and get a CT scan with contrast.",
+    "cleaned": "I'm going to give you ketorolac for the pain and get a CT scan with contrast.",
+    "translation": "म तपाईंलाई दुखाइका लागि ketorolac दिनेछु र कन्ट्रास्टसहितको CT स्क्यान गराउनेछु।",
+    "drugs": [
+     {
+      "key": "ketorolac",
+      "mentioned": "ketorolac",
+      "translated": "ketorolac",
+      "inCleaned": true,
+      "inTranslation": true,
+      "generic": "ketorolac",
+      "drug_class": "NSAID",
+      "home_name": "ketorolac",
+      "home_strength": "",
+      "local_name": "ketorolac",
+      "local_brands": [
+       "Toradol"
+      ],
+      "local_strength": "",
+      "status": "same_name",
+      "note_listener": "",
+      "note_doctor": "",
+      "curated_note": "",
+      "med_id": "",
+      "source": "curated"
+     }
+    ],
+    "ms": 3188
+   },
+   "context": [
+    {
+     "id": "alg_nsaid",
+     "level": "alert",
+     "title": "NSAID anaphylactoid reaction",
+     "detail": "Severe wheezing and asthma attack after aspirin (2022); allergy includes ketorolac and other NSAIDs.",
+     "why": "Ketorolac is an NSAID and could trigger a severe asthma attack."
+    },
+    {
+     "id": "alg_contrast",
+     "level": "alert",
+     "title": "Iodinated contrast reaction",
+     "detail": "Hives and throat tightness during CT contrast (2023).",
+     "why": "The planned contrast CT may repeat this reaction."
+    },
+    {
+     "id": "doc_ct_2023",
+     "level": "alert",
+     "title": "Contrast CT precautions",
+     "detail": "Prior hives and throat tightness; future contrast only with premedication, or use non-contrast imaging or MRI.",
+     "why": "This record specifies precautions for the planned contrast CT."
+    }
+   ]
+  },
+  {
+   "speaker": "patient",
+   "audio": "/demo/sita-2.wav",
+   "audioMs": 3500,
+   "speech": "/demo/sita-2-tr.mp3",
+   "stt": {
+    "text": "ठीक छ, धन्यवाद डॉक्टर।",
+    "ms": 515
+   },
+   "interpret": {
+    "language": "ne",
+    "speaker": "patient",
+    "listenerLang": "en",
+    "raw": "ठीक छ, धन्यवाद डॉक्टर।",
+    "cleaned": "ठीक छ, धन्यवाद, डाक्टर।",
+    "translation": "Okay, thank you, doctor.",
+    "drugs": [],
+    "ms": 2234
+   },
+   "context": []
+  }
+ ]
+}
