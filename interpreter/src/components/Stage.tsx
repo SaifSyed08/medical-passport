@@ -5,6 +5,7 @@ import { Reveal, StatusBadge, swapLabel } from "./bits";
 import Icon from "./Icon";
 import Flag from "./Flag";
 import LogoLoader from "./LogoLoader";
+import { asset } from "../lib/staticSite";
 
 const SPEAK_IN: Record<string, string> = {
   es: "Hable en español", en: "Speak in English", ne: "नेपालीमा बोल्नुहोस्", ja: "日本語で話してください", fr: "Parlez en français", de: "Sprechen Sie Deutsch",
@@ -17,7 +18,7 @@ export function IdleHero({ persona, live, hint }: { persona: Persona; live: bool
   return (
     <div className={`idle ${live ? "live" : ""}`}>
       <div className="hero-art" aria-hidden>
-        <img src="/illustrations/consult.webp" alt="" draggable={false} />
+        <img src={asset("illustrations/consult.webp")} alt="" draggable={false} />
         <span className="art-bubble patient">
           <Flag code={persona.home} size={24} />
           <span className="typing">

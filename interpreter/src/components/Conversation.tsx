@@ -18,6 +18,7 @@ import RecordSheet from "./RecordSheet";
 import { FocusDock, FocusView } from "./Focus";
 import ContextSheet from "./ContextSheet";
 import { Sheet } from "./bits";
+import { asset } from "../lib/staticSite";
 import Icon from "./Icon";
 import Flag from "./Flag";
 import { TalkHead } from "../tandem/InterpretTalk";
@@ -554,7 +555,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
     setMicError("");
     let data: { equivalents: Equivalent[]; lines: DemoLine[] };
     try {
-      const r = await fetchRetry(`/demo/${persona.id}.json`);
+      const r = await fetchRetry(asset(`demo/${persona.id}.json`));
       data = await r.json();
     } catch (e) {
       if (demoToken.current === token) {
@@ -572,7 +573,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
       Promise.all(
         data.lines.flatMap((l) => [l.audio, l.speech]).map(async (u) => {
           try {
-            const blob = await (await fetchRetry(u, 2, 8000)).blob();
+            const blob = await (await fetchRetry(asset(u), 2, 8000)).blob();
             if (!token.cancelled) clips.set(u, URL.createObjectURL(blob));
           } catch {
             /* streams from the URL instead */
@@ -582,7 +583,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
       sleep(4000),
     ]);
     if (token.cancelled) return;
-    const clip = (u: string) => clips.get(u) || u;
+    const clip = (u: string) => clips.get(u) || asset(u);
     playerRef.current!.enabled = true;
     // The recording was made for the persona's own language pair; file its medicine names there.
     const base = PERSONAS.find((p) => p.id === persona.id) || persona;

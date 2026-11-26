@@ -7,6 +7,7 @@ import { PERSONAS } from "../data/personas";
 import { LANGS, langName } from "../lib/langs";
 import { mergeIds, recordBody, type RecordBody } from "../lib/recordTranslation";
 import type { Persona } from "../lib/types";
+import { STATIC, snapPost } from "../lib/staticSite";
 
 type Labels = {
   title: string; lead: string; dob: string; show: string; wrong: string; locked: string; unknown: string;
@@ -144,8 +145,11 @@ function useCardTranslation(p: Persona, to: string, want: boolean) {
   useEffect(() => {
     if (!want) return;
     let live = true;
-    fetch("/api/card-translation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ record: recordBody(p), to }) })
-      .then((r) => (r.ok ? r.json() : null))
+    const body = JSON.stringify({ record: recordBody(p), to });
+    (STATIC
+      ? snapPost<{ record?: Partial<RecordBody> }>("/api/card-translation", body).catch(() => null)
+      : fetch("/api/card-translation", { method: "POST", headers: { "Content-Type": "application/json" }, body }).then((r) => (r.ok ? r.json() : null))
+    )
       .then((j: { record?: Partial<RecordBody> } | null) => {
         if (!live) return;
         try {

@@ -13,6 +13,7 @@ import Icon from "./components/Icon";
 import { applyEdits, useEdits } from "./lib/edits";
 import { onDevice, setOnDevice, useOnDevice, warmLocal } from "./lib/onDevice";
 import { CAPITAL } from "./lib/langs";
+import { STATIC, asset } from "./lib/staticSite";
 
 export function effectivePersona(settings: Settings, personas: Persona[] = PERSONAS): Persona {
   const base = personas.find((p) => p.id === settings.personaId) || personas[0];
@@ -56,7 +57,7 @@ export default function App() {
     document.documentElement.dataset.brand = brand;
     document.title = brand === "tandem" ? "Tandem" : "Parity";
     const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (icon) icon.href = brand === "tandem" ? TANDEM_ICON : "/icon.svg";
+    if (icon) icon.href = brand === "tandem" ? TANDEM_ICON : asset("icon.svg");
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", brand === "tandem" ? "#0b1d5a" : "#f2f2ef");
   }, [brand]);
 
@@ -90,7 +91,7 @@ export default function App() {
   // Load the local models for this patient's two languages whenever private mode is on.
   const langs = `${persona.language},${persona.trip.doctorLanguage}`;
   useEffect(() => {
-    if (!private_) return;
+    if (!private_ || STATIC) return;
     let live = true;
     warmLocal(langs.split(",")).then((s) => {
       if (live && !s?.ready) setNoteIcon("device");

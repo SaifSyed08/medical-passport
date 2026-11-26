@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  // GitHub Pages serves the site under /medical-passport/ (scripts/pages.mjs sets this).
+  base: process.env.PAGES_BASE || "/",
   // ".." lets the app reuse the medical passport's rule-based document reader (extractor/src/rules.ts).
   server: { watch: { ignored: ["**/data/**", "**/.cache/**", "**/.cert/**"] }, fs: { allow: [".."] } },
   build: { target: "es2022" },
