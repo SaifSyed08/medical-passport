@@ -15,6 +15,16 @@ export function primeCache<T>(path: string, value: T) {
   listeners.forEach(l => l());
 }
 
+/** Fetches `path` again and tells every screen showing it (used after a change made outside the screen). */
+export async function refreshResource(path: string) {
+  try {
+    store.set(path, await api(path));
+    listeners.forEach(l => l());
+  } catch {
+    // The screen's own refresh shows errors; this is best effort.
+  }
+}
+
 export type Resource<T> = {
   data: T | undefined;
   error: ApiError | null;

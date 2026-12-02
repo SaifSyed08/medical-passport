@@ -4,6 +4,7 @@ import type { Persona } from "./lib/types";
 import { loadSettings, saveSettings, type Settings } from "./lib/store";
 import { health } from "./lib/api";
 import Home from "./components/Home";
+import TandemApp from "./tandem/TandemApp";
 import Conversation from "./components/Conversation";
 import { toggleDemoVoices, toggleFastDemo, unlockAudio } from "./lib/audioSession";
 import { embedded, hostPersona, notifyHost, onHostPersona } from "./lib/host";
@@ -11,13 +12,15 @@ import { TANDEM_ICON } from "./components/TandemLogo";
 import Icon from "./components/Icon";
 import { applyEdits, useEdits } from "./lib/edits";
 import { onDevice, setOnDevice, useOnDevice, warmLocal } from "./lib/onDevice";
+import { CAPITAL } from "./lib/langs";
+import { STATIC, asset } from "./lib/staticSite";
 
 export function effectivePersona(settings: Settings, personas: Persona[] = PERSONAS): Persona {
   const base = personas.find((p) => p.id === settings.personaId) || personas[0];
   const pair = settings.pairs[base.id];
   const edited = applyEdits(base);
   if (!pair) return edited;
-  return { ...edited, language: pair.patientLang, trip: { ...base.trip, country: pair.local, doctorLanguage: pair.doctorLang } };
+  return { ...edited, language: pair.patientLang, trip: { ...base.trip, country: pair.local, doctorLanguage: pair.doctorLang, city: pair.local === base.trip.country ? base.trip.city : CAPITAL[pair.local] || "" } };
 }
 
 export default function App() {
@@ -54,8 +57,8 @@ export default function App() {
     document.documentElement.dataset.brand = brand;
     document.title = brand === "tandem" ? "Tandem" : "Parity";
     const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (icon) icon.href = brand === "tandem" ? TANDEM_ICON : "/icon.svg";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", brand === "tandem" ? "#0b2452" : "#f2f2ef");
+    if (icon) icon.href = brand === "tandem" ? TANDEM_ICON : asset("icon.svg");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", brand === "tandem" ? "#0b1d5a" : "#f2f2ef");
   }, [brand]);
 
   // Screen changes animate inside the phone (the incoming screen and its header/mic glide in, clipped by the frame).
@@ -77,7 +80,7 @@ export default function App() {
           // Locked servers say so on the line that fails; no red bar over the app.
           h.locked
             ? null
-            : h.key
+            : h.key || onDevice()
               ? null
               : "The server has no OPENAI_API_KEY, so live translation won't work. The demo (D) still does.",
         ),
@@ -88,7 +91,7 @@ export default function App() {
   // Load the local models for this patient's two languages whenever private mode is on.
   const langs = `${persona.language},${persona.trip.doctorLanguage}`;
   useEffect(() => {
-    if (!private_) return;
+    if (!private_ || STATIC) return;
     let live = true;
     warmLocal(langs.split(",")).then((s) => {
       if (live && !s?.ready) setNoteIcon("device");
@@ -177,7 +180,22 @@ export default function App() {
           {deviceNote}
         </div>
       )}
-      {screen === "home" ? (
+      {screen === "home" && brand === "tandem" && !embedded() ? (
+        <TandemApp
+          persona={persona}
+          personas={personas}
+          settings={settings}
+          setSettings={setSettings}
+          onStart={() => {
+            unlockAudio();
+            go("talk", () => setDemoRequest(0));
+          }}
+          onDemo={() => {
+            unlockAudio();
+            setDemoRequest((n) => n + 1);
+          }}
+        />
+      ) : screen === "home" ? (
         <Home
           persona={persona}
           personas={personas}
@@ -200,7 +218,9 @@ export default function App() {
           setSettings={setSettings}
           demoRequest={demoRequest}
           onBack={() => {
-            go("home", () => setDemoRequest(0));
+            // Inside the phone app, its own Interpret screen is the way back (it opened this conversation).
+            if (embedded()) notifyHost({ type: "tessera:close" });
+            else go("home", () => setDemoRequest(0));
           }}
         />
       )}

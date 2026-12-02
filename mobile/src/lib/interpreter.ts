@@ -24,7 +24,20 @@ export async function interpreterPost<T>(path: string, body: unknown, timeoutMs 
     clearTimeout(timer);
   }
 }
-export const interpreterPage = () => (INTERPRETER_URL ? `${INTERPRETER_URL}/${INTERPRETER_CODE ? `?code=${encodeURIComponent(INTERPRETER_CODE)}` : ""}` : "");
+/** `mode` opens the conversation straight away ("talk") or plays the recorded demo ("demo"). */
+export const interpreterPage = (mode?: "talk" | "demo") => {
+  if (!INTERPRETER_URL) return "";
+  // Built by hand: React Native's URLSearchParams doesn't implement set().
+  const q = [INTERPRETER_CODE && `code=${encodeURIComponent(INTERPRETER_CODE)}`, mode && `${mode}=1`].filter(Boolean).join("&");
+  return `${INTERPRETER_URL}/${q ? `?${q}` : ""}`;
+};
+
+/**
+ * Whether the web app has a recorded conversation for this traveler (interpreter/src/data/personas.ts demoFor): the
+ * sample Jordan Rivera from the US, in Tokyo or Buenos Aires.
+ */
+export const hasDemo = (name: string | undefined, home: string, destination: string | null | undefined) =>
+  name === "Jordan Rivera" && home === "US" && (destination === "JP" || destination === "AR");
 
 /** Same shape as `Persona` in interpreter/src/lib/types.ts. */
 export type InterpreterPersona = {

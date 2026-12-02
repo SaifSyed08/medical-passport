@@ -785,6 +785,3 @@ button:focus:not(:focus-visible) { outline: none; }
 .speaker-switch button.on { background: var(--accent); color: #fff; }
 .turn-error { display: grid; gap: 6px; justify-items: start; }
 /* the speaker switch under Tandem (press 3): same treatment as Tandem's other segmented controls */
-[data-brand="tandem"] .speaker-switch { background: rgb(255 255 255 / 7%); border-color: var(--line-2); }
-[data-brand="tandem"] .speaker-switch button { color: var(--ink-2); border-left-color: var(--line-2); }
-[data-brand="tandem"] .speaker-switch button.on { background: var(--t-cream); color: var(--t-navy); }

@@ -19,6 +19,13 @@ export const LANGS: Record<string, { name: string; native: string }> = {
   fa: { name: "Persian", native: "فارسی" },
 };
 
+/** A city to name when the patient's trip is moved to another country (the record only knows its own city). */
+export const CAPITAL: Record<string, string> = {
+  MX: "Mexico City", JP: "Tokyo", US: "Washington, D.C.", NP: "Kathmandu", GB: "London", IN: "New Delhi", PK: "Islamabad",
+  ES: "Madrid", FR: "Paris", DE: "Berlin", IT: "Rome", BR: "Brasília", CN: "Beijing", KR: "Seoul", CA: "Ottawa",
+  PH: "Manila", VN: "Hanoi", TR: "Ankara", AU: "Canberra",
+};
+
 export const COUNTRIES: Record<string, { name: string; flag: string }> = {
   US: { name: "United States", flag: "🇺🇸" },
   NP: { name: "Nepal", flag: "🇳🇵" },

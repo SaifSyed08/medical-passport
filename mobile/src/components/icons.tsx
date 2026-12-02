@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
-// One thin line icon set for the whole app (paths from Lucide, ISC licence): the tab bar, section headers,
-// buttons and status marks all share the same stroke.
+// One line icon set for the whole app (paths from Lucide, ISC licence, plus Saif's Tandem drawings), all on the same
+// 24px grid and 1.8 stroke as the web app's Tandem screens.
 const paths = {
   // Tabs
   card: (
@@ -142,15 +142,63 @@ const paths = {
       <Path d="m4.9 4.9 14.2 14.2" />
     </>
   ),
+  // Tandem (Saif's drawings: interpreter/src/components/Icon.tsx, tandem/DocsIcons.tsx, tandem/InterpretBits.tsx)
+  mic: <Path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z M5.5 11a6.5 6.5 0 0 0 13 0 M12 17.5V21" />,
+  doc: <Path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6" />,
+  chevron: <Path d="M9 6l6 6-6 6" />,
+  chevronUp: <Path d="M7 14.5l5-5 5 5" />,
+  back: <Path d="M15 5l-7 7 7 7" />,
+  close: <Path d="M6 6l12 12 M18 6 6 18" />,
+  play: <Path d="M8 5.5v13l10-6.5z" />,
+  pill: <Path d="M10.5 20.5a5 5 0 0 1-7-7l6-6a5 5 0 0 1 7 7z M8.5 8.5l7 7" />,
+  chat: <Path d="M4 5.5h11a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 13V7A1.5 1.5 0 0 1 4 5.5Z M16.5 9H20a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 20 18h-1v3l-3.5-3H11a1.5 1.5 0 0 1-1.5-1.5v-.5" />,
+  search: <Path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z M20 20l-4.2-4.2" />,
+  scan: <Path d="M4 8.5V6a2 2 0 0 1 2-2h2.5 M15.5 4H18a2 2 0 0 1 2 2v2.5 M20 15.5V18a2 2 0 0 1-2 2h-2.5 M8.5 20H6a2 2 0 0 1-2-2v-2.5 M9 9h6v6H9z" />,
+  clip: <Path d="M19.5 11.2l-7.6 7.6a5 5 0 0 1-7.1-7.1l7.9-7.9a3.3 3.3 0 0 1 4.7 4.7l-7.9 7.9a1.6 1.6 0 0 1-2.3-2.3l7.3-7.3" />,
+  edit: <Path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16z M13.5 6.5l4 4" />,
+  layers: <Path d="M12 4 3.5 8.2 12 12.4l8.5-4.2z M3.5 12 12 16.2l8.5-4.2 M3.5 15.8 12 20l8.5-4.2" />,
+  list: <Path d="M5 7h14 M5 12h14 M5 17h14" />,
+  more: (
+    <>
+      <Circle cx="5" cy="12" r="1.8" />
+      <Circle cx="12" cy="12" r="1.8" />
+      <Circle cx="19" cy="12" r="1.8" />
+    </>
+  ),
+  grid: (
+    <>
+      <Rect x="4" y="4" width="7" height="7" rx="1.6" />
+      <Rect x="13" y="4" width="7" height="7" rx="1.6" />
+      <Rect x="4" y="13" width="7" height="7" rx="1.6" />
+      <Rect x="13" y="13" width="7" height="7" rx="1.6" />
+    </>
+  ),
+  link: <Path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,
+  download: <Path d="M12 4v10.5 M7.5 10 12 14.5l4.5-4.5 M5 19.5h14" />,
+  expand: <Path d="M14 4h6v6 M20 4l-8.5 8.5 M18 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5.5" />,
+  star: <Path d="M12 2.8l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z" />,
+  sliders: <Path d="M4 8h9 M17 8h3 M15 6v4 M4 16h3 M11 16h9 M9 14v4" />,
+  history: (
+    <>
+      <Path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2" />
+      <Path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" />
+    </>
+  ),
+  gear: (
+    <>
+      <Circle cx="12" cy="12" r="3" />
+      <Path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof paths;
 
 /** Decorative: the text beside it (or the control's own label) says what it means. */
-export function Icon({ name, color, size = 20, stroke = 1.6 }: { name: IconName; color: string; size?: number; stroke?: number }) {
+export function Icon({ name, color, size = 20, stroke = 1.8, fill }: { name: IconName; color: string; size?: number; stroke?: number; fill?: string }) {
   return (
     <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-      <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
+      <Svg width={size} height={size} viewBox="0 0 24 24" fill={fill ?? "none"} stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
         {paths[name]}
       </Svg>
     </View>

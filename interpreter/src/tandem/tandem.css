@@ -1,0 +1,249 @@
+/* Tandem (press 3): navy, gold and white, Poppins. Shared pieces live here: tokens, the morphing arch, the nav,
+   screen transitions, and the building blocks every screen uses (navy header, cards, chips, gold button, search).
+   Each screen's own styles are in its file (home.css, docs.css, interpret.css, meds.css, talk.css). */
+
+@property --arch-b { syntax: "<length>"; inherits: true; initial-value: 204px; }
+@property --arch-sag { syntax: "<length>"; inherits: true; initial-value: 120px; }
+
+[data-brand="tandem"] {
+  --t-navy: #0b1d5a;
+  --t-navy-2: #102a72;
+  --t-navy-3: #18388a;
+  --t-navy-deep: #07143f;
+  --t-ink: #0b1d4d;
+  --t-ink-2: #4a5a80;
+  --t-ink-3: #8090b0;
+  --t-card: #eef1f9;
+  --t-card-2: #e5e9f5;
+  --t-line: #dde3f0;
+  --t-gold: #f2c14e;
+  --t-gold-2: #f7d77e;
+  --t-gold-soft: #fdf1cf;
+  --t-gold-grad: linear-gradient(90deg, #fdf0c6 0%, #f8dc8c 55%, #f4c75c 100%);
+  --t-glow: 0 2px 0 #f7d68a, 0 8px 24px rgb(242 193 78 / 55%);
+  --t-red: #c8242c;
+  --t-red-soft: #fdeceb;
+  --t-red-line: #e9545a;
+  --t-green: #13873b;
+  --t-amber: #b7791f;
+  --t-font: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --t-ease: cubic-bezier(.22, .9, .24, 1);
+  --t-spring: cubic-bezier(.3, 1.35, .45, 1);
+  --t-top: max(env(safe-area-inset-top), 14px);
+
+  /* the shared app tokens, so Parity's sheets and pickers come out in Tandem's colours */
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --panel-solid: #ffffff;
+  --ink: var(--t-ink);
+  --ink-2: var(--t-ink-2);
+  --ink-3: var(--t-ink-3);
+  --line: var(--t-line);
+  --line-2: #cfd7ea;
+  --edge: var(--t-line);
+  --accent: var(--t-navy);
+  --accent-dark: var(--t-navy-deep);
+  --accent-ink: #ffffff;
+  --accent-soft: var(--t-card);
+  --patient: var(--t-navy);
+  --patient-soft: var(--t-card);
+  --clinician: #2f5fb3;
+  --clinician-soft: #eaf0fb;
+  --danger: var(--t-red);
+  --danger-soft: var(--t-red-soft);
+  --danger-line: #f3c2c0;
+  --warn: var(--t-amber);
+  --warn-soft: var(--t-gold-soft);
+  --ok: var(--t-green);
+  --mark: var(--t-gold-2);
+  --mark-ink: var(--t-ink);
+  --title: var(--t-ink);
+  --serif: var(--t-font);
+  --shadow: 0 1px 2px rgb(11 29 77 / 5%);
+  color-scheme: light;
+  font-family: var(--t-font);
+}
+@media (min-width: 560px) { [data-brand="tandem"] { --t-top: 54px; } }
+
+html[data-brand="tandem"] body { background: radial-gradient(1000px 700px at 50% 0%, #e9edf7, #c9d2e6 75%); }
+@media (min-width: 560px) {
+  [data-brand="tandem"].app { box-shadow: 0 0 0 10px #0a0d18, 0 0 0 11.5px #2d3550, 0 40px 100px rgb(7 20 63 / 35%); border-radius: 44px; }
+}
+[data-brand="tandem"].app, [data-brand="tandem"].app::before { background: #fff; }
+[data-brand="tandem"].app > *:not(.device-bar) { animation: tBrandIn .55s var(--t-ease) backwards; }
+@keyframes tBrandIn { from { opacity: 0; transform: scale(.985); filter: blur(6px); } }
+
+/* the status bar floats over the screens (white on navy; screens with a white top turn it navy) */
+[data-brand="tandem"] .device-bar { position: absolute; inset: 0 0 auto; z-index: 60; color: #fff; pointer-events: none; transition: color .35s ease; }
+[data-brand="tandem"].app:has(.t-root[data-route="home"]) .device-bar { color: var(--t-ink); }
+
+/* ---------- the shell ---------- */
+.t-root { --arch-default: calc(100% - 46px); position: relative; flex: 1; min-height: 0; overflow: hidden; background: #fff; color: var(--t-ink); font-family: var(--t-font); }
+.t-root[data-route="home"] { --arch-default: 56%; --arch-b: 118px; --arch-sag: 68px; }
+.t-stage { position: absolute; inset: 0; z-index: 2; }
+/* Screens scroll under the arch, not over its navy: cut the stage along the same white curve the arch draws
+   (a rectangle down to where the curve starts, plus the arch's ellipse). Home lays its own content on the navy. */
+.t-root:not([data-route="home"]) .t-stage {
+  --cut: var(--arch-top, var(--arch-default));
+  -webkit-mask: linear-gradient(#000, #000) top / 100% calc(var(--cut) - var(--arch-sag)) no-repeat, radial-gradient(56% var(--arch-b) at 50% calc(var(--cut) - var(--arch-b)), #000 99.4%, transparent 100%);
+  mask: linear-gradient(#000, #000) top / 100% calc(var(--cut) - var(--arch-sag)) no-repeat, radial-gradient(56% var(--arch-b) at 50% calc(var(--cut) - var(--arch-b)), #000 99.4%, transparent 100%);
+}
+.t-layer { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.t-layer.t-out { pointer-events: none; z-index: 1; }
+.t-layer.t-in { z-index: 2; }
+
+/* moving between screens: the new one glides in from the side of its button, the old one drifts and fades */
+.t-layer.t-in.fwd { animation: tInFwd .5s var(--t-ease) both; }
+.t-layer.t-in.back { animation: tInBack .5s var(--t-ease) both; }
+.t-layer.t-out.fwd { animation: tOutFwd .42s var(--t-ease) both; }
+.t-layer.t-out.back { animation: tOutBack .42s var(--t-ease) both; }
+.t-layer.t-in.first { animation: tFirst .6s var(--t-ease) both; }
+@keyframes tInFwd { from { transform: translateX(34%); opacity: 0; } 40% { opacity: 1; } }
+@keyframes tInBack { from { transform: translateX(-34%); opacity: 0; } 40% { opacity: 1; } }
+@keyframes tOutFwd { to { transform: translateX(-18%); opacity: 0; filter: blur(3px); } }
+@keyframes tOutBack { to { transform: translateX(18%); opacity: 0; filter: blur(3px); } }
+@keyframes tFirst { from { opacity: 0; transform: translateY(10px); } }
+/* the navy header doesn't slide with its screen: it stays and its words cross-fade, so it reads as one header */
+.t-layer.t-in.fwd .t-head, .t-layer.t-in.back .t-head { animation: tHeadHold .5s var(--t-ease) both; }
+.t-layer.t-out .t-head { animation: none; }
+@keyframes tHeadHold { from { transform: translateX(calc(var(--hx, 0) * -1)); } }
+.t-layer.t-in.fwd { --hx: 34%; }
+.t-layer.t-in.back { --hx: -34%; }
+.t-layer.t-in .t-head > * { animation: tRise .55s .08s var(--t-ease) both; }
+/* content steps in one after another */
+.t-layer.t-in .t-stagger > * { animation: tRise .55s var(--t-ease) both; }
+.t-layer.t-in .t-stagger > *:nth-child(1) { animation-delay: .06s; }
+.t-layer.t-in .t-stagger > *:nth-child(2) { animation-delay: .11s; }
+.t-layer.t-in .t-stagger > *:nth-child(3) { animation-delay: .16s; }
+.t-layer.t-in .t-stagger > *:nth-child(4) { animation-delay: .21s; }
+.t-layer.t-in .t-stagger > *:nth-child(5) { animation-delay: .26s; }
+.t-layer.t-in .t-stagger > *:nth-child(n + 6) { animation-delay: .3s; }
+@keyframes tRise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes tPop { from { opacity: 0; transform: scale(.92); } }
+@keyframes tFade { from { opacity: 0; } }
+
+/* ---------- the arch: navy below a white curve edged in gold light; one piece that morphs between screens ---------- */
+.t-arch { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; top: calc(var(--arch-top, var(--arch-default)) - var(--arch-sag));
+  background: radial-gradient(120% 70% at 50% 100%, var(--t-navy-2), var(--t-navy) 55%, var(--t-navy-deep));
+  transition: top .8s var(--t-ease), --arch-b .8s var(--t-ease), --arch-sag .8s var(--t-ease); pointer-events: none; overflow: hidden; }
+.t-arch::before { content: ""; position: absolute; left: 50%; width: 112%; transform: translateX(-50%); height: calc(var(--arch-b) * 2); top: calc(var(--arch-sag) - var(--arch-b) * 2); border-radius: 50%; background: #fff; box-shadow: var(--t-glow); }
+.t-root.arch-instant .t-arch { transition: none; }
+
+/* ---------- the nav: three buttons sitting on the arch's edge ---------- */
+.t-nav { position: absolute; left: 0; right: 0; bottom: 0; height: 0; z-index: 40; transition: opacity .35s ease, transform .6s var(--t-ease); }
+.t-root[data-route="home"] .t-nav { opacity: 0; transform: translateY(70px); pointer-events: none; }
+.t-nav-btn { position: absolute; display: grid; place-items: center; border-radius: 50%; border: 0; padding: 0; transition: transform .45s var(--t-spring), background .3s ease, color .3s ease, box-shadow .3s ease; }
+.t-nav-btn:active { transform: scale(.9); }
+.t-nav-btn.side { width: 48px; height: 48px; bottom: 82px; color: var(--t-ink); background: #fff; box-shadow: 0 0 0 1px var(--t-line), 0 6px 16px rgb(11 29 90 / 16%); }
+.t-nav-btn.left { left: calc(25% - 24px); }
+.t-nav-btn.right { right: calc(25% - 24px); }
+.t-nav-btn.side.on { background: var(--t-gold-grad); color: var(--t-ink); box-shadow: 0 0 0 1px #f3d48a, 0 8px 22px rgb(242 193 78 / 55%); transform: translateY(-3px); }
+.t-nav-btn.mid { width: 58px; height: 58px; bottom: 56px; left: calc(50% - 29px); color: #fff; background: radial-gradient(circle at 50% 35%, var(--t-navy-3), var(--t-navy) 70%); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--t-gold-2), 0 8px 20px rgb(7 20 63 / 35%); }
+.t-nav-btn.mid.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--t-gold), 0 0 22px 4px rgb(242 193 78 / 55%), 0 8px 20px rgb(7 20 63 / 35%); }
+.t-nav-btn .tandem-mark { transition: transform .5s var(--t-spring); }
+.t-nav-btn.mid.on .tandem-mark { transform: rotate(-8deg) scale(1.05); }
+.t-home-ind { position: absolute; left: 50%; bottom: 9px; width: 36px; height: 3.5px; margin-left: -18px; border-radius: 2px; background: rgb(255 255 255 / 85%); z-index: 41; pointer-events: none; }
+/* the shell draws its own (light) home indicator; hide the phone frame's dark one under it */
+[data-brand="tandem"].app:has(.t-root)::after { display: none; }
+@media (min-width: 560px) { .t-home-ind { width: 120px; margin-left: -60px; height: 5px; border-radius: 3px; } }
+
+/* ---------- building blocks ---------- */
+/* the navy header with a rounded bottom and gold light under its edge */
+.t-head { position: relative; z-index: 3; flex: none; color: #fff; padding: calc(var(--t-top) + 18px) 24px 26px; border-radius: 0 0 30px 30px;
+  background: linear-gradient(180deg, var(--t-navy-deep) 0%, var(--t-navy) 55%, var(--t-navy-2) 100%); box-shadow: var(--t-glow); }
+.t-head.curved { border-radius: 0 0 50% 50% / 0 0 34px 34px; }
+.t-title { font-size: 30px; line-height: 1.12; font-weight: 700; letter-spacing: -.01em; color: #fff; margin: 0; }
+.t-sub { margin-top: 4px; font-size: 14px; font-weight: 400; color: rgb(255 255 255 / 82%); }
+.t-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.t-icon-btn { display: grid; place-items: center; width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: transparent; color: inherit; transition: background .2s ease, transform .3s var(--t-spring); }
+.t-icon-btn:hover { background: rgb(255 255 255 / 10%); }
+.t-icon-btn:active { transform: scale(.88); }
+.t-back { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 0; background: none; color: rgb(255 255 255 / 85%); font-size: 13px; margin-bottom: 8px; }
+.t-back .icon { width: 15px; height: 15px; }
+
+/* the scrolling body under a header: room at the bottom so the last card clears the arch */
+.t-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 22px 170px; display: flex; flex-direction: column; gap: 14px; }
+
+/* language pair under a name: two flags with a swap mark */
+.t-pair { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: rgb(255 255 255 / 85%); }
+.t-pair .flag { width: 15px; height: 15px; border-radius: 50%; box-shadow: 0 0 0 1px rgb(255 255 255 / 40%); }
+.t-pair .icon { width: 13px; height: 13px; opacity: .8; }
+
+/* white pill search field */
+.t-search { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; border-radius: 23px; background: #fff; color: var(--t-ink); box-shadow: 0 4px 14px rgb(7 20 63 / 18%); }
+.t-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--t-ink); }
+.t-search input::placeholder { color: var(--t-ink-3); }
+.t-search .icon { flex: none; }
+
+/* soft lavender-grey cards */
+.t-card { position: relative; background: var(--t-card); border: 1px solid var(--t-line); border-radius: 14px; color: var(--t-ink); transition: transform .3s var(--t-spring), box-shadow .3s ease, background .2s ease; }
+button.t-card { text-align: left; font: inherit; cursor: pointer; }
+button.t-card:hover { box-shadow: 0 6px 18px rgb(11 29 90 / 10%); }
+button.t-card:active { transform: scale(.975); }
+
+/* the gold button */
+.t-gold { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--t-gold-grad); color: var(--t-ink); font: 600 15px/1 var(--t-font); box-shadow: 0 1px 0 rgb(255 255 255 / 70%) inset, 0 6px 18px rgb(242 193 78 / 40%); transition: transform .3s var(--t-spring), box-shadow .3s ease, filter .2s ease; }
+.t-gold:hover { filter: brightness(1.03); box-shadow: 0 1px 0 rgb(255 255 255 / 70%) inset, 0 10px 26px rgb(242 193 78 / 55%); }
+.t-gold:active { transform: scale(.97); }
+
+/* chips: filters and categories */
+.t-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border-radius: 13px; border: 1px solid var(--t-line); background: var(--t-card); color: var(--t-ink); font: 500 11px/1 var(--t-font); transition: background .25s ease, color .25s ease, border-color .25s ease, transform .3s var(--t-spring); }
+button.t-chip:active { transform: scale(.94); }
+.t-chip.on { background: var(--t-navy); border-color: var(--t-navy); color: #fff; }
+/* small gold tags on documents */
+.t-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 8px; border-radius: 9px; background: var(--t-gold-2); color: var(--t-ink); font: 600 10px/1 var(--t-font); }
+
+/* two-way switch with a sliding pill (put the .on class on the active button, set --i on the wrapper) */
+.t-seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: 24px; background: var(--t-card); border: 1px solid var(--t-line); isolation: isolate; }
+.t-seg::before { content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 2)); border-radius: 20px; background: var(--t-gold-grad); box-shadow: 0 4px 12px rgb(242 193 78 / 40%); transform: translateX(calc(100% * var(--i, 0))); transition: transform .5s var(--t-spring); }
+.t-seg button { border: 0; background: none; height: 36px; border-radius: 20px; font: 500 13px/1 var(--t-font); color: var(--t-ink-2); transition: color .3s ease; }
+.t-seg button.on { color: var(--t-ink); font-weight: 600; }
+
+/* severity pills */
+.t-sev { display: inline-flex; align-items: center; height: 20px; padding: 0 10px; border-radius: 10px; font: 600 10.5px/1 var(--t-font); border: 1px solid; }
+.t-sev.severe { color: var(--t-red); border-color: var(--t-red-line); background: var(--t-red-soft); }
+.t-sev.moderate { color: var(--t-amber); border-color: #eac27a; background: var(--t-gold-soft); }
+.t-sev.mild { color: var(--t-ink-2); border-color: #c9d0e2; background: #fff; }
+
+/* the patient's picture stand-in: initials on a navy tile (the record has no photo) */
+.t-portrait { display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: radial-gradient(120% 90% at 30% 20%, #2c4fa8, var(--t-navy) 60%, var(--t-navy-deep)); color: #fff; font: 600 28px/1 var(--t-font); letter-spacing: .02em; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%); }
+
+/* modal card in the middle of the phone (Doctor View and the like) */
+.t-modal-back { position: absolute; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; background: rgb(11 29 90 / 22%); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: tFade .3s ease both; }
+.t-modal { width: 100%; max-width: 340px; background: #fff; border-radius: 22px; padding: 16px 18px 18px; box-shadow: 0 24px 60px rgb(7 20 63 / 35%); animation: tModalIn .5s var(--t-spring) both; }
+.t-modal.closing { animation: tModalOut .25s ease both; }
+@keyframes tModalIn { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+@keyframes tModalOut { to { opacity: 0; transform: translateY(14px) scale(.96); } }
+
+/* the wordmark */
+.tandem-mark { display: block; flex: none; }
+/* Parity sizes every wordmark svg; Tandem's mark takes its size from the component */
+[data-brand="tandem"] .wordmark.tandem svg { width: auto; height: auto; }
+[data-brand="tandem"] .wordmark.tandem { display: inline-flex; align-items: flex-end; gap: 0; color: #0a0d18; }
+[data-brand="tandem"] .tandem-word { font: 800 34px/0.82 var(--t-font); letter-spacing: -.045em; margin-left: -3px; }
+
+/* the loader's two rings in Tandem colours */
+[data-brand="tandem"] .ll-tandem .a { stroke: var(--t-gold); }
+[data-brand="tandem"] .ll-tandem .b { stroke: var(--t-navy); }
+[data-brand="tandem"] .ll-tandem .base.b { stroke: var(--t-navy); }
+
+/* Parity's sheets and pickers, as they appear over Tandem */
+[data-brand="tandem"] .sheet { background: #fff; border-radius: 26px 26px 0 0; box-shadow: 0 -10px 40px rgb(7 20 63 / 22%); }
+[data-brand="tandem"] .sheet-backdrop { background: rgb(11 29 90 / 25%); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+[data-brand="tandem"] .sheet-head h3 { font: 700 22px/1.2 var(--t-font); color: var(--t-ink); }
+[data-brand="tandem"] .seg { background: var(--t-card); }
+[data-brand="tandem"] .seg button.on { background: var(--t-gold-grad); color: var(--t-ink); }
+[data-brand="tandem"] .btn-primary { background: var(--t-navy); color: #fff; }
+[data-brand="tandem"] .picker.inline .picker-btn { box-shadow: inset 0 0 0 1.5px var(--t-line); color: var(--t-ink); background: #fff; }
+[data-brand="tandem"] .picker-list { background: #fff; box-shadow: 0 0 0 1px var(--t-line), 0 18px 44px rgb(7 20 63 / 20%); }
+[data-brand="tandem"] .drug { background: var(--t-gold-2); color: var(--t-ink); box-shadow: none; border-radius: 4px; }
+[data-brand="tandem"] .drug.danger { background: #ffd9d6; color: var(--t-red); }
+[data-brand="tandem"] kbd { background: #fff; color: var(--t-ink-3); border-color: var(--t-line); }
+
+@media (prefers-reduced-motion: reduce) {
+  .t-root *, .t-root *::before, .t-root *::after, .t-arch, .t-nav { animation-duration: .01s !important; transition-duration: .01s !important; }
+}
+
+/* the patient's picture fills its tile (Medical ID, the conversation's ID card, the patient list) */
+.t-face-img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; -webkit-user-drag: none; user-select: none; }
+[data-brand="tandem"] .t-avatar { overflow: hidden; padding: 0; }

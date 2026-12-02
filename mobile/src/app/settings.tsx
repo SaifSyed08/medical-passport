@@ -1,23 +1,30 @@
+// Settings (the gear on every Tandem screen): what used to be the Privacy and Card tabs. Full-record requests, the
+// access log, what the emergency profile shows, the trip, document reading, the card itself, language and account.
 import * as Haptics from "expo-haptics";
+import { Asset, requestPermissionsAsync } from "expo-media-library";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
-import { View } from "react-native";
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
+import { RefreshControl, ScrollView, View } from "react-native";
+import { captureRef } from "react-native-view-shot";
 import { destinationName, LANGUAGE_NAMES, type AccessRequest, type Card, type Privacy } from "@shared/tessera";
 import { pollActivity, useActivity } from "@/lib/activity";
 import { api } from "@/lib/api";
 import { EXTRACTOR_URL, getAutofillPref, setAutofillPref } from "@/lib/autofill";
 import { primeCache, useResource } from "@/lib/cache";
-import { confirmWithBiometrics } from "@/lib/confirm";
+import { ask, confirmWithBiometrics } from "@/lib/confirm";
 import type { AppLanguage } from "@/lib/i18n";
-import { useSession } from "@/lib/session";
-import { color, space } from "@/lib/theme";
-import { Button, Heading, Logo, Notice, Pill, Row, Screen, Section, Segmented, T } from "@/components/ui";
+import { CARD_KEY, useSession } from "@/lib/session";
+import { storage } from "@/lib/storage";
+import { color, space, tandem } from "@/lib/theme";
+import { CardFace } from "@/components/card-face";
+import { Button, DemoBanner, Notice, Pill, Row, Section, Segmented, T } from "@/components/ui";
+import { NavyHeader } from "@/components/tandem/kit";
 
 // Categories a clinician can see in emergency scope. Insurance, visits and documents are
 // always restricted to an approved full-record request.
 const EMERGENCY_CATEGORIES = ["allergies", "medications", "conditions", "bloodType", "contacts"] as const;
 
-export default function PrivacyScreen() {
+export default function SettingsScreen() {
   const { t, me, uiLang, setUiLang, signOut } = useSession();
   const privacy = useResource<Privacy>("/privacy");
   const requests = useResource<AccessRequest[]>("/requests");
@@ -26,6 +33,12 @@ export default function PrivacyScreen() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [autofill, setAutofill] = useState(false);
+  const [cardNote, setCardNote] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const faceRef = useRef<ComponentRef<typeof View>>(null);
+  // Keep the last card (a random link, no PII) on the device so the QR can be shown offline.
+  useEffect(() => {
+    if (card.data) void storage.set(CARD_KEY, JSON.stringify(card.data));
+  }, [card.data]);
   // Re-read on focus: the Records tab can set it from the first-upload prompt.
   useFocusEffect(
     useCallback(() => {
@@ -72,6 +85,30 @@ export default function PrivacyScreen() {
       void Haptics.notificationAsync(frozen ? Haptics.NotificationFeedbackType.Warning : Haptics.NotificationFeedbackType.Success);
     });
 
+  const saveToPhotos = () =>
+    run("save", async () => {
+      setCardNote(null);
+      try {
+        const { granted } = await requestPermissionsAsync(true);
+        if (!granted) throw new Error("permission");
+        const uri = await captureRef(faceRef, { format: "png", quality: 1, result: "tmpfile" });
+        await Asset.create(uri);
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        setCardNote({ tone: "ok", text: t.saved });
+      } catch {
+        setCardNote({ tone: "error", text: t.errorGeneric });
+      }
+    });
+
+  const replace = async () => {
+    if (!(await ask(t.replaceCard, t.replaceConfirm, t.replaceCard, t.cancel, true))) return;
+    if (!(await confirmWithBiometrics(t.replaceCard, t.cancel))) return;
+    await run("replace", async () => {
+      primeCache("/card", await api<Card>("/card/replace", { body: {} }));
+      setCardNote({ tone: "ok", text: t.replaced });
+    });
+  };
+
   const pending = (requests.data ?? []).filter(r => r.status === "pending");
   const past = (requests.data ?? []).filter(r => r.status !== "pending").slice(0, 5);
   const labels: Record<(typeof EMERGENCY_CATEGORIES)[number], string> = {
@@ -79,13 +116,14 @@ export default function PrivacyScreen() {
   };
 
   return (
-    <Screen
-      onRefresh={() => void Promise.all([privacy.refresh(), requests.refresh(), card.refresh()])}
-      refreshing={privacy.loading || requests.loading}
-      stale={privacy.stale || requests.stale}
-    >
-      <Logo />
-      <Heading>{t.privacy}</Heading>
+    <View style={{ flex: 1, backgroundColor: "#ffffff" }}>
+      <NavyHeader title={t.settings} back={{ label: t.back }} />
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: space.xl, paddingBottom: 60, gap: space.l }}
+        refreshControl={<RefreshControl refreshing={privacy.loading || requests.loading} onRefresh={() => void Promise.all([privacy.refresh(), requests.refresh(), card.refresh()])} tintColor={tandem.navy} />}
+      >
+      {(privacy.stale || requests.stale) && <Notice tone="warn">{t.offline}</Notice>}
       {!!error && <Notice tone="error">{error}</Notice>}
 
       <Section title={t.requests}>
@@ -161,19 +199,40 @@ export default function PrivacyScreen() {
         </Section>
       )}
 
-      <Section title={card.data?.status === "frozen" ? t.cardFrozen : t.freezeCard}>
-        <T style={{ color: color.body, marginBottom: space.s }}>{t.freezeLead}</T>
-        <Button secondary={card.data?.status !== "frozen"} danger={card.data?.status === "active"} busy={busy === "freeze"} disabled={!card.data} onPress={toggleFreeze}>
-          {card.data?.status === "frozen" ? t.unfreezeCard : t.freezeCard}
-        </Button>
+      <Section title={t.yourCard}>
+        <T style={{ color: color.body, lineHeight: 20, marginBottom: space.s, fontSize: 13.5 }}>{t.cardUrlNote}</T>
+        {card.data && (
+          <View ref={faceRef} collapsable={false} style={{ paddingVertical: space.s }}>
+            <CardFace name={me?.traveler.name ?? ""} serial={card.data.serialNumber} status={card.data.status} qrValue={card.data.cardUrl} />
+          </View>
+        )}
+        {card.data?.status === "frozen" && <Notice tone="warn">{t.frozenNote}</Notice>}
+        {cardNote && <Notice tone={cardNote.tone}>{cardNote.text}</Notice>}
+        <View style={{ gap: space.s, marginTop: space.s }}>
+          <Button haptic disabled={card.data?.status !== "active"} onPress={() => router.push("/show")} hint={t.showHint}>{t.showToDoctor}</Button>
+          <Button secondary busy={busy === "save"} disabled={!card.data} onPress={saveToPhotos}>{t.saveToPhotos}</Button>
+          <T style={{ color: color.body, fontSize: 13, marginTop: space.s }}>{t.freezeLead}</T>
+          <Button secondary danger={card.data?.status === "active"} busy={busy === "freeze"} disabled={!card.data} onPress={toggleFreeze}>
+            {card.data?.status === "frozen" ? t.unfreezeCard : t.freezeCard}
+          </Button>
+          <Button secondary danger busy={busy === "replace"} disabled={!card.data} onPress={() => void replace()}>{t.replaceCard}</Button>
+        </View>
       </Section>
 
       <Section title={t.account}>
         <T weight="500" style={{ marginBottom: 6 }}>{t.appLanguage}</T>
-        <Segmented<AppLanguage> label={t.appLanguage} value={uiLang} onChange={setUiLang} options={[{ value: "en", label: "English" }, { value: "ja", label: "日本語" }]} />
-        <Button secondary style={{ marginTop: space.l }} onPress={() => void signOut()}>{t.signOut}</Button>
+        <Segmented<AppLanguage>
+          label={t.appLanguage}
+          value={uiLang}
+          onChange={setUiLang}
+          options={[{ value: "en", label: "English" }, { value: "es", label: "Español" }, { value: "ja", label: "日本語" }]}
+        />
+        {me?.presenterEnabled && <Button secondary style={{ marginTop: space.l }} onPress={() => router.push("/presenter")}>{t.presenter}</Button>}
+        <Button secondary style={{ marginTop: space.m }} onPress={() => void signOut()}>{t.signOut}</Button>
       </Section>
-    </Screen>
+      <DemoBanner />
+      </ScrollView>
+    </View>
   );
 }
 

@@ -3,6 +3,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import puppeteer from "puppeteer-core";
+import { spawnSync } from "node:child_process";
+
+// Tandem has its own screens and nav now (no tab bar), with its own check.
+if (process.argv.includes("--tandem")) {
+  const r = spawnSync(process.execPath, [path.resolve("scripts/tandem-check.mjs"), ...process.argv.slice(2).filter((a) => a !== "--tandem")], { stdio: "inherit" });
+  process.exit(r.status ?? 1);
+}
 
 const BASE = process.env.BASE || "http://localhost:5173";
 const brand = process.argv.includes("--tandem") ? "tandem" : "parity";
@@ -27,7 +34,7 @@ try {
   // An old phone still remembers the look as "tessera": it must come up as Parity.
   await page.evaluate((brand) => {
     localStorage.clear();
-    localStorage.setItem("ti.settings.v1", JSON.stringify({ personaId: "sofia", mode: "auto", speak: true, pairs: {}, brand: brand === "tandem" ? "tandem" : "tessera", layout: "classic" }));
+    localStorage.setItem("ti.settings.v1", JSON.stringify({ personaId: "sofia", mode: "auto", speak: true, pairs: {}, brand: "tessera", lookV: 2, layout: "classic" }));
   }, brand);
   await page.reload({ waitUntil: "networkidle0" });
   const text = () => page.evaluate(() => document.body.innerText);

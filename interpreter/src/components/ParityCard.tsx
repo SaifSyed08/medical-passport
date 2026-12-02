@@ -9,11 +9,11 @@ import { Sheet } from "./bits";
 import Icon from "./Icon";
 
 /** Where a doctor lands after scanning: this server's own doctor page, for a built-in patient. */
-export const cardUrl = (id: string) => `${window.location.origin}/card/${encodeURIComponent(id)}`;
+export const cardUrl = (id: string) => `${window.location.origin}${import.meta.env.BASE_URL}card/${encodeURIComponent(id)}`;
 /** Only the built-in patients have a page a doctor's phone can open (their record ships with the app). */
 export const hasCard = (id: string) => PERSONAS.some((p) => p.id === id);
 
-function useQr(text: string) {
+export function useQr(text: string) {
   const [svg, setSvg] = useState("");
   useEffect(() => {
     let live = true;

@@ -1,4 +1,5 @@
 import * as Haptics from "expo-haptics";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
 import {
@@ -10,24 +11,42 @@ import {
   Text,
   TextInput,
   View,
+  type StyleProp,
   type TextInputProps,
   type TextProps,
+  type TextStyle,
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { hasJapanese } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 import { Icon, type IconName } from "./icons";
-import { ParityMark } from "./mark";
-import { color, font, radius, space, TOUCH } from "@/lib/theme";
+import { TandemWordmark } from "./mark";
+import { color, font, poppins, radius, space, tandem, TOUCH, type Weight } from "@/lib/theme";
 
-/** Text that switches to Noto Sans JP when it contains Japanese. Dynamic type stays on. */
-export function T({ style, children, serif, weight, ...rest }: TextProps & { serif?: boolean; weight?: "500" | "700" }) {
+// The app's building blocks in Saif's Tandem look (interpreter/src/tandem/tandem.css): Poppins, navy ink on white,
+// lavender-grey cards, gold buttons and pills.
+
+const WEIGHTS: Weight[] = ["400", "500", "600", "700", "800"];
+const asWeight = (w: unknown): Weight | undefined => {
+  if (w === "bold") return "700";
+  if (w === "normal") return "400";
+  const s = typeof w === "number" ? String(w) : typeof w === "string" ? w : "";
+  return WEIGHTS.includes(s as Weight) ? (s as Weight) : undefined;
+};
+
+/**
+ * Text in Poppins (the weight picks the font file, from `weight` or a fontWeight in the style), switching to Noto Sans
+ * JP when it contains Japanese. `serif` is the old serif heading voice, which Tandem sets in Poppins SemiBold.
+ */
+export function T({ style, children, serif, weight, ...rest }: TextProps & { serif?: boolean; weight?: Weight }) {
   const str = typeof children === "string" ? children : Array.isArray(children) ? children.join("") : "";
   const ja = hasJapanese(str);
-  const family = ja ? (weight === "700" ? font.jaBold : weight === "500" ? font.jaMedium : font.ja) : serif ? font.serif : font.sans;
+  const flat = (StyleSheet.flatten(style) ?? {}) as TextStyle;
+  const w = weight ?? asWeight(flat.fontWeight) ?? (serif ? "600" : "400");
+  const family = ja ? (Number(w) >= 600 ? font.jaBold : font.ja) : poppins[w];
   return (
-    <Text maxFontSizeMultiplier={1.8} {...rest} style={[styles.text, family ? { fontFamily: family } : null, !ja && weight ? { fontWeight: weight } : null, style]}>
+    <Text maxFontSizeMultiplier={1.8} {...rest} style={[styles.text, style, { fontFamily: family, fontWeight: "normal" }]}>
       {children}
     </Text>
   );
@@ -35,14 +54,10 @@ export function T({ style, children, serif, weight, ...rest }: TextProps & { ser
 
 export function Heading({ children, size = 30 }: { children: ReactNode; size?: number }) {
   return (
-    <T serif accessibilityRole="header" style={{ fontSize: size, lineHeight: size * 1.15, letterSpacing: -0.5, color: color.ink }}>
+    <T weight="700" accessibilityRole="header" style={{ fontSize: size, lineHeight: size * 1.15, letterSpacing: -0.3, color: color.ink }}>
       {children}
     </T>
   );
-}
-
-export function Eyebrow({ children }: { children: ReactNode }) {
-  return <T style={styles.eyebrow}>{children}</T>;
 }
 
 export function Screen({
@@ -74,36 +89,44 @@ export function Screen({
       style={styles.screen}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[pad, { gap: space.l }]}
-      refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined}
+      refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={tandem.navy} /> : undefined}
     >
       {content}
     </ScrollView>
   );
 }
 
-export function DemoBanner() {
+export function DemoBanner({ onNavy }: { onNavy?: boolean }) {
   const { t } = useSession();
   return (
-    <View accessibilityRole="text" style={styles.demo}>
-      <T style={styles.demoText}>{t.demoBanner}</T>
+    <View accessibilityRole="text" style={[styles.demo, onNavy && { backgroundColor: "rgba(255,255,255,0.12)" }]}>
+      <T style={[styles.demoText, onNavy && { color: "rgba(255,255,255,0.85)" }]}>{t.demoBanner}</T>
     </View>
   );
 }
 
-/** The Parity wordmark. Long-press opens presenter tools. */
-export function Logo({ presenter = true }: { presenter?: boolean }) {
+/** The Tandem wordmark. Long-press opens presenter tools. */
+export function Logo({ presenter = true, size = 26, color: c }: { presenter?: boolean; size?: number; color?: string }) {
   const { me } = useSession();
   return (
     <Pressable
       onLongPress={presenter && me?.presenterEnabled ? () => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); router.push("/presenter"); } : undefined}
       delayLongPress={600}
       accessibilityRole="image"
-      accessibilityLabel="Parity"
+      accessibilityLabel="Tandem"
       style={styles.logo}
     >
-      <ParityMark size={28} />
-      <T weight="500" style={{ fontSize: 17, letterSpacing: -0.5, color: color.ink }}>Parity</T>
+      <TandemWordmark size={size} color={c} />
     </Pressable>
+  );
+}
+
+/** Saif's gold gradient (--t-gold-grad), as a fill behind anything. */
+export function Gold({ style, children }: { style?: StyleProp<ViewStyle>; children?: ReactNode }) {
+  return (
+    <LinearGradient colors={tandem.goldGrad} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={style}>
+      {children}
+    </LinearGradient>
   );
 }
 
@@ -119,8 +142,21 @@ type ButtonProps = {
   haptic?: boolean;
   style?: ViewStyle;
 };
+/** Primary: the gold pill (.t-gold). Secondary: white with a navy-grey outline. Danger: red. */
 export function Button({ children, onPress, secondary, danger, disabled, busy, label, hint, haptic, style }: ButtonProps) {
   const off = disabled || busy;
+  const gold = !secondary && !danger;
+  const ink = secondary ? (danger ? tandem.red : tandem.ink) : danger ? "white" : tandem.ink;
+  const body = (
+    <>
+      {busy ? <ActivityIndicator color={ink} /> : null}
+      {typeof children === "string" ? (
+        <T weight="600" style={{ fontSize: 15.5, color: ink, textAlign: "center" }}>{children}</T>
+      ) : (
+        children
+      )}
+    </>
+  );
   return (
     <Pressable
       accessibilityRole="button"
@@ -133,38 +169,37 @@ export function Button({ children, onPress, secondary, danger, disabled, busy, l
         onPress?.();
       }}
       style={({ pressed }) => [
-        styles.button,
-        secondary ? styles.secondary : styles.primary,
-        danger && (secondary ? { borderColor: color.errorLine } : { backgroundColor: color.errorText }),
-        pressed && !off && (secondary ? { backgroundColor: "#eef3f7" } : { backgroundColor: danger ? "#8f3f34" : color.blueDark }),
+        styles.buttonOuter,
+        gold && styles.goldShadow,
+        pressed && !off && { transform: [{ scale: 0.97 }] },
         off && { opacity: 0.5 },
         style,
       ]}
     >
-      {busy ? <ActivityIndicator color={secondary ? color.blue : "white"} /> : null}
-      {typeof children === "string" ? (
-        <T weight="500" style={{ fontSize: 16, color: secondary ? (danger ? color.errorText : "#30445e") : "white", textAlign: "center" }}>{children}</T>
+      {gold ? (
+        <Gold style={styles.button}>{body}</Gold>
       ) : (
-        children
+        <View style={[styles.button, secondary ? styles.secondary : { backgroundColor: tandem.red }, secondary && danger && { borderColor: "#f3c2c0" }]}>{body}</View>
       )}
     </Pressable>
   );
 }
 
+/** A soft lavender-grey card (.t-card). */
 export function Section({ title, children, tone, action }: { title?: string; children: ReactNode; tone?: "allergy" | "selected" | "removed"; action?: ReactNode }) {
   return (
     <View
       style={[
         styles.section,
         tone === "allergy" && { backgroundColor: color.allergyBg, borderColor: color.allergyLine },
-        tone === "selected" && { backgroundColor: color.selectedBg, borderColor: color.selectedLine },
+        tone === "selected" && { backgroundColor: "#ffffff", borderColor: tandem.gold },
         tone === "removed" && { backgroundColor: color.removedBg, borderColor: color.removedLine },
       ]}
     >
       {(title || action) && (
         <View style={styles.sectionHead}>
           {title ? (
-            <T serif accessibilityRole="header" style={{ fontSize: 22, color: tone === "allergy" ? color.allergyTitle : color.sectionTitle, flexShrink: 1 }}>
+            <T weight="600" accessibilityRole="header" style={{ fontSize: 18, color: tone === "allergy" ? tandem.red : tandem.ink, flexShrink: 1 }}>
               {title}
             </T>
           ) : <View />}
@@ -180,8 +215,8 @@ export function Row({ title, detail, right, onPress, label, last }: { title: str
   const inner = (
     <>
       <View style={{ flex: 1, gap: 3 }}>
-        <T style={{ fontSize: 15.5, color: color.ink, lineHeight: 21 }}>{title}</T>
-        {detail ? <T style={{ fontSize: 13.5, color: color.body, lineHeight: 19 }}>{detail}</T> : null}
+        <T weight="500" style={{ fontSize: 15, color: tandem.ink, lineHeight: 21 }}>{title}</T>
+        {detail ? <T style={{ fontSize: 13, color: tandem.ink2, lineHeight: 19 }}>{detail}</T> : null}
       </View>
       {right}
     </>
@@ -190,42 +225,45 @@ export function Row({ title, detail, right, onPress, label, last }: { title: str
   return onPress ? (
     <Pressable accessibilityRole="button" accessibilityLabel={label ?? `${title}${detail ? `, ${detail}` : ""}`} onPress={onPress} style={({ pressed }) => [style, pressed && { opacity: 0.6 }]}>
       {inner}
-      <T style={{ color: color.subtle, fontSize: 20 }}>›</T>
+      <Icon name="chevron" color={tandem.ink} size={18} />
     </Pressable>
   ) : (
     <View accessible accessibilityLabel={label} style={style}>{inner}</View>
   );
 }
 
-/** Severity and similar labels that must stand out in a list (the solid "Severe" tag). */
+/** Severity labels (.t-sev): an outlined pill, red for severe, amber for moderate, quiet for mild. */
 export function Badge({ children, tone = "error" }: { children: string; tone?: "error" | "warn" | "muted" }) {
-  const c = { error: [color.errorText, "white"], warn: [color.warnText, "white"], muted: [color.notice, color.noticeText] }[tone];
+  const c = {
+    error: [tandem.red, tandem.redLine, tandem.redSoft],
+    warn: [color.warnText, "#eac27a", tandem.goldSoft],
+    muted: [tandem.ink2, "#c9d0e2", "#ffffff"],
+  }[tone];
   return (
-    <View style={[styles.badge, { backgroundColor: c[0] }]}>
-      <T weight="500" style={{ color: c[1], fontSize: 12 }}>{children}</T>
+    <View style={[styles.badge, { borderColor: c[1], backgroundColor: c[2] }]}>
+      <T weight="600" style={{ color: c[0], fontSize: 11.5 }}>{children}</T>
     </View>
   );
 }
 
-const LIST_TONE = { allergy: color.errorText, blue: color.blue, green: color.okText, plain: color.sectionTitle } as const;
+const LIST_TONE = { allergy: tandem.red, blue: tandem.ink, green: tandem.ink, plain: tandem.ink } as const;
 export type ListTone = keyof typeof LIST_TONE;
 
 /**
- * A titled list that runs edge to edge: icon, serif title and count above, then white rows.
- * The screens' main content (allergies, medicines, records) uses this instead of floating cards.
+ * A titled list: icon, title and count above, then the rows inside one Tandem card.
+ * `boxed`: the children are their own cards (stacked with a gap) instead of rows in one card.
  */
-/** `boxed`: the children are their own cards (stacked with a gap) instead of rows in one edge-to-edge list. */
 export function ListSection({ icon, title, count, tone = "plain", action, boxed, children }: { icon?: IconName; title: string; count?: number; tone?: ListTone; action?: ReactNode; boxed?: boolean; children: ReactNode }) {
   const c = LIST_TONE[tone];
   return (
-    <View style={{ gap: 8, marginTop: 4 }}>
+    <View style={{ gap: 10, marginTop: 4 }}>
       <View style={styles.listHead}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 }}>
-          {icon && <Icon name={icon} color={c} size={19} />}
-          <T serif accessibilityRole="header" accessibilityLabel={count == null ? title : `${title}, ${count}`} style={{ fontSize: 19, color: c, flexShrink: 1 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 9, flexShrink: 1 }}>
+          {icon && <Icon name={icon} color={tone === "allergy" ? tandem.red : tandem.navy3} size={18} />}
+          <T weight="600" accessibilityRole="header" accessibilityLabel={count == null ? title : `${title}, ${count}`} style={{ fontSize: 18, color: c, flexShrink: 1 }}>
             {title}
           </T>
-          {count != null && <T importantForAccessibility="no" style={{ fontSize: 14, color: color.muted }}>{String(count)}</T>}
+          {count != null && <T importantForAccessibility="no" style={{ fontSize: 12, color: tandem.ink3, marginTop: -8 }}>{String(count)}</T>}
         </View>
         {action}
       </View>
@@ -244,7 +282,7 @@ export function ListRow({ children, right, onPress, label, last }: { children: R
   );
   const style = [styles.listRow, !last && styles.rowLine];
   return onPress ? (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [style, pressed && { backgroundColor: "#f6f7f8" }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [style, pressed && { backgroundColor: tandem.card2 }]}>
       {inner}
     </Pressable>
   ) : (
@@ -254,55 +292,62 @@ export function ListRow({ children, right, onPress, label, last }: { children: R
 
 /** The quiet line a list shows when it has nothing in it. */
 export function ListEmpty({ children }: { children: string }) {
-  return <T style={{ color: color.subtle, paddingHorizontal: space.xl, paddingVertical: 14 }}>{children}</T>;
+  return <T style={{ color: tandem.ink2, fontSize: 13.5, paddingHorizontal: 16, paddingVertical: 16 }}>{children}</T>;
 }
 
-/** The outlined "+ Add" / "Edit" pill beside a list title, coloured like that list. */
-export function SmallButton({ children, onPress, label, tone = "blue", icon = "plus" }: { children: string; onPress: () => void; label?: string; tone?: ListTone; icon?: IconName }) {
-  const c = LIST_TONE[tone];
+/** The small "+ Add" / "Edit" pill beside a list title: gold for adding, outlined for editing. */
+export function SmallButton({ children, onPress, label, icon = "plus" }: { children: string; onPress: () => void; label?: string; tone?: ListTone; icon?: IconName }) {
+  const add = icon === "plus";
+  const inner = (
+    <>
+      <Icon name={icon === "pencil" ? "edit" : icon} color={tandem.ink} size={15} stroke={2} />
+      <T weight="600" style={{ color: tandem.ink, fontSize: 13 }}>{children}</T>
+    </>
+  );
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label ?? children}
       onPress={onPress}
       hitSlop={6}
-      style={({ pressed }) => [styles.small, { borderColor: c }, pressed && { backgroundColor: "rgba(49,95,152,0.06)" }]}
+      style={({ pressed }) => [add && styles.goldShadow, { borderRadius: radius.pill }, pressed && { transform: [{ scale: 0.94 }] }]}
     >
-      <Icon name={icon} color={c} size={15} stroke={2} />
-      <T weight="500" style={{ color: c, fontSize: 14 }}>{children}</T>
+      {add ? <Gold style={styles.small}>{inner}</Gold> : <View style={[styles.small, styles.smallOutline]}>{inner}</View>}
     </Pressable>
   );
 }
 
 /** Small print under a screen (what was translated, what is shared). */
 export function Footnote({ children }: { children: string }) {
-  return <T style={{ fontSize: 12.5, lineHeight: 18, color: color.muted }}>{children}</T>;
+  return <T style={{ fontSize: 12, lineHeight: 18, color: tandem.ink2 }}>{children}</T>;
 }
 
-export function Pill({ children, tone = "ok" }: { children: string; tone?: "ok" | "warn" | "muted" | "error" }) {
+/** Status tags (.t-tag): gold for the default, tinted for the others. */
+export function Pill({ children, tone = "ok" }: { children: string; tone?: "ok" | "warn" | "muted" | "error" | "gold" }) {
   const c = {
     ok: [color.okBg, color.okText],
-    warn: [color.warnBg, color.warnText],
-    muted: [color.notice, color.noticeText],
-    error: [color.errorBg, color.errorText],
+    warn: [tandem.goldSoft, color.warnText],
+    muted: [tandem.card, tandem.ink2],
+    error: [tandem.redSoft, tandem.red],
+    gold: [tandem.gold2, tandem.ink],
   }[tone];
   return (
     <View style={[styles.pill, { backgroundColor: c[0] }]}>
-      <T style={{ color: c[1], fontSize: 12, fontWeight: "500" }}>{children}</T>
+      <T weight="600" style={{ color: c[1], fontSize: 11.5 }}>{children}</T>
     </View>
   );
 }
 
 export function Notice({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "warn" | "error" | "ok" }) {
   const c = {
-    info: [color.notice, color.noticeText, "transparent"],
-    warn: [color.warnBg, color.warnText, "transparent"],
-    error: [color.errorBg, color.errorText, color.errorLine],
-    ok: [color.okBg, color.okText, "transparent"],
+    info: [tandem.card, tandem.ink2, tandem.line],
+    warn: [tandem.goldSoft, color.warnText, "#f3dc9c"],
+    error: [tandem.redSoft, tandem.red, "#f3c2c0"],
+    ok: [color.okBg, color.okText, "#cfe6d7"],
   }[tone];
   return (
     <View accessibilityRole={tone === "error" ? "alert" : "text"} style={[styles.notice, { backgroundColor: c[0], borderColor: c[2] }]}>
-      <T style={{ color: c[1], fontSize: 13.5, lineHeight: 19 }}>{children}</T>
+      {typeof children === "string" ? <T style={{ color: c[1], fontSize: 13.5, lineHeight: 20 }}>{children}</T> : children}
     </View>
   );
 }
@@ -310,26 +355,29 @@ export function Notice({ children, tone = "info" }: { children: ReactNode; tone?
 export function Field({ label, hint, error, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {
   return (
     <View style={{ gap: 7 }}>
-      <T weight="500" style={{ fontSize: 14, color: "#5b6c7b" }}>{label}</T>
+      <T weight="500" style={{ fontSize: 13.5, color: tandem.ink2 }}>{label}</T>
       <TextInput
         accessibilityLabel={label}
         accessibilityHint={hint}
-        placeholderTextColor={color.subtle}
+        placeholderTextColor={tandem.ink3}
+        selectionColor={tandem.navy3}
+        cursorColor={tandem.navy}
         maxFontSizeMultiplier={1.6}
         {...input}
-        style={[styles.input, input.multiline && { minHeight: 90, textAlignVertical: "top" }, input.style, !!error && { borderColor: color.errorText }]}
+        style={[styles.input, input.multiline && { minHeight: 96, textAlignVertical: "top" }, input.style, !!error && { borderColor: tandem.red }]}
       />
-      {error ? <T style={{ fontSize: 12.5, color: color.errorText }}>{error}</T> : hint ? <T style={{ fontSize: 12.5, color: color.subtle }}>{hint}</T> : null}
+      {error ? <T style={{ fontSize: 12.5, color: tandem.red }}>{error}</T> : hint ? <T style={{ fontSize: 12.5, color: tandem.ink2 }}>{hint}</T> : null}
     </View>
   );
 }
 
-/** Two-option segmented control (e.g. Emergency / Restricted, 日本語 / English). */
-export function Segmented<V extends string>({ value, options, onChange, label }: { value: V; options: { value: V; label: string }[]; onChange: (v: V) => void; label: string }) {
+/** Two-way switch (.t-seg): a lavender track with the chosen option on a gold pill. */
+export function Segmented<V extends string>({ value, options, onChange, label, compact }: { value: V; options: { value: V; label: string }[]; onChange: (v: V) => void; label: string; compact?: boolean }) {
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.segmented}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.segmented, compact && { padding: 3 }]}>
       {options.map(o => {
         const on = o.value === value;
+        const text = <T weight={on ? "600" : "500"} numberOfLines={1} style={{ fontSize: compact ? 12 : 13.5, color: on ? tandem.ink : tandem.ink2 }}>{o.label}</T>;
         return (
           <Pressable
             key={o.value}
@@ -342,9 +390,13 @@ export function Segmented<V extends string>({ value, options, onChange, label }:
                 onChange(o.value);
               }
             }}
-            style={[styles.segment, on && styles.segmentOn]}
+            style={[{ flex: 1, borderRadius: compact ? 14 : 20 }, on && styles.goldShadow]}
           >
-            <T weight="500" style={{ fontSize: 13.5, color: on ? "white" : "#30445e" }}>{o.label}</T>
+            {on ? (
+              <Gold style={[styles.segment, compact && styles.segmentCompact]}>{text}</Gold>
+            ) : (
+              <View style={[styles.segment, compact && styles.segmentCompact]}>{text}</View>
+            )}
           </Pressable>
         );
       })}
@@ -352,7 +404,7 @@ export function Segmented<V extends string>({ value, options, onChange, label }:
   );
 }
 
-/** Wrapping single-choice chips, for option sets too long for a segmented control (e.g. 6 languages). */
+/** Wrapping single-choice chips (.t-chip): lavender, navy when chosen. */
 export function Chips<V extends string>({ value, options, onChange, label }: { value: V; options: { value: V; label: string }[]; onChange: (v: V) => void; label: string }) {
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: "row", flexWrap: "wrap", gap: space.s }}>
@@ -370,9 +422,9 @@ export function Chips<V extends string>({ value, options, onChange, label }: { v
                 onChange(o.value);
               }
             }}
-            style={[styles.chip, on && styles.segmentOn]}
+            style={({ pressed }) => [styles.chip, on && styles.chipOn, pressed && { transform: [{ scale: 0.95 }] }]}
           >
-            <T weight="500" style={{ fontSize: 14, color: on ? "white" : "#30445e" }}>{o.label}</T>
+            <T weight={on ? "600" : "500"} style={{ fontSize: 13.5, color: on ? "white" : tandem.ink }}>{o.label}</T>
           </Pressable>
         );
       })}
@@ -384,7 +436,7 @@ export function Loading() {
   const { t } = useSession();
   return (
     <View style={{ padding: space.xxl, alignItems: "center", gap: space.m }} accessibilityLabel={t.loading}>
-      <ActivityIndicator color={color.blue} />
+      <ActivityIndicator color={tandem.navy} />
     </View>
   );
 }
@@ -401,28 +453,30 @@ export function LoadError({ onRetry }: { onRetry: () => void }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg },
-  text: { color: color.ink, fontSize: 15 },
-  eyebrow: { fontSize: 11.5, letterSpacing: 1.8, color: "#7d8c99", textTransform: "uppercase" },
-  demo: { alignSelf: "center", backgroundColor: color.notice, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
-  demoText: { fontSize: 11.5, color: color.noticeText },
-  logo: { flexDirection: "row", alignItems: "center", gap: 9, minHeight: TOUCH, alignSelf: "center" },
-  button: { minHeight: 52, borderRadius: radius.button, paddingHorizontal: 22, paddingVertical: 13, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, borderWidth: 1 },
-  primary: { backgroundColor: color.blue, borderColor: "transparent" },
-  secondary: { backgroundColor: "transparent", borderColor: "#cdd5dd" },
-  section: { backgroundColor: color.surface, borderColor: "#e0e5e7", borderWidth: 1, borderRadius: radius.section, padding: 20, gap: 4 },
+  text: { color: tandem.ink, fontSize: 15 },
+  demo: { alignSelf: "center", backgroundColor: tandem.card, borderRadius: radius.pill, paddingHorizontal: 11, paddingVertical: 5 },
+  demoText: { fontSize: 11, color: tandem.ink2 },
+  logo: { flexDirection: "row", alignItems: "center", minHeight: TOUCH, alignSelf: "flex-start" },
+  buttonOuter: { borderRadius: radius.button },
+  goldShadow: { shadowColor: tandem.gold, shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 3 },
+  button: { minHeight: 50, borderRadius: 25, paddingHorizontal: 22, paddingVertical: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 },
+  secondary: { backgroundColor: "#ffffff", borderWidth: 1.5, borderColor: tandem.line2 },
+  section: { backgroundColor: tandem.card, borderColor: tandem.line, borderWidth: 1, borderRadius: radius.section, padding: 18, gap: 4 },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.m, marginBottom: 6 },
   row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: TOUCH, paddingVertical: 10 },
-  rowLine: { borderBottomWidth: 1, borderBottomColor: "#edf0f2" },
-  badge: { borderRadius: 5, paddingHorizontal: 7, paddingVertical: 3, alignSelf: "flex-start" },
+  rowLine: { borderBottomWidth: 1, borderBottomColor: tandem.line },
+  badge: { borderRadius: 11, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 2.5, alignSelf: "flex-start" },
   listHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.m, minHeight: 36 },
-  list: { marginHorizontal: -space.xl, backgroundColor: color.surface, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
-  listRow: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: TOUCH, paddingHorizontal: space.xl, paddingVertical: 13 },
-  small: { flexDirection: "row", alignItems: "center", gap: 5, minHeight: 36, paddingHorizontal: 13, borderRadius: radius.pill, borderWidth: 1.2 },
-  pill: { borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 4, alignSelf: "flex-start" },
-  notice: { borderRadius: radius.button, paddingHorizontal: 15, paddingVertical: 13, borderWidth: 1 },
-  input: { minHeight: TOUCH, borderWidth: 1, borderColor: color.fieldLine, borderRadius: radius.field, backgroundColor: "white", paddingHorizontal: 14, paddingVertical: 11, fontSize: 16, color: color.ink },
-  segmented: { flexDirection: "row", borderRadius: radius.button, borderWidth: 1, borderColor: "#cdd5dd", overflow: "hidden" },
-  segment: { flex: 1, minHeight: TOUCH - 4, alignItems: "center", justifyContent: "center", paddingHorizontal: 10 },
-  segmentOn: { backgroundColor: color.blue, borderColor: color.blue },
-  chip: { minHeight: TOUCH - 4, minWidth: 64, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: "#cdd5dd", backgroundColor: "white", alignItems: "center", justifyContent: "center" },
+  list: { backgroundColor: tandem.card, borderWidth: 1, borderColor: tandem.line, borderRadius: radius.section, overflow: "hidden" },
+  listRow: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: TOUCH, paddingHorizontal: 16, paddingVertical: 13 },
+  small: { flexDirection: "row", alignItems: "center", gap: 5, minHeight: 34, paddingHorizontal: 13, borderRadius: radius.pill },
+  smallOutline: { backgroundColor: tandem.card, borderWidth: 1, borderColor: tandem.line },
+  pill: { borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3, alignSelf: "flex-start" },
+  notice: { borderRadius: radius.section, paddingHorizontal: 15, paddingVertical: 13, borderWidth: 1 },
+  input: { minHeight: TOUCH + 2, borderWidth: 1.5, borderColor: tandem.line2, borderRadius: radius.field, backgroundColor: "white", paddingHorizontal: 15, paddingVertical: 11, fontSize: 16, color: tandem.ink, fontFamily: poppins["400"] },
+  segmented: { flexDirection: "row", borderRadius: 24, borderWidth: 1, borderColor: tandem.line, backgroundColor: tandem.card, padding: 4, gap: 2 },
+  segment: { minHeight: 38, borderRadius: 20, alignItems: "center", justifyContent: "center", paddingHorizontal: 10 },
+  segmentCompact: { minHeight: 28, borderRadius: 14, paddingHorizontal: 8 },
+  chip: { minHeight: 38, minWidth: 64, paddingHorizontal: 15, borderRadius: 19, borderWidth: 1, borderColor: tandem.line, backgroundColor: tandem.card, alignItems: "center", justifyContent: "center" },
+  chipOn: { backgroundColor: tandem.navy, borderColor: tandem.navy },
 });

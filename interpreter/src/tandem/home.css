@@ -1,0 +1,148 @@
+/* Tandem: home (owned by its screen). Shut, the white half holds the shortcuts and the navy under the arch holds a
+   peek of the Medical ID; open, a white sheet carries the whole ID. Every moving part reads --p (0 shut, 1 open):
+   its open spot is set here, and JS writes how far below that it sits when shut (--dy-*). */
+
+/* the arch on Home: rounder than the shell's default, like the designs (the drawer moves its top itself) */
+.t-root[data-route="home"] { --arch-b: 222px; --arch-sag: 132px; }
+/* open, the top of the phone is navy again */
+[data-brand="tandem"].app:has(.t-layer.t-in .t-home[data-up]) .device-bar { color: #fff; }
+/* the brand-in animation leaves the status bar soft over Home (its filter stays composited), so Home skips it */
+
+.t-home { --p: 0; --s: 0; --q: 0; --pc: clamp(0, var(--p), 1); position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.t-home.open .t-home-card { touch-action: pan-y; }
+.t-home button { font-family: var(--t-font); -webkit-tap-highlight-color: transparent; }
+
+/* ---------- shut: the white half ---------- */
+.t-home-top { position: absolute; left: 0; right: 0; top: 0; z-index: 1; padding: calc(var(--t-top) + 76px) 28px 0;
+  opacity: clamp(0, calc(1 - var(--p) * 3.4), 1); transform: translateY(calc(var(--pc) * -96px)) scale(calc(1 - var(--pc) * .05)); transform-origin: 50% 0; }
+.t-home-top > div { display: flex; flex-direction: column; gap: 12px; }
+.t-home-brand { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 23px; height: 38px; }
+.t-home-brand .wordmark.tandem { color: #0a0d18; }
+.t-home-brand .wordmark.tandem svg { width: 44px; height: 44px; margin-bottom: -3px; }
+.t-home-brand .tandem-word { font-size: 41px; letter-spacing: -.05em; margin-left: -4px; }
+.t-home-gear { display: grid; place-items: center; width: 40px; height: 40px; margin-right: -6px; border: 0; padding: 0; border-radius: 50%; background: transparent; color: var(--t-navy-2);
+  transition: transform .5s var(--t-spring), background .2s ease; }
+.t-home-gear:hover { background: var(--t-card); transform: rotate(40deg); }
+.t-home-gear:active { transform: rotate(70deg) scale(.88); }
+
+.t-home-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 52px; padding: 0 16px 0 17px; border: 1px solid #e3e8f5; border-radius: 15px;
+  background: linear-gradient(180deg, #f3f5fc, #edf0fa); color: var(--t-ink); font: 500 16px/1.2 var(--t-font); letter-spacing: -.005em; text-align: left; cursor: pointer;
+  box-shadow: 0 1px 0 #fff inset, 0 4px 12px rgb(11 29 90 / 7%); transition: transform .45s var(--t-spring), box-shadow .3s ease, background .3s ease; }
+.t-home-link span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-home-link .icon { flex: none; color: var(--t-ink); transition: transform .45s var(--t-spring); }
+.t-home-link:hover { box-shadow: 0 1px 0 #fff inset, 0 8px 20px rgb(11 29 90 / 11%); }
+.t-home-link:hover .icon { transform: translateX(3px); }
+.t-home-link:active { transform: scale(.97); background: linear-gradient(180deg, #ebeefa, #e4e8f6); }
+
+.t-home-hint { position: absolute; left: 50%; top: var(--hint-top, 60%); z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; transform: translateX(-50%) translateY(calc(var(--pc) * -30px));
+  padding: 4px 12px; border: 0; background: none; color: #6b7699; font: 400 11px/1.2 var(--t-font); white-space: nowrap; cursor: pointer; opacity: clamp(0, calc(1 - var(--p) * 9), 1); }
+.t-home-hint svg { color: var(--t-navy-2); animation: tHomeNudge 2.4s 1.2s ease-in-out infinite; }
+.t-home.dragging .t-home-hint svg { animation: none; }
+@keyframes tHomeNudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-4px); } }
+
+/* ---------- open: the white sheet, edged in gold light ---------- */
+.t-home-sheet { position: absolute; left: 0; right: 0; top: calc(var(--t-top) + 17px); bottom: -60px; z-index: 2; pointer-events: none; background: #fff; border-radius: 46px 46px 0 0 / 40px 40px 0 0;
+  box-shadow: 0 -1.5px 0 #f7d68a, 0 -8px 26px rgb(242 193 78 / 50%); transform: translateY(calc(var(--dy-sheet, 900px) * (1 - var(--s)))); }
+
+/* the grip: white on navy when shut, grey on the sheet when open */
+.t-home-grip { position: absolute; left: 50%; top: calc(var(--t-top) + 26px); z-index: 4; width: 76px; height: 24px; margin-left: -38px; border: 0; padding: 0; background: none; cursor: grab;
+  transform: translateY(calc(var(--dy-grip, 0px) * (1 - var(--p)))); }
+.t-home-grip span { display: block; width: 36px; height: 3px; margin: 0 auto; border-radius: 2px; background: color-mix(in srgb, #c3c9de calc(var(--q) * 100%), rgb(255 255 255 / 92%)); transition: width .35s var(--t-spring); }
+.t-home-grip:hover span, .t-home.dragging .t-home-grip span { width: 46px; }
+
+/* "Hola Jordan," and where they are */
+.t-home-greet { position: absolute; left: 30px; right: 26px; top: calc(var(--t-top) + 72px); z-index: 4; pointer-events: none; transform: translateY(calc(var(--dy-greet, 0px) * (1 - var(--p)))); }
+.t-home-greet-row { position: relative; }
+/* a touch smaller once open, to make room for the language switch beside it */
+.t-home-hello { margin: 0; max-width: calc((100% - var(--pc) * 140px) / (1 - var(--pc) * .12)); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font: 600 34px/1.15 var(--t-font); letter-spacing: -.015em; color: color-mix(in srgb, var(--t-ink) calc(var(--q) * 100%), #fff);
+  transform: scale(calc(1 - var(--pc) * .12)); transform-origin: 0 60%; }
+.t-home-place { display: flex; align-items: center; gap: 3px; margin: 3px 0 0 1px; font: 400 10.5px/1.3 var(--t-font); color: color-mix(in srgb, var(--t-ink-3) calc(var(--q) * 100%), rgb(255 255 255 / 80%)); }
+.t-home-place .icon { color: var(--t-gold); flex: none; }
+
+/* the language switch: the patient's language and the local one */
+.t-home-lang { position: absolute; right: 0; top: 50%; margin-top: -15px; pointer-events: auto; padding: 3px; border-radius: 16px; background: #f1f3fb; border-color: #e2e7f4;
+  opacity: clamp(0, calc((var(--p) - .72) * 3.6), 1); transform: scale(calc(.9 + clamp(0, calc((var(--p) - .72) * 3.6), 1) * .1)); transform-origin: 100% 50%; }
+.t-home-lang::before { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n, 2)); border-radius: 13px; box-shadow: 0 2px 8px rgb(242 193 78 / 45%); }
+.t-home-lang button { height: 22px; min-width: 60px; padding: 0 10px; font-size: 11px; border-radius: 13px; color: var(--t-ink-2); }
+.t-home-lang button:active { transform: scale(.94); }
+
+/* ---------- the Medical ID card ---------- */
+/* its frame: a translucent peek on the navy when shut, solid navy on the sheet when open */
+.t-home-cardbg { position: absolute; left: 29px; right: 29px; top: calc(var(--t-top) + 154px); z-index: 5; pointer-events: none; border-radius: 22px;
+  height: calc(100% - var(--t-top) - 168px - (var(--dy-card, 0px) + var(--db-card, 0px)) * (1 - var(--p)));
+  transform: translateY(calc(var(--dy-card, 0px) * (1 - var(--p))));
+  background: rgb(46 56 110 / 62%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 13%), 0 10px 30px rgb(4 10 40 / 28%); }
+.t-home-cardbg::before { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: clamp(0, calc(var(--p) * 2.6), 1);
+  background: linear-gradient(180deg, #050b2a 0%, #0a1748 30%, #13307f 78%, #1a3c93 100%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 9%), 0 14px 34px rgb(7 20 63 / 30%); }
+/* its contents ride with it and are cut to its box */
+.t-home-card { position: absolute; left: 29px; right: 29px; top: calc(var(--t-top) + 154px); bottom: 14px; z-index: 6; overflow: hidden auto; overscroll-behavior: contain; border-radius: 22px; color: #fff;
+  transform: translateY(calc(var(--dy-card, 0px) * (1 - var(--p))));
+  clip-path: inset(0 0 calc((var(--dy-card, 0px) + var(--db-card, 0px)) * (1 - var(--p))) 0 round 22px); }
+.t-home:not(.open) .t-home-card { overflow: hidden; touch-action: none; }
+
+.t-home-id { position: relative; display: flex; align-items: flex-start; gap: 15px; width: 100%; padding: 15px 15px 15px 14px; border: 0; background: none; color: inherit; text-align: left; font: inherit; }
+button.t-home-id { cursor: pointer; }
+.t-home-face { flex: none; width: 119px; height: 119px; border-radius: 14px; font-size: 38px; box-shadow: 0 0 0 1.5px #d8b35c, inset 0 0 0 1px rgb(255 255 255 / 18%), 0 6px 16px rgb(0 0 0 / 25%);
+  transition: transform .5s var(--t-spring); }
+button.t-home-id:active .t-home-face { transform: scale(.96); }
+.t-home-who { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-top: 14px; padding-right: 30px; }
+.t-home-who strong { font: 600 18px/1.2 var(--t-font); letter-spacing: -.005em; overflow-wrap: anywhere; }
+.t-home-who span { font: 400 11px/1.2 var(--t-font); color: rgb(255 255 255 / 72%); letter-spacing: .02em; }
+.t-home-blood { position: absolute; top: 31px; right: 16px; font: 600 11px/1 var(--t-font); color: var(--t-gold); letter-spacing: .02em; }
+
+/* the sections step in one after another as the card opens (each has its own --o) */
+.t-home-secs { display: flex; flex-direction: column; gap: 18px; padding: 8px 15px 86px 14px; }
+.t-home-sec, .t-home-chips { --r: clamp(0, calc((var(--p) - var(--o)) * 3), 1); opacity: var(--r); transform: translateY(calc((1 - var(--r)) * 18px)); }
+.t-home-sec-head { display: flex; align-items: center; gap: 9px; margin: 0 0 9px; padding-left: 2px; }
+.t-home-sec-head > .icon { flex: none; color: var(--t-gold-2); }
+.t-home-sec-head h2 { flex: 1; margin: 0; font: 600 18px/1.2 var(--t-font); color: #fff; letter-spacing: -.005em; }
+.t-home-sec-head sup { margin-left: 4px; font-size: 10px; font-weight: 500; color: rgb(255 255 255 / 75%); vertical-align: 9px; }
+.t-home-add { display: grid; place-items: center; flex: none; width: 30px; height: 30px; margin: -4px 0; border: 0; padding: 0; border-radius: 50%; background: var(--t-gold-grad); color: var(--t-ink);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 40%) inset, 0 4px 14px rgb(242 193 78 / 45%); transition: transform .45s var(--t-spring), box-shadow .3s ease; }
+.t-home-add:hover { transform: rotate(90deg) scale(1.06); box-shadow: 0 0 0 1px rgb(255 255 255 / 40%) inset, 0 6px 20px rgb(242 193 78 / 65%); }
+.t-home-add:active { transform: rotate(90deg) scale(.9); }
+
+.t-home-box { margin: 0; padding: 0; list-style: none; border-radius: 13px; background: rgb(124 140 210 / 15%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 10%); }
+.t-home-box li { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 12px 14px 12px 15px; }
+.t-home-box li + li { box-shadow: 0 -1px 0 rgb(255 255 255 / 10%); }
+.t-home-box.empty { min-height: 50px; display: flex; align-items: center; padding: 0 15px; font: 400 11.5px/1.3 var(--t-font); color: rgb(255 255 255 / 55%); }
+.t-home-box.dashed { background: rgb(60 100 200 / 14%); box-shadow: none; border: 1.5px dashed rgb(214 196 150 / 55%); }
+.t-home-box.dashed li + li { box-shadow: none; border-top: 1px dashed rgb(255 255 255 / 14%); }
+.t-home-item { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.t-home-item strong { font: 600 12.5px/1.3 var(--t-font); color: #fff; overflow-wrap: anywhere; }
+.t-home-item span { font: 400 10.5px/1.35 var(--t-font); color: rgb(255 255 255 / 66%); overflow-wrap: anywhere; }
+
+.t-home-card .t-sev { flex: none; height: 21px; padding: 0 11px; border-radius: 11px; font-size: 10.5px; font-weight: 500; }
+.t-home-card .t-sev.severe { color: #ffc4c4; border-color: #e46a7a; background: rgb(200 60 90 / 32%); }
+.t-home-card .t-sev.moderate { color: #ffe2a3; border-color: #d7a948; background: rgb(215 169 72 / 22%); }
+.t-home-card .t-sev.mild { color: #ece9e4; border-color: rgb(220 210 190 / 55%); background: rgb(150 140 130 / 30%); }
+
+.t-home-chips { display: flex; flex-wrap: wrap; gap: 8px 7px; padding-right: 72px; margin-top: 2px; }
+.t-home-chip { height: 29px; padding: 0 13px; border-radius: 15px; border: 1px solid rgb(255 255 255 / 16%); background: rgb(70 110 200 / 30%); color: #fff; font: 500 10.5px/1 var(--t-font); cursor: pointer;
+  transition: transform .45s var(--t-spring), background .25s ease, border-color .25s ease; }
+.t-home-chip:hover { background: rgb(90 130 220 / 42%); border-color: rgb(255 255 255 / 28%); }
+.t-home-chip:active { transform: scale(.93); }
+
+/* the small nav in the card's corner: home (shuts the ID), interpret, documents */
+.t-home-mini { position: absolute; right: 44px; bottom: 28px; z-index: 7; display: grid; grid-template-columns: 24px 24px; grid-template-rows: 24px 24px; gap: 7px 7px;
+  transform: translateY(calc(var(--db-card, 0px) * -1 * (1 - var(--p)))); }
+.t-home-mini-btn { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border: 0; padding: 0; border-radius: 50%; background: #cdd1e0; color: var(--t-navy);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 22%); transition: transform .45s var(--t-spring), background .25s ease; }
+.t-home-mini-btn::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
+.t-home-mini-btn.top { grid-column: 2; grid-row: 1; }
+.t-home-mini-btn:nth-child(2) { grid-column: 1; grid-row: 2; }
+.t-home-mini-btn:nth-child(3) { grid-column: 2; grid-row: 2; }
+.t-home-mini-btn:hover { background: #fff; }
+.t-home-mini-btn:active { transform: scale(.85); }
+.t-home.open .t-home-mini-btn.top { background: var(--t-gold-grad); }
+
+/* arriving on Home: the greeting and card come up from the navy (translate, so the drawer's transform stays free) */
+.t-layer.t-in .t-home-greet { animation: tHomeUp .6s .12s var(--t-ease) both; }
+.t-layer.t-in .t-home-cardbg, .t-layer.t-in .t-home-card, .t-layer.t-in .t-home-mini { animation: tHomeUp .7s .18s var(--t-ease) both; }
+.t-layer.t-in .t-home-hint { animation: tFade .6s .35s ease both; }
+@keyframes tHomeUp { from { translate: 0 36px; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .t-home-hint svg { animation: none; }
+}

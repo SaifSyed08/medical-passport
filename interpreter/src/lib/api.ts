@@ -1,9 +1,11 @@
 import type { DrugMention, Equivalent, Speaker } from "./types";
 import { deviceHeaders } from "./onDevice.ts";
 import { accessHeaders } from "./access.ts";
+import { STATIC, snapPost } from "./staticSite.ts";
 
 /** Every call gives up after a while: a request that hangs on a weak connection must not freeze the conversation. */
 async function post<T>(path: string, body: unknown, timeoutMs = 30000): Promise<T> {
+  if (STATIC) return snapPost<T>(path, JSON.stringify(body));
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), timeoutMs);
   let res: Response;
@@ -95,6 +97,7 @@ export function translateRecord<T>(record: T, to: string, from?: string) {
 }
 
 export async function health() {
+  if (STATIC) return { ok: true, key: true, models: {} } as { ok: boolean; key: boolean; locked?: boolean; models: Record<string, string> };
   const r = await fetch("/api/health", { headers: accessHeaders() });
   return (await r.json()) as { ok: boolean; key: boolean; locked?: boolean; models: Record<string, string> };
 }

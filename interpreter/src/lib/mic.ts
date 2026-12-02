@@ -2,6 +2,7 @@
 // "auto": hands-free; an utterance ends after ~0.8 s of quiet (or a tap).
 // "push": tap to start, tap to send.
 // Audio is cut into utterances on the phone and sent as 16 kHz mono WAV.
+import { asset } from "./staticSite.ts";
 
 export type MicMode = "auto" | "push";
 export type MicState = "off" | "starting" | "listening" | "speech" | "paused" | "error";
@@ -105,7 +106,7 @@ export class Mic {
       }
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new AC();
-      await this.ctx.audioWorklet.addModule("/capture-worklet.js");
+      await this.ctx.audioWorklet.addModule(asset("capture-worklet.js"));
       this.node = new AudioWorkletNode(this.ctx, "capture-processor");
       this.node.port.onmessage = (e: MessageEvent<Float32Array>) => this.frame(e.data);
       // Keep the graph pulling without making any sound.

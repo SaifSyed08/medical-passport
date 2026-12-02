@@ -4,8 +4,7 @@ import type { Equivalent, Persona } from "../lib/types";
 import { equivalents } from "../lib/api";
 import { COUNTRIES, LANGS, country, langName } from "../lib/langs";
 import { loadTrip, norm, saveEquivalents, type Settings, type TripCache } from "../lib/store";
-import { DeviceTag, Sheet } from "./bits";
-import { useOnDevice } from "../lib/onDevice";
+import { Sheet } from "./bits";
 import Icon from "./Icon";
 import { TandemWordmark } from "./TandemLogo";
 import Flag from "./Flag";
@@ -44,7 +43,6 @@ export default function Home({ persona, personas, settings, setSettings, onStart
   const [prep, setPrep] = useState<"idle" | "busy" | "error">("idle");
   const [prepError, setPrepError] = useState("");
   const [sheet, setSheet] = useState<"none" | "settings" | "record">("none");
-  const onDevice = useOnDevice();
 
   const prepare = useCallback(async () => {
     setPrep("busy");
@@ -99,7 +97,7 @@ export default function Home({ persona, personas, settings, setSettings, onStart
     <div className="shell">
     <main className={`home tab-${tab}`}>
       <header className="home-top">
-        <span className="home-top-side">{onDevice && <DeviceTag />}</span>
+        <span className="home-top-side" />
         {settings.brand === "tandem" ? <TandemWordmark /> : <Wordmark />}
         <button className="icon-btn" onClick={() => setSheet("settings")} aria-label="Settings">
           <Icon name="settings" />
@@ -187,7 +185,7 @@ export default function Home({ persona, personas, settings, setSettings, onStart
           </span>
           <Icon name="chevron" className="btn-start-chev" />
         </button>
-        {hasDemo(persona.id) && (
+        {hasDemo(persona) && (
           <button className="btn-outline" onClick={onDemo}>
             <Icon name="play" size={16} />
             Play demo conversation <kbd>D</kbd>
@@ -296,7 +294,7 @@ function CardTab({ persona }: { persona: Persona }) {
   );
 }
 
-function LanguageFields({ persona, setSettings }: { persona: Persona; setSettings: Props["setSettings"] }) {
+export function LanguageFields({ persona, setSettings }: { persona: Persona; setSettings: Props["setSettings"] }) {
   const setPair = (patch: Partial<{ patientLang: string; doctorLang: string; local: string }>) =>
     setSettings((s) => {
       const cur = s.pairs[persona.id] || { patientLang: persona.language, doctorLang: persona.trip.doctorLanguage, local: persona.trip.country };

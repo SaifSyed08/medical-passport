@@ -111,12 +111,11 @@ await page.evaluateOnNewDocument((b64) => {
 await page.goto(BASE, { waitUntil: "networkidle0" });
 await page.evaluate((p, speak, priv) => {
   localStorage.clear();
-  localStorage.setItem("ti.settings.v1", JSON.stringify({ tab: "talk", personaId: p, mode: "auto", speak, pairs: {} }));
-  if (priv) localStorage.setItem("ti.onDevice", "1");
+  localStorage.setItem("ti.settings.v1", JSON.stringify({ tab: "talk", personaId: p, brand: "parity", lookV: 2, mode: "auto", speak, pairs: {} }));
+  localStorage.setItem("ti.onDevice", priv ? "1" : "0");
 }, persona, SPEAK, PRIVATE);
 await page.reload({ waitUntil: "networkidle0" });
 await page.waitForFunction(() => /matched (to local names|locally)|No changes needed/.test(document.body.innerText), { timeout: 60000 });
-const lockOnHome = Boolean(await page.$(".home-top .device-tag"));
 await page.screenshot({ path: path.join(OUT, `${persona}-home.png`) });
 
 await page.click(".btn-primary");
@@ -210,7 +209,6 @@ await browser.close();
 
 const failures = [];
 const done = result.turns;
-if (PRIVATE && !lockOnHome) failures.push("no private-mode lock on the home screen");
 if (done.length !== track.lines || result.history + 1 !== track.lines) failures.push(`expected ${track.lines} turns, got ${done.length} (a line was split or merged)`);
 if (done.some((t) => !t.translation?.trim())) failures.push("a turn has an empty translation");
 if (!captions.some((c) => c.trim().split(/\s+/).length >= 3)) failures.push("no live captions appeared while lines were being spoken");

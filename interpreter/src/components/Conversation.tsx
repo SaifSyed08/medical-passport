@@ -3,7 +3,7 @@ import type { ContextItem, DrugMention, Equivalent, Persona, Speaker, Turn } fro
 import { Mic, type MicState } from "../lib/mic";
 import type { Player } from "../lib/player";
 import { demoVoice, demoVoicesOn, fastDemo, FAST_RATE, setPlayerBusyHandler, sharedPlayer, toggleDemoVoices, unlockAudio } from "../lib/audioSession";
-import { PERSONAS, hasDemo } from "../data/personas";
+import { demoFor, hasDemo } from "../data/personas";
 import { halfDuplex } from "../lib/duplex";
 import { mergeContext } from "../lib/contextMerge";
 import * as api from "../lib/api";
@@ -17,10 +17,14 @@ import DrugSheet from "./DrugSheet";
 import RecordSheet from "./RecordSheet";
 import { FocusDock, FocusView } from "./Focus";
 import ContextSheet from "./ContextSheet";
-import { DeviceTag, Sheet } from "./bits";
-import { useOnDevice } from "../lib/onDevice";
+import { Sheet } from "./bits";
+import { asset } from "../lib/staticSite";
 import Icon from "./Icon";
 import Flag from "./Flag";
+import { TalkHead } from "../tandem/InterpretTalk";
+import { tandemUiLang } from "../tandem/InterpretBits";
+import { tr } from "../tandem/i18n";
+import { saveConversation, topicOf } from "../tandem/history";
 
 type Props = {
   persona: Persona;
@@ -48,7 +52,6 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export default function Conversation({ persona, settings, setSettings, onBack, demoRequest }: Props) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [ctx, setCtx] = useState<ContextItem[]>([]);
-  const onDevice = useOnDevice();
   // Re-renders the Options sheet after a module-level toggle (speakers' voices in the demo).
   const [, bump] = useState(0);
   const [micState, setMicState] = useState<MicState>("off");
@@ -87,6 +90,9 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
   const toastTimer = useRef<number | undefined>(undefined);
   const demoToken = useRef<{ cancelled: boolean } | null>(null);
   const pace = (ms: number) => sleep(fastDemo() ? ms / 1.8 : ms);
+  // Tandem (press 3) draws its own header and ID card here, in its own words.
+  const tandem = settings.brand === "tandem";
+  const uiLang = useMemo(() => tandemUiLang(persona), [persona]);
 
   const patch = useCallback((id: string, p: Partial<Turn> | ((t: Turn) => Partial<Turn>)) => {
     setTurns((all) => all.map((t) => (t.id === id ? { ...t, ...(typeof p === "function" ? p(t) : p) } : t)));
@@ -505,6 +511,17 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
     setDemo("off");
   }, []);
 
+  // Past Conversations (Tandem's Interpret screen): saved once a line is translated, kept up to date after.
+  const convId = useRef(uid());
+  const doneSig = turns.map((t) => (t.status === "done" ? `${t.id}:${t.speaker}:${t.translation.length}` : "")).join("|");
+  useEffect(() => {
+    const done = turnsRef.current.filter((t) => t.status === "done" && t.translation);
+    if (!done.length) return;
+    const lines = done.map((t) => ({ speaker: t.speaker, original: t.cleaned || t.raw, translation: t.translation, lang: t.language, listenerLang: t.listenerLang }));
+    saveConversation({ id: convId.current, personaId: persona.id, at: done[0].at, title: topicOf(lines, persona.trip.reason), lines });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doneSig]);
+
   /** Forget the current conversation. Anything still in flight from it is ignored when it lands. */
   const resetConversation = () => {
     pinned.current = true;
@@ -515,6 +532,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
     segInFlight.current.clear();
     speechChain.current = Promise.resolve();
     playerRef.current!.stop();
+    convId.current = uid();
     setTurns([]);
     setCtx([]);
     setToast(null);
@@ -530,12 +548,16 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
     setDemo("loading");
     micRef.current?.stop();
     resetConversation();
+    // Replays of the recorded visit keep one entry in Past Conversations.
+    convId.current = `demo-${persona.id}`;
     setTyping(false);
     setSheet("none");
     setMicError("");
+    // The recording was made for the built-in patient's language pair; the app's own Jordan plays Jordan's.
+    const base = demoFor(persona) || persona;
     let data: { equivalents: Equivalent[]; lines: DemoLine[] };
     try {
-      const r = await fetchRetry(`/demo/${persona.id}.json`);
+      const r = await fetchRetry(asset(`demo/${base.id}.json`));
       data = await r.json();
     } catch (e) {
       if (demoToken.current === token) {
@@ -553,7 +575,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
       Promise.all(
         data.lines.flatMap((l) => [l.audio, l.speech]).map(async (u) => {
           try {
-            const blob = await (await fetchRetry(u, 2, 8000)).blob();
+            const blob = await (await fetchRetry(asset(u), 2, 8000)).blob();
             if (!token.cancelled) clips.set(u, URL.createObjectURL(blob));
           } catch {
             /* streams from the URL instead */
@@ -563,10 +585,9 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
       sleep(4000),
     ]);
     if (token.cancelled) return;
-    const clip = (u: string) => clips.get(u) || u;
+    const clip = (u: string) => clips.get(u) || asset(u);
     playerRef.current!.enabled = true;
-    // The recording was made for the persona's own language pair; file its medicine names there.
-    const base = PERSONAS.find((p) => p.id === persona.id) || persona;
+    // File the recording's medicine names under that language pair.
     saveEquivalents(base.home, base.trip.country, data.equivalents);
     const trip = loadTrip(base.home, base.trip.country);
     await pace(700);
@@ -803,6 +824,9 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
         />
       ) : (
         <>
+      {tandem ? (
+        <TalkHead persona={persona} lang={uiLang} setSettings={setSettings} onBack={onBack} onMenu={() => setSheet("menu")} />
+      ) : (
       <header className="talk-bar panel">
         <button className="icon-btn" onClick={onBack} aria-label="Back">
           <Icon name="back" />
@@ -810,7 +834,6 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
         <button className="talk-title" onClick={() => setSheet("record")}>
           <strong>
             {persona.name}
-            {onDevice && <DeviceTag />}
           </strong>
           <span>
             <Flag code={persona.home} size={20} className="pt" /> {langName(persona.language)}
@@ -822,6 +845,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
           <Icon name="more" />
         </button>
       </header>
+      )}
 
 
 
@@ -834,7 +858,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
       {!focus && (
       <div className="transcript" ref={stageRef}>
         {turns.length === 0 ? (
-          <IdleHero persona={persona} live={live} />
+          <IdleHero persona={persona} live={live} hint={tandem ? tr(uiLang, "tapMic") : undefined} />
         ) : (
           turns.map((t, i) => (
             <TurnBlock
@@ -870,7 +894,14 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
         )}
         <footer className="controls panel">
           {/* The record lives inside the bottom bar: one panel, so the translation keeps the screen. */}
-          <ContextTiles items={ctx} persona={persona} flashId={toast?.id} onOpen={setOpenCtx} onOpenRecord={() => setSheet("record")} />
+          <ContextTiles
+            items={ctx}
+            persona={persona}
+            flashId={toast?.id}
+            onOpen={setOpenCtx}
+            onOpenRecord={() => setSheet("record")}
+            labels={tandem ? { title: tr(uiLang, "record", { name: first }), all: (n) => tr(uiLang, "allN", { n: String(n) }), less: tr(uiLang, "less"), full: tr(uiLang, "fullRecord") } : undefined}
+          />
           {micError && <div className="mic-error">{micError}</div>}
           {typing && typer}
           {/* Either person just talks and is recognised by language. The switch is for when that guess needs help. */}
@@ -882,7 +913,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
                 ) : (
                   <>
                     <Flag code={s === "patient" ? persona.home : persona.trip.country} size={18} />
-                    <span>{s === "patient" ? first : "Doctor"}</span>
+                    <span>{s === "patient" ? first : tandem ? tr(uiLang, "doctor") : "Doctor"}</span>
                   </>
                 )}
               </button>
@@ -930,7 +961,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
             </div>
           </div>
           <div className="group">
-            {hasDemo(persona.id) && (
+            {hasDemo(persona) && (
               <button className="row" onClick={() => void runDemo()}>
                 <Icon name="play" />
                 <span className="row-main">
@@ -939,7 +970,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
                 <kbd>D</kbd>
               </button>
             )}
-            {hasDemo(persona.id) && (
+            {hasDemo(persona) && (
               <button
                 className="row"
                 onClick={() => {

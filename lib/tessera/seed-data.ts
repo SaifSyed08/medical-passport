@@ -10,7 +10,7 @@ export const jordan = {
   id: JORDAN_ID,
   name: "Jordan Rivera",
   dob: "2004-03-12",
-  language: "ja" as const,
+  language: "es" as const,
   privacy: { ...DEFAULT_PRIVACY } satisfies Privacy,
 };
 
@@ -20,9 +20,9 @@ export const jordanProfile: Profile = {
     heightCm: 178,
     weightKg: 72,
     homeCountry: "United States",
-    studyLocation: "Tokyo, Japan",
+    studyLocation: "Buenos Aires, Argentina",
     program: "Fictional semester exchange program (demo)",
-    destinationCountry: "JP",
+    destinationCountry: "AR",
   },
   bloodType: "O-",
   allergies: [
@@ -158,14 +158,14 @@ export const jordanProfile: Profile = {
     {
       id: "con_program",
       name: "Program office (fictional)",
-      relationship: "Study abroad coordinator in Tokyo",
-      phone: "+81 3 0000 0000 (fictional)",
+      relationship: "Study abroad coordinator in Buenos Aires",
+      phone: "+54 11 0000 0000 (fictional)",
       tr: {
-        ja: { relationship: "東京の留学コーディネーター" },
-        es: { relationship: "Coordinación del programa en Tokio" },
-        fr: { relationship: "Coordination du programme à Tokyo" },
-        it: { relationship: "Coordinamento del programma a Tokyo" },
-        de: { relationship: "Programmkoordination in Tokio" },
+        ja: { relationship: "ブエノスアイレスの留学コーディネーター" },
+        es: { relationship: "Coordinación del programa en Buenos Aires" },
+        fr: { relationship: "Coordination du programme à Buenos Aires" },
+        it: { relationship: "Coordinamento del programma a Buenos Aires" },
+        de: { relationship: "Programmkoordination in Buenos Aires" },
       },
     },
   ],
@@ -213,7 +213,7 @@ export const jordanRecords = [
     title: "Vaccination record",
     date: "2025-07-30",
     facility: "Campus Health Center (fictional)",
-    body: "Tdap 2022 · MMR (2 doses) · Hepatitis A (2 doses) · Hepatitis B (3 doses) · Influenza 2025 · COVID-19 2025 · Japanese encephalitis: not received.",
+    body: "Tdap 2022 · MMR (2 doses) · Hepatitis A (2 doses) · Hepatitis B (3 doses) · Influenza 2025 · COVID-19 2025 · Yellow fever: not received.",
   },
   {
     id: "doc_discharge_2023",
@@ -235,8 +235,8 @@ export const jordanRecords = [
 
 export type DemoClinician = { name: string; role: string; facility: string; verified: boolean };
 export const clinicians: DemoClinician[] = [
-  { name: "Dr. Haruto Tanaka", role: "Physician (emergency medicine)", facility: "Tokyo General Hospital (fictional)", verified: true },
-  { name: "Aiko Suzuki, RN", role: "Registered nurse", facility: "Tokyo General Hospital (fictional)", verified: true },
-  { name: "K. Watanabe", role: "Unverified account", facility: "Unknown", verified: false },
+  { name: "Dr. Lucía Fernández", role: "Physician (emergency medicine)", facility: "Buenos Aires General Hospital (fictional)", verified: true },
+  { name: "Martín Gómez, RN", role: "Registered nurse", facility: "Buenos Aires General Hospital (fictional)", verified: true },
+  { name: "R. Sosa", role: "Unverified account", facility: "Unknown", verified: false },
 ];
-export const [tanaka, suzuki, unverified] = clinicians;
+export const [fernandez, gomez, unverified] = clinicians;

@@ -3,7 +3,7 @@ import { tesseraRecords, tesseraTravelers } from "@/db/schema";
 import { appendAudit } from "./audit";
 import { createCard } from "./cards";
 import { dropTesseraTables, nowIso, type TesseraDb } from "./db";
-import { JORDAN_ID, jordan, jordanProfile, jordanRecords, suzuki, tanaka } from "./seed-data";
+import { JORDAN_ID, jordan, jordanProfile, jordanRecords, gomez, fernandez } from "./seed-data";
 
 const daysAgo = (d: number, h = 0) => new Date(Date.now() - (d * 24 + h) * 3600_000).toISOString();
 
@@ -28,10 +28,10 @@ export async function seedIfMissing(db: TesseraDb) {
   ).onConflictDoNothing();
   // Seeded history so the access log isn't empty before the clinician flow exists. Marked `seeded`.
   for (const e of [
-    { c: suzuki, action: "scan" as const, at: daysAgo(3, 2) },
-    { c: suzuki, action: "profile_view" as const, at: daysAgo(3, 1.9) },
-    { c: tanaka, action: "scan" as const, at: daysAgo(1, 5) },
-    { c: tanaka, action: "profile_view" as const, at: daysAgo(1, 4.9) },
+    { c: gomez, action: "scan" as const, at: daysAgo(3, 2) },
+    { c: gomez, action: "profile_view" as const, at: daysAgo(3, 1.9) },
+    { c: fernandez, action: "scan" as const, at: daysAgo(1, 5) },
+    { c: fernandez, action: "profile_view" as const, at: daysAgo(1, 4.9) },
   ]) {
     await appendAudit(db, {
       travelerId: JORDAN_ID, cardId: card.cardId, actor: e.c.name, actorRole: e.c.role, facility: e.c.facility,

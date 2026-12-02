@@ -2,6 +2,7 @@
 // private windows and blocked storage just mean nothing is remembered.
 import type { DrugMention, Equivalent } from "./types";
 import type { MicMode } from "./mic";
+import { embedded } from "./host";
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -39,18 +40,28 @@ export type Settings = {
   layout: "classic" | "focus";
   /** Which of the four parts is open: the health card, documents, the medicine converter, or the interpreter. */
   tab: Tab;
+  /** Set once Tandem became the default look, so a phone that saved Parity before that gets Tandem one time. */
+  lookV?: number;
 };
 
 export type Tab = "card" | "docs" | "meds" | "talk";
 export const TABS: Tab[] = ["card", "docs", "meds", "talk"];
 
 const SETTINGS_KEY = "ti.settings.v1";
-const DEFAULT_SETTINGS: Settings = { personaId: "sofia", mode: "auto", speak: true, pairs: {}, brand: "parity", layout: "classic", tab: "card" };
+const DEFAULT_SETTINGS: Settings = { personaId: "sofia", mode: "auto", speak: true, pairs: {}, brand: "tandem", layout: "classic", tab: "card", lookV: 2 };
 
 export const loadSettings = (): Settings => {
-  const s = { ...DEFAULT_SETTINGS, ...read<Partial<Settings>>(SETTINGS_KEY, {}) };
+  const saved = read<Partial<Settings>>(SETTINGS_KEY, {});
+  const s = { ...DEFAULT_SETTINGS, ...saved };
   // The original look was called Tessera; phones that saved that name get Parity.
   if (s.brand !== "tandem") s.brand = "parity";
+  // Tandem is the default look. Settings saved while Parity was the default move to it once; 3 still switches back.
+  if ((saved.lookV ?? 0) < 2) {
+    s.brand = "tandem";
+    s.lookV = 2;
+  }
+  // Inside the Tandem phone app the page matches the host app.
+  if (embedded()) s.brand = "tandem";
   if (!TABS.includes(s.tab)) s.tab = "card";
   return s;
 };

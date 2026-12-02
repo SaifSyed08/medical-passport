@@ -4,9 +4,10 @@
 // app/t/[cardId], does the same check on its server).
 import { useEffect, useState, type FormEvent } from "react";
 import { PERSONAS } from "../data/personas";
-import { langName } from "../lib/langs";
+import { LANGS, langName } from "../lib/langs";
 import { mergeIds, recordBody, type RecordBody } from "../lib/recordTranslation";
 import type { Persona } from "../lib/types";
+import { STATIC, snapPost } from "../lib/staticSite";
 
 type Labels = {
   title: string; lead: string; dob: string; show: string; wrong: string; locked: string; unknown: string;
@@ -63,6 +64,13 @@ const LABELS: Record<string, Labels> = {
 const labelsFor = (lang: string) => LABELS[lang] || EN;
 const MAX_TRIES = 5;
 
+// ?lang=xx (from the patient's Doctor View) picks the language the card opens in: the record's own, or one to translate to.
+const askedLang = () => new URLSearchParams(location.search).get("lang") || "";
+const targetLang = (p: Persona) => {
+  const a = askedLang();
+  return a && a !== p.recordLanguage && LANGS[a] ? a : p.trip.doctorLanguage;
+};
+
 export default function DoctorCard({ id }: { id: string }) {
   const persona = PERSONAS.find((p) => p.id === id);
   const triesKey = `ti.card.tries.${id}`;
@@ -70,7 +78,7 @@ export default function DoctorCard({ id }: { id: string }) {
   const [dob, setDob] = useState("");
   const [wrong, setWrong] = useState(false);
   const [open, setOpen] = useState(false);
-  const L = labelsFor(persona?.trip.doctorLanguage || "en");
+  const L = labelsFor(persona ? (askedLang() === persona.recordLanguage ? persona.recordLanguage : targetLang(persona)) : "en");
 
   useEffect(() => {
     document.title = "Parity";
@@ -137,8 +145,11 @@ function useCardTranslation(p: Persona, to: string, want: boolean) {
   useEffect(() => {
     if (!want) return;
     let live = true;
-    fetch("/api/card-translation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ record: recordBody(p), to }) })
-      .then((r) => (r.ok ? r.json() : null))
+    const body = JSON.stringify({ record: recordBody(p), to });
+    (STATIC
+      ? snapPost<{ record?: Partial<RecordBody> }>("/api/card-translation", body).catch(() => null)
+      : fetch("/api/card-translation", { method: "POST", headers: { "Content-Type": "application/json" }, body }).then((r) => (r.ok ? r.json() : null))
+    )
       .then((j: { record?: Partial<RecordBody> } | null) => {
         if (!live) return;
         try {
@@ -156,12 +167,13 @@ function useCardTranslation(p: Persona, to: string, want: boolean) {
 }
 
 function Profile({ persona: p }: { persona: Persona }) {
-  const needs = p.recordLanguage !== p.trip.doctorLanguage;
-  const tr = useCardTranslation(p, p.trip.doctorLanguage, needs);
-  const [view, setView] = useState<"doctor" | "original">("doctor");
+  const to = targetLang(p);
+  const needs = p.recordLanguage !== to;
+  const tr = useCardTranslation(p, to, needs);
+  const [view, setView] = useState<"doctor" | "original">(() => (askedLang() === p.recordLanguage ? "original" : "doctor"));
   const showTr = needs && view === "doctor" && !!tr.record;
   const r: RecordBody = showTr ? tr.record! : recordBody(p);
-  const L = labelsFor(showTr ? p.trip.doctorLanguage : needs && view === "doctor" ? p.trip.doctorLanguage : p.recordLanguage);
+  const L = labelsFor(showTr ? to : needs && view === "doctor" ? to : p.recordLanguage);
   const sev = { severe: 0, moderate: 1, mild: 2 } as const;
   const allergies = [...r.allergies].sort((a, b) => sev[a.severity] - sev[b.severity]);
   const none = <div className="list-row"><span>{L.none}</span></div>;
@@ -182,7 +194,7 @@ function Profile({ persona: p }: { persona: Persona }) {
       {needs && (
         <div className="seg dc-lang">
           <button className={view === "doctor" ? "on" : ""} onClick={() => setView("doctor")}>
-            {langName(p.trip.doctorLanguage)}
+            {langName(to)}
           </button>
           <button className={view === "original" ? "on" : ""} onClick={() => setView("original")}>
             {langName(p.recordLanguage)}

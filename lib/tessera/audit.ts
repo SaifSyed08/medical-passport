@@ -62,7 +62,9 @@ const attempts: Partial<Record<AuditAction, string>> = {
 };
 
 export function describe(e: Pick<AccessEvent, "actor" | "facility" | "action" | "outcome">): string {
-  const who = e.facility ? `${e.actor} at ${e.facility}` : e.actor;
+  // Entries the app itself wrote before it was renamed (Tessera, then Parity) read as Tandem.
+  const actor = e.actor === "Tessera" || e.actor === "Parity" ? "Tandem" : e.actor;
+  const who = e.facility ? `${actor} at ${e.facility}` : actor;
   if (e.action === "full_record_decision") return `You ${e.outcome === "success" ? "approved" : "denied"} full-record access for ${who}`;
   if (e.outcome === "denied" || e.outcome === "failure") return `${who} ${attempts[e.action] ?? verbs[e.action]} (blocked)`;
   return `${who} ${verbs[e.action]}`;
