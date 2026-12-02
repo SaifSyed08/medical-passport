@@ -60,8 +60,8 @@ export const loadSettings = (): Settings => {
     s.brand = "tandem";
     s.lookV = 2;
   }
-  // Inside the Tessera app the page matches the host app, which is Parity.
-  if (embedded()) s.brand = "parity";
+  // Inside the Tandem phone app the page matches the host app.
+  if (embedded()) s.brand = "tandem";
   if (!TABS.includes(s.tab)) s.tab = "card";
   return s;
 };

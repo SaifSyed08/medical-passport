@@ -95,6 +95,13 @@ const FLAGS: Record<string, ReactNode> = {
       <path d="M10 10a5 5 0 0 0 10 0z" fill="#0047a0" />
     </>
   ),
+  AR: (
+    <>
+      <rect width={W} height={H} fill="#74acdf" />
+      <rect y={6.67} width={W} height={6.67} fill="#fff" />
+      <circle cx={15} cy={10} r={2} fill="#f6b40e" />
+    </>
+  ),
   BR: (
     <>
       <rect width={W} height={H} fill="#009c3b" />

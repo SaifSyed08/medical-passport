@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Parity",
+    "name": "Tandem",
     "slug": "tessera",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,13 +10,13 @@
       "supportsTablet": false,
       "bundleIdentifier": "org.texasconvergent.tessera.demo",
       "infoPlist": {
-        "NSFaceIDUsageDescription": "Parity uses Face ID to confirm sensitive changes to your card.",
-        "NSMicrophoneUsageDescription": "Parity's interpreter listens to you and your doctor so it can translate the conversation."
+        "NSFaceIDUsageDescription": "Tandem uses Face ID to confirm sensitive changes to your card.",
+        "NSMicrophoneUsageDescription": "Tandem's interpreter listens to you and your doctor so it can translate the conversation."
       }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#17243a",
+        "backgroundColor": "#0b1d5a",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -40,7 +40,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#17243a",
+          "backgroundColor": "#0b1d5a",
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
         }
@@ -48,14 +48,14 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Parity uses Face ID to confirm sensitive changes to your card."
+          "faceIDPermission": "Tandem uses Face ID to confirm sensitive changes to your card."
         }
       ],
       [
         "expo-media-library",
         {
-          "photosPermission": "Parity saves your card's QR code to Photos when you ask it to.",
-          "savePhotosPermission": "Parity saves your card's QR code to Photos when you ask it to.",
+          "photosPermission": "Tandem saves your card's QR code to Photos when you ask it to.",
+          "savePhotosPermission": "Tandem saves your card's QR code to Photos when you ask it to.",
           "isAccessMediaLocationEnabled": false
         }
       ],

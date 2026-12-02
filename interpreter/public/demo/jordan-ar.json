@@ -1,0 +1,266 @@
+{
+ "persona": "jordan-ar",
+ "recordedAt": "2026-11-22T17:32:04.232Z",
+ "equivalents": [
+  {
+   "key": "insulinglargine",
+   "generic": "insulin glargine",
+   "drug_class": "long-acting insulin",
+   "home_name": "Lantus",
+   "home_strength": "",
+   "local_name": "insulina glargina",
+   "local_brands": [
+    "Lantus"
+   ],
+   "local_strength": "",
+   "status": "same_name",
+   "note": "",
+   "source": "ai",
+   "id": "med_lantus",
+   "input": "Lantus",
+   "local_reading": "",
+   "local_brands_reading": [
+    ""
+   ]
+  },
+  {
+   "key": "insulinlispro",
+   "generic": "insulin lispro",
+   "drug_class": "rapid-acting insulin",
+   "home_name": "Humalog",
+   "home_strength": "",
+   "local_name": "insulina lispro",
+   "local_brands": [
+    "Humalog"
+   ],
+   "local_strength": "",
+   "status": "same_name",
+   "note": "",
+   "source": "ai",
+   "id": "med_humalog",
+   "input": "Humalog",
+   "local_reading": "",
+   "local_brands_reading": [
+    ""
+   ]
+  },
+  {
+   "key": "albuterolsalbutamol",
+   "generic": "albuterol (salbutamol)",
+   "drug_class": "short-acting beta2 agonist",
+   "home_name": "ProAir HFA",
+   "home_strength": "",
+   "local_name": "salbutamol",
+   "local_brands": [
+    "Ventolin"
+   ],
+   "local_strength": "Usually labeled 100 mcg/dosis in Argentina; this corresponds to 90 mcg delivered per actuation in US labeling.",
+   "status": "different_strength",
+   "note": "Check the inhaler’s labeled dose and device; they may differ from the US product.",
+   "source": "ai",
+   "id": "med_proair",
+   "input": "ProAir HFA",
+   "local_reading": "",
+   "local_brands_reading": [
+    ""
+   ]
+  },
+  {
+   "key": "glucagon",
+   "generic": "glucagon",
+   "drug_class": "hormone",
+   "home_name": "Baqsimi",
+   "home_strength": "",
+   "local_name": "",
+   "local_brands": [],
+   "local_strength": "",
+   "status": "not_available_locally",
+   "note": "The nasal formulation is not locally available; injectable glucagon is not an equivalent device.",
+   "source": "ai",
+   "id": "med_baqsimi",
+   "input": "Baqsimi",
+   "local_reading": "",
+   "local_brands_reading": []
+  }
+ ],
+ "lines": [
+  {
+   "speaker": "patient",
+   "audio": "/demo/jordan-ar-0.wav",
+   "audioMs": 7250,
+   "speech": "/demo/jordan-ar-0-tr.mp3",
+   "stt": {
+    "text": "I've been throwing up since this morning, and I couldn't keep my Lantus down. I mean, I skipped my Lantus.",
+    "ms": 807
+   },
+   "interpret": {
+    "language": "en",
+    "speaker": "patient",
+    "listenerLang": "es",
+    "raw": "I've been throwing up since this morning, and I couldn't keep my Lantus down. I mean, I skipped my Lantus.",
+    "cleaned": "I've been throwing up since this morning, and I skipped my Lantus.",
+    "translation": "He estado vomitando desde esta mañana y omití mi Lantus (insulina glargina).",
+    "drugs": [
+     {
+      "key": "insulin-glargine",
+      "mentioned": "Lantus",
+      "translated": "Lantus (insulina glargina)",
+      "inCleaned": true,
+      "inTranslation": true,
+      "generic": "insulin glargine",
+      "drug_class": "",
+      "home_name": "Lantus",
+      "home_strength": "",
+      "local_name": "insulin glargine (Lantus, Basaglar)",
+      "local_brands": [],
+      "local_strength": "",
+      "status": "same_name",
+      "note_listener": "",
+      "note_doctor": "",
+      "curated_note": "",
+      "med_id": "med_lantus",
+      "source": "ai"
+     }
+    ],
+    "ms": 1736
+   },
+   "context": [
+    {
+     "id": "rec_dka_2023",
+     "level": "relevant",
+     "title": "Ingreso por cetoacidosis",
+     "detail": "Cetoacidosis diabética en 2023 tras omitir insulina basal durante una enfermedad; hospitalizado 2 días.",
+     "why": "Los vómitos y la omisión de Lantus hacen relevante este antecedente."
+    },
+    {
+     "id": "med_lantus",
+     "level": "relevant",
+     "title": "Insulina glargina",
+     "detail": "Lantus 18 unidades subcutáneas una vez al día a las 22:00; insulina basal para diabetes tipo 1.",
+     "why": "La persona informa que omitió esta dosis mientras vomitaba."
+    },
+    {
+     "id": "cnd_t1d",
+     "level": "relevant",
+     "title": "Diabetes tipo 1",
+     "detail": "Diagnosticada en 2013; usa insulina inyectable y tuvo cetoacidosis diabética en 2023.",
+     "why": "Los vómitos y la omisión de insulina basal son pertinentes en diabetes tipo 1."
+    }
+   ]
+  },
+  {
+   "speaker": "patient",
+   "audio": "/demo/jordan-ar-1.wav",
+   "audioMs": 5400,
+   "speech": "/demo/jordan-ar-1-tr.mp3",
+   "stt": {
+    "text": "I also used my ProAir twice because my chest felt tight.",
+    "ms": 486
+   },
+   "interpret": {
+    "language": "en",
+    "speaker": "patient",
+    "listenerLang": "es",
+    "raw": "I also used my ProAir twice because my chest felt tight.",
+    "cleaned": "I also used my ProAir twice because my chest felt tight.",
+    "translation": "También usé mi salbutamol (ProAir HFA) dos veces porque sentía opresión en el pecho.",
+    "drugs": [
+     {
+      "key": "salbutamol",
+      "mentioned": "ProAir",
+      "translated": "salbutamol (ProAir HFA)",
+      "inCleaned": true,
+      "inTranslation": true,
+      "generic": "albuterol",
+      "drug_class": "",
+      "home_name": "ProAir HFA",
+      "home_strength": "",
+      "local_name": "salbutamol (Ventolin)",
+      "local_brands": [],
+      "local_strength": "",
+      "status": "different_name",
+      "note_listener": "En Argentina suele etiquetarse como salbutamol y la dosis puede indicarse de forma diferente; verifique la dosis y el dispositivo del inhalador.",
+      "note_doctor": "ProAir HFA corresponde a salbutamol; suele estar etiquetado como 100 mcg/dosis en Argentina frente a 90 mcg por inhalación liberados en el etiquetado estadounidense.",
+      "curated_note": "",
+      "med_id": "med_proair",
+      "source": "ai"
+     }
+    ],
+    "ms": 2162
+   },
+   "context": [
+    {
+     "id": "med_proair",
+     "level": "relevant",
+     "title": "Albuterol de rescate",
+     "detail": "ProAir HFA: 2 inhalaciones según necesidad, hasta cada 4 horas; usado dos veces.",
+     "why": "Lo usó por opresión en el pecho."
+    },
+    {
+     "id": "cnd_asthma",
+     "level": "relevant",
+     "title": "Asma persistente moderada",
+     "detail": "Desencadenada por ejercicio y aire frío.",
+     "why": "La opresión torácica y el uso de albuterol pueden relacionarse con su asma."
+    },
+    {
+     "id": "rec_asthma_2025",
+     "level": "relevant",
+     "title": "Exacerbación de asma",
+     "detail": "Atención urgente el 18/01/2025 por sibilancias tras ejercicio al aire libre con frío; mejoró con albuterol nebulizado.",
+     "why": "Antecedente de episodio respiratorio tratado con albuterol."
+    }
+   ]
+  },
+  {
+   "speaker": "clinician",
+   "audio": "/demo/jordan-ar-2.wav",
+   "audioMs": 4400,
+   "speech": "/demo/jordan-ar-2-tr.mp3",
+   "stt": {
+    "text": "Te voy a recetar amoxicilina como antibiótico.",
+    "ms": 975
+   },
+   "interpret": {
+    "language": "es",
+    "speaker": "clinician",
+    "listenerLang": "en",
+    "raw": "Te voy a recetar amoxicilina como antibiótico.",
+    "cleaned": "Te voy a recetar amoxicilina como antibiótico.",
+    "translation": "I’m going to prescribe amoxicillin as an antibiotic.",
+    "drugs": [
+     {
+      "key": "amoxicillin",
+      "mentioned": "amoxicilina",
+      "translated": "amoxicillin",
+      "inCleaned": true,
+      "inTranslation": true,
+      "generic": "amoxicillin",
+      "drug_class": "",
+      "home_name": "amoxicillin",
+      "home_strength": "",
+      "local_name": "amoxicillin (Amoxil)",
+      "local_brands": [],
+      "local_strength": "",
+      "status": "same_name",
+      "note_listener": "",
+      "note_doctor": "",
+      "curated_note": "",
+      "med_id": "",
+      "source": "ai"
+     }
+    ],
+    "ms": 2071
+   },
+   "context": [
+    {
+     "id": "alg_penicillin",
+     "level": "alert",
+     "title": "Anafilaxia a penicilina",
+     "detail": "Amoxicilina: anafilaxia en 2019 con hinchazón de garganta e hipotensión; evitar antibióticos de la familia de las penicilinas.",
+     "why": "La amoxicilina indicada pertenece a la familia de antibióticos que causó la anafilaxia."
+    }
+   ]
+  }
+ ]
+}

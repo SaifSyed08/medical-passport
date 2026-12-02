@@ -9,7 +9,7 @@ import { DOB_PATTERN, languageLabelFor, saveDestination, saveIdentity } from "@/
 import { useSession } from "@/lib/session";
 import { color } from "@/lib/theme";
 import { DestinationPicker } from "@/components/destination-picker";
-import { Button, Field, Heading, Notice, Screen, T } from "@/components/ui";
+import { Button, Field, Heading, Logo, Notice, Screen, T } from "@/components/ui";
 
 /** First run for a blank profile: name, date of birth and destination before the card is shown. */
 export default function Setup() {
@@ -49,6 +49,7 @@ export default function Setup() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Screen>
+        <Logo presenter={false} />
         <View style={{ gap: 6 }}>
           <Heading>{t.setupTitle}</Heading>
           <T style={{ color: color.muted, lineHeight: 21 }}>{t.setupLead}</T>

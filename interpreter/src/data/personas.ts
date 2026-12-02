@@ -261,5 +261,30 @@ export const ramesh: Persona = {
 
 export const PERSONAS: Persona[] = [sofia, jordan, sita, ramesh];
 
+// The Parity app's Jordan studies in Buenos Aires: the same record and the same visit as Jordan's in Tokyo, with
+// an Argentine doctor. Not a patient of its own here (not in PERSONAS); it only carries that recording.
+export const jordanAR: Persona = {
+  ...jordan,
+  id: "jordan-ar",
+  trip: { country: "AR", city: "Buenos Aires", doctorLanguage: "es", reason: "Semester exchange program" },
+  script: [
+    jordan.script[0],
+    { speaker: "patient", text: "I also used my ProAir twice because my chest felt tight.", shows: "ProAir → salbutamol; asthma from the record" },
+    { speaker: "clinician", text: "Te voy a recetar amoxicilina como antibiótico.", shows: "Penicillin anaphylaxis alert" },
+  ],
+};
+
+/** Everyone with a recorded run in public/demo/: the patients, then recordings made only for the Parity app. */
+export const RECORDED: Persona[] = [...PERSONAS, jordanAR];
+
+/**
+ * Which recorded run in public/demo/ this patient plays: a built-in patient plays their own; the Parity app's
+ * traveler (id "me") plays the one with the same name, home and trip, since the recording is in that language
+ * pair. A simulated conversation for now, until the app records its own.
+ */
+export function demoFor(p: Pick<Persona, "id" | "name" | "home" | "trip">): Persona | null {
+  return PERSONAS.find((x) => x.id === p.id) || RECORDED.find((x) => x.name === p.name && x.home === p.home && x.trip.country === p.trip.country) || null;
+}
+
 /** Personas with a recorded run in public/demo/. */
-export const hasDemo = (id: string) => PERSONAS.some((p) => p.id === id);
+export const hasDemo = (p: Pick<Persona, "id" | "name" | "home" | "trip">) => Boolean(demoFor(p));

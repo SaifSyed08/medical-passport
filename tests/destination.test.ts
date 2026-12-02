@@ -9,6 +9,6 @@ describe("withDestination", () => {
   });
 
   it("keeps the study location when the same country is picked again", () => {
-    expect(withDestination(jordanProfile, "JP").basics.studyLocation).toBe("Tokyo, Japan");
+    expect(withDestination(jordanProfile, "AR").basics.studyLocation).toBe("Buenos Aires, Argentina");
   });
 });

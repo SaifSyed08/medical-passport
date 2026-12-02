@@ -1,10 +1,12 @@
 // The GitHub Pages build (VITE_STATIC=1): no server behind it. Everything the screens fetch from the server was
 // saved ahead of time by scripts/pages.mjs (crawling the app against a running server) into snap/<key>.json, keyed
 // by the request itself; anything not saved (live speech, a new medicine search) says it needs the app.
-export const STATIC = import.meta.env.VITE_STATIC === "1";
+// Vite fills import.meta.env; under Node (the tests) it isn't there, so fall back to the app's defaults.
+const env: Partial<ImportMetaEnv> = import.meta.env ?? {};
+export const STATIC = env.VITE_STATIC === "1";
 
 /** A path under the site's base ("/" in the app, "/medical-passport/" on Pages). */
-export const asset = (p: string) => import.meta.env.BASE_URL + p.replace(/^\//, "");
+export const asset = (p: string) => (env.BASE_URL ?? "/") + p.replace(/^\//, "");
 
 export const NOT_HERE = "Not available in the web version: this needs the app's server.";
 

@@ -4,7 +4,9 @@ import type { Me } from "@shared/tessera";
 import { api, setToken, setUnauthorizedHandler } from "./api";
 import { PREF_KEY as AUTOFILL_PREF_KEY } from "./autofill";
 import { clearCache } from "./cache";
-import { strings, type AppLanguage, type Strings } from "./i18n";
+import { clearConversations } from "./conversations";
+import { clearMarks } from "./doc-marks";
+import { APP_LANGUAGES, strings, type AppLanguage, type Strings } from "./i18n";
 import { storage } from "./storage";
 
 const TOKEN_KEY = "tessera.token";
@@ -26,9 +28,25 @@ type Session = {
   signedIn: boolean;
   me: Me | null;
   setMe: (m: Me) => void;
+  /** The patient's own language for the app (kept on the device). */
   uiLang: AppLanguage;
   setUiLang: (l: AppLanguage) => void;
+  /** The language the app is showing right now: the patient's, or the local one if they flipped it on Home. */
+  lang: AppLanguage;
   t: Strings;
+  /**
+   * The local (doctor's) language when the app has its words and it differs from the patient's, else null.
+   * Big titles show in it, with the patient's language underneath (Saif's Tandem).
+   */
+  localLang: AppLanguage | null;
+  /** The same strings in the local language (or the current ones when there is none). */
+  tl: Strings;
+  /**
+   * Showing the local language instead of the patient's (the switch on Home): the record shows as a doctor there reads
+   * it, and the app's words follow when the app is written in that language. Not saved: each launch starts in theirs.
+   */
+  flipped: boolean;
+  setFlipped: (v: boolean) => void;
   /** "jordan-rivera" = the sample traveler; "blank" = a fresh empty profile. */
   signIn: (code: "jordan-rivera" | "blank") => Promise<void>;
   refreshMe: () => Promise<Me>;
@@ -42,11 +60,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [signedIn, setSignedIn] = useState(false);
   const [me, setMe] = useState<Me | null>(null);
   const [uiLang, setUiLangState] = useState<AppLanguage>("en");
+  const [flipped, setFlipped] = useState(false);
 
   const signOut = useCallback(async () => {
     api("/auth/logout", { method: "POST", body: {} }).catch(() => {});
     setToken(null);
     clearCache();
+    clearConversations();
+    clearMarks();
     clearDownloadedFiles();
     setMe(null);
     setSignedIn(false);
@@ -58,7 +79,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setUnauthorizedHandler(() => void signOut());
     (async () => {
       const [stored, lang] = await Promise.all([storage.get(TOKEN_KEY), storage.get(UI_LANG_KEY)]);
-      if (lang === "ja" || lang === "en") setUiLangState(lang);
+      if (APP_LANGUAGES.includes(lang as AppLanguage)) setUiLangState(lang as AppLanguage);
       if (stored) {
         setToken(stored);
         setSignedIn(true);
@@ -70,6 +91,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (code: "jordan-rivera" | "blank") => {
     clearCache();
+    clearConversations();
+    clearMarks();
     const { token } = await api<{ token: string; expires: string }>("/auth/demo-login", { body: { code } });
     setToken(token);
     await storage.set(TOKEN_KEY, token);
@@ -85,12 +108,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const setUiLang = useCallback((l: AppLanguage) => {
     setUiLangState(l);
+    setFlipped(false);
     storage.set(UI_LANG_KEY, l).catch(() => {});
   }, []);
 
+  const local = me?.language;
+  const localLang = local && local !== uiLang && APP_LANGUAGES.includes(local as AppLanguage) ? (local as AppLanguage) : null;
+  const lang = flipped && localLang ? localLang : uiLang;
+
   const value = useMemo(
-    () => ({ ready, signedIn, me, setMe, uiLang, setUiLang, t: strings[uiLang], signIn, signOut, refreshMe }),
-    [ready, signedIn, me, uiLang, setUiLang, signIn, signOut, refreshMe],
+    () => ({
+      ready, signedIn, me, setMe, uiLang, setUiLang, lang, t: strings[lang], localLang, tl: strings[localLang ?? lang], flipped: flipped && !!local && local !== uiLang, setFlipped,
+      signIn, signOut, refreshMe,
+    }),
+    [ready, signedIn, me, uiLang, setUiLang, lang, localLang, flipped, local, signIn, signOut, refreshMe],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

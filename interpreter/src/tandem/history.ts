@@ -1,6 +1,7 @@
 // Past conversations, kept on this phone only (localStorage). The conversation screen saves one as soon as a line
 // has been translated and keeps it up to date; the Interpret screen lists them. Reads and writes never throw.
 import type { Speaker } from "../lib/types";
+import { embedded, notifyHost } from "../lib/host";
 
 export type PastLine = { speaker: Speaker | null; original: string; translation: string; lang: string; listenerLang: string };
 export type PastConversation = {
@@ -38,6 +39,8 @@ export const loadHistory = (personaId: string) => readAll().filter((c) => c.pers
 
 /** Add or update one (keeps its star). */
 export function saveConversation(c: Omit<PastConversation, "starred">) {
+  // Inside the phone app the conversation goes to the app (it keeps it in memory, never on disk), not this page.
+  if (embedded()) return notifyHost({ type: "tessera:conversation", conversation: { ...c, starred: false } });
   const all = readAll();
   const old = all.find((x) => x.id === c.id);
   writeAll([{ ...c, starred: old?.starred ?? false }, ...all.filter((x) => x.id !== c.id)]);

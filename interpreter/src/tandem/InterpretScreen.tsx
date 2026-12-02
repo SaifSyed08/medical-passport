@@ -65,7 +65,7 @@ export default function InterpretScreen() {
         </div>
         {list.length === 0 ? (
           <>
-            {hasDemo(persona.id) && (
+            {hasDemo(persona) && (
               <div className="t-interp-grid">
                 <div className="t-interp-cell" style={{ "--i": 0 } as CSSProperties}>
                   <button className="t-card t-interp-card demo" onClick={onDemo}>

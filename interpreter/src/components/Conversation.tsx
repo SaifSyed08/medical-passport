@@ -3,7 +3,7 @@ import type { ContextItem, DrugMention, Equivalent, Persona, Speaker, Turn } fro
 import { Mic, type MicState } from "../lib/mic";
 import type { Player } from "../lib/player";
 import { demoVoice, demoVoicesOn, fastDemo, FAST_RATE, setPlayerBusyHandler, sharedPlayer, toggleDemoVoices, unlockAudio } from "../lib/audioSession";
-import { PERSONAS, hasDemo } from "../data/personas";
+import { demoFor, hasDemo } from "../data/personas";
 import { halfDuplex } from "../lib/duplex";
 import { mergeContext } from "../lib/contextMerge";
 import * as api from "../lib/api";
@@ -553,9 +553,11 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
     setTyping(false);
     setSheet("none");
     setMicError("");
+    // The recording was made for the built-in patient's language pair; the app's own Jordan plays Jordan's.
+    const base = demoFor(persona) || persona;
     let data: { equivalents: Equivalent[]; lines: DemoLine[] };
     try {
-      const r = await fetchRetry(asset(`demo/${persona.id}.json`));
+      const r = await fetchRetry(asset(`demo/${base.id}.json`));
       data = await r.json();
     } catch (e) {
       if (demoToken.current === token) {
@@ -585,8 +587,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
     if (token.cancelled) return;
     const clip = (u: string) => clips.get(u) || asset(u);
     playerRef.current!.enabled = true;
-    // The recording was made for the persona's own language pair; file its medicine names there.
-    const base = PERSONAS.find((p) => p.id === persona.id) || persona;
+    // File the recording's medicine names under that language pair.
     saveEquivalents(base.home, base.trip.country, data.equivalents);
     const trip = loadTrip(base.home, base.trip.country);
     await pace(700);
@@ -960,7 +961,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
             </div>
           </div>
           <div className="group">
-            {hasDemo(persona.id) && (
+            {hasDemo(persona) && (
               <button className="row" onClick={() => void runDemo()}>
                 <Icon name="play" />
                 <span className="row-main">
@@ -969,7 +970,7 @@ export default function Conversation({ persona, settings, setSettings, onBack, d
                 <kbd>D</kbd>
               </button>
             )}
-            {hasDemo(persona.id) && (
+            {hasDemo(persona) && (
               <button
                 className="row"
                 onClick={() => {

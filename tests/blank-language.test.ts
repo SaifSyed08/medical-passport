@@ -119,6 +119,6 @@ describe("sample traveler stored before newer translations", () => {
     expect(t.profile.allergies[0].tr?.it?.substance).toBe(jordanProfile.allergies[0].tr!.it!.substance);
     expect(t.profile.allergies[1].tr?.it?.substance).toBeUndefined();
     expect(t.profile.allergies[1].tr?.it?.reaction).toBe(jordanProfile.allergies[1].tr!.it!.reaction);
-    expect(t.profile.basics.destinationCountry).toBe("JP");
+    expect(t.profile.basics.destinationCountry).toBe("AR");
   });
 });

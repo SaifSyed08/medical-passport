@@ -218,7 +218,9 @@ export default function App() {
           setSettings={setSettings}
           demoRequest={demoRequest}
           onBack={() => {
-            go("home", () => setDemoRequest(0));
+            // Inside the phone app, its own Interpret screen is the way back (it opened this conversation).
+            if (embedded()) notifyHost({ type: "tessera:close" });
+            else go("home", () => setDemoRequest(0));
           }}
         />
       )}

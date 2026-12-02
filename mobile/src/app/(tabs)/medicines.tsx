@@ -1,29 +1,36 @@
+// Tandem's Medicine Converter (Saif's MedsScreen.tsx / MedsCards.tsx / meds.css): a navy header with the two
+// countries and a white search pill, then the patient's own medicines as they're called where they are now, and the
+// lookups they've saved. Any medicine between any two countries; the tune button picks them.
+import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { Keyboard, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { OTHER_DESTINATION, type Profile } from "@shared/tessera";
 import { useResource } from "@/lib/cache";
 import { countryName } from "@/lib/countries";
 import { flag } from "@/lib/flag";
 import { homeCode } from "@/lib/interpreter";
+import { checkedIngredients, categoryOf } from "@/lib/med-ingredients";
 import { findEquivalents, MEDICINES_AVAILABLE, type DrugStatus, type Equivalent } from "@/lib/medicines";
 import { useSession } from "@/lib/session";
-import { color, radius, space, TOUCH } from "@/lib/theme";
+import { color, space, tandem } from "@/lib/theme";
 import { CountryPicker } from "@/components/country-picker";
 import { Icon, type IconName } from "@/components/icons";
-import { Button, Footnote, Heading, ListEmpty, ListSection, Loading, Logo, Notice, Screen, T } from "@/components/ui";
+import { Button, Footnote, Loading, Notice, Segmented, T } from "@/components/ui";
+import { GearButton, NavyHeader, SearchPill, TandemBody, TCard } from "@/components/tandem/kit";
 
-/** The mark at the end of each medicine row: same name, different name, check the strength, not sold, not sure. */
+/** The mark on each medicine card: same name, different name, check the strength, not sold, not sure. */
 const MARK: Record<DrugStatus, [IconName, string]> = {
-  same_name: ["check", color.okText],
-  different_name: ["swap", color.blue],
+  same_name: ["check", tandem.ink],
+  different_name: ["swap", tandem.ink],
   different_strength: ["alert", color.warnText],
-  not_available_locally: ["ban", color.errorText],
-  uncertain: ["question", color.muted],
+  not_available_locally: ["ban", tandem.red],
+  uncertain: ["question", tandem.ink2],
 };
 
 type Lookup = { name: string; from: string; to: string };
-// The last few lookups, for this session only (like the rest of the app's data, never written to the phone).
-let recent: Lookup[] = [];
+type Saved = { q: Lookup; eq: Equivalent | null };
+// Saved lookups, for this session only (like the rest of the app's data, never written to the phone).
+let saved: Saved[] = [];
 const same = (a: Lookup, b: Lookup) => a.name.toLowerCase() === b.name.toLowerCase() && a.from === b.from && a.to === b.to;
 
 function useStatusText() {
@@ -42,85 +49,104 @@ function soundsLike(eq: Equivalent, brands: number) {
 }
 
 /** "Sounds like karonāru · …": the reading under a name written in another script. */
-function Sounds({ text, size = 15 }: { text: string; size?: number }) {
+function Sounds({ text, size = 14.5 }: { text: string; size?: number }) {
   const { t } = useSession();
   if (!text) return null;
   return (
-    <T style={{ fontSize: size, lineHeight: size + 5, color: color.ink }}>
-      <T weight="500" style={{ fontSize: size - 2, color: color.blue }}>{`${t.medSounds}  `}</T>
+    <T style={{ fontSize: size, lineHeight: size + 5, color: tandem.ink }}>
+      <T weight="600" style={{ fontSize: size - 2, color: tandem.navy3 }}>{`${t.medSounds}  `}</T>
       {text}
     </T>
   );
 }
 
-/** The answer to a lookup, on its own card: what it's called at home, then big, what to ask for there. */
-function ResultCard({ eq, q }: { eq: Equivalent; q: Lookup }) {
+/** A medicine as Saif's cards show it: its name at home big, the generic, then the flag and what to ask for there. */
+function MedCard({ eq, to, name, big }: { eq: Equivalent; to: string; name: string; big?: boolean }) {
   const { t } = useSession();
   const status = useStatusText();
   const gone = eq.status === "not_available_locally";
+  const brands = eq.local_brands.slice(0, big ? 4 : 3).join(" · ");
+  const local = gone ? t.medNotSold : [eq.local_name || "—", brands].filter(Boolean).join(" · ");
   const [mark, tint] = MARK[eq.status];
-  const to = countryName(q.to);
-  const sounds = soundsLike(eq, 4);
+  const sounds = soundsLike(eq, big ? 4 : 3);
   return (
-    <View
-      accessible
-      accessibilityLabel={`${q.name}, ${countryName(q.from)}. ${to}: ${gone ? t.medNotSold : eq.local_name}.${sounds ? ` ${t.medSounds}: ${sounds}.` : ""} ${status[eq.status]}. ${eq.note}`}
-      style={[styles.card, styles.result, gone && { borderColor: color.errorText, borderWidth: 1.5 }]}
-    >
-      <T style={{ fontSize: 14.5, color: color.muted }}>{`${flag(q.from)} ${q.name}${eq.generic && eq.generic.toLowerCase() !== q.name.toLowerCase() ? ` · ${eq.generic}` : ""}`}</T>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <T style={{ fontSize: 26 }}>{flag(q.to)}</T>
-        <View style={{ flex: 1, gap: 2 }}>
-          <T weight="700" style={{ fontSize: 26, lineHeight: 31, letterSpacing: -0.3, color: gone ? color.errorText : color.ink }}>{gone ? t.medNotSold : eq.local_name || "—"}</T>
-          {!gone && eq.local_brands.length > 0 && <T style={{ fontSize: 15, color: color.body }}>{eq.local_brands.slice(0, 4).join(", ")}</T>}
+    <TCard style={[styles.med, gone && { borderColor: tandem.redLine, borderWidth: 1.5, backgroundColor: tandem.redSoft }, big && { backgroundColor: "#ffffff", borderColor: tandem.gold2, borderWidth: 1.5 }]}>
+      <View
+        accessible
+        accessibilityLabel={`${name}. ${countryName(to)}: ${local}.${sounds ? ` ${t.medSounds}: ${sounds}.` : ""} ${status[eq.status]}${eq.note ? `. ${eq.note}` : ""}`}
+        style={{ flexDirection: "row", gap: 12 }}
+      >
+        <View style={{ flex: 1, gap: 3 }}>
+          <T weight="700" style={{ fontSize: big ? 24 : 21, lineHeight: big ? 30 : 27, color: tandem.ink, letterSpacing: -0.2 }}>{name}</T>
+          {!!eq.generic && eq.generic.toLowerCase() !== name.toLowerCase() && <T style={styles.sub}>{eq.generic}</T>}
+          <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8, marginTop: 5 }}>
+            {!gone && <T style={{ fontSize: 16, lineHeight: 22 }}>{flag(to)}</T>}
+            <T weight="600" style={{ flex: 1, fontSize: big ? 18 : 16, lineHeight: big ? 24 : 22, color: gone ? tandem.red : tandem.ink }}>{local}</T>
+          </View>
+          <Sounds text={sounds} />
+        </View>
+        <View style={{ alignItems: "center", gap: 4, maxWidth: 96 }}>
+          <Icon name={mark} color={tint} size={22} />
+          {eq.status !== "same_name" && <T style={{ fontSize: 12, lineHeight: 15, color: tint, textAlign: "center" }}>{status[eq.status]}</T>}
         </View>
       </View>
-      <Sounds text={sounds} />
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-        <Icon name={mark} color={tint} size={16} />
-        <T weight="500" style={{ fontSize: 13.5, color: tint }}>{status[eq.status]}</T>
-      </View>
-      {!!eq.local_strength && <T style={styles.line}>{eq.local_strength}</T>}
-      {!!eq.note && <T style={styles.line}>{eq.note}</T>}
-      <T style={{ fontSize: 12.5, color: color.subtle }}>{eq.source === "curated" ? t.medChecked : t.medAi}</T>
-    </View>
+      {!!eq.local_strength && <T style={styles.note}>{eq.local_strength}</T>}
+      {!!eq.note && <T style={styles.note}>{eq.note}</T>}
+      <T style={{ fontSize: 11.5, color: tandem.ink3 }}>{eq.source === "curated" ? t.medChecked : t.medAi}</T>
+    </TCard>
   );
 }
 
-/** One of the traveler's own medicines, converted, on its own card. */
-function MedRow({ eq, to }: { eq: Equivalent; to: string }) {
+/**
+ * A saved lookup (Saif's saved card): the name to ask for there, what it compares to at home, its category and the
+ * country; on the right its ingredients, red when one is something the patient is allergic to; an ✕ to remove it.
+ */
+function SavedCard({ item, allergies, onOpen, onRemove }: { item: Saved; allergies: { substance: string }[]; onOpen: () => void; onRemove: () => void }) {
   const { t } = useSession();
-  const status = useStatusText();
+  const eq = item.eq!;
   const gone = eq.status === "not_available_locally";
-  const brands = eq.local_brands.slice(0, 3).join(", ");
-  const localName = gone ? t.medNotSold : [eq.local_name || "—", brands].filter(Boolean).join(" · ");
-  const [mark, tint] = MARK[eq.status];
-  const name = eq.input || eq.home_name;
-  const sounds = soundsLike(eq, 3);
+  const brand = gone ? item.q.name : eq.local_brands[0] || eq.local_name || item.q.name;
+  const cat = categoryOf(eq, t);
+  const ings = checkedIngredients(eq, allergies);
+  const warn = ings.find(i => i.allergy);
   return (
-    <View
-      accessible
-      accessibilityLabel={`${name}. ${countryName(to)}: ${localName}.${sounds ? ` ${t.medSounds}: ${sounds}.` : ""} ${status[eq.status]}${eq.note ? `. ${eq.note}` : ""}`}
-      style={[styles.card, styles.medBox, gone && { borderColor: color.errorText, borderWidth: 1.5 }]}
+    <View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${brand}. ${gone ? t.medNotSold : t.comparesTo.replace("{name}", item.q.name)}. ${t.ingredients}: ${ings.map(i => i.name).join(", ")}${warn ? `. ${t.medsAllergyWarn.replace("{name}", warn.allergy!.substance)}` : ""}`}
+      onPress={onOpen}
+      style={({ pressed }) => [styles.saved, gone && { borderColor: tandem.redLine, borderWidth: 1.5, backgroundColor: tandem.redSoft }, pressed && { transform: [{ scale: 0.98 }] }]}
     >
-      <View style={{ flex: 1, gap: 3 }}>
-        <T weight="500" style={{ fontSize: 17, lineHeight: 22, color: color.ink }}>{name}</T>
-        {!!eq.generic && eq.generic.toLowerCase() !== name.toLowerCase() && <T style={styles.small}>{eq.generic}</T>}
-        <T weight="500" style={{ fontSize: 14.5, lineHeight: 20, color: gone ? color.errorText : color.ink }}>{gone ? localName : `${flag(to)} ${localName}`.trim()}</T>
-        <Sounds text={sounds} size={14} />
-        {!!eq.local_strength && <T style={styles.small}>{eq.local_strength}</T>}
-        {!!eq.note && <T style={styles.small}>{eq.note}</T>}
-        <T style={{ fontSize: 12, color: color.subtle }}>{eq.source === "curated" ? t.medChecked : t.medAi}</T>
+      <View style={{ flex: 1.1, gap: 4 }}>
+        <T weight="700" numberOfLines={2} style={{ fontSize: 19, lineHeight: 24, color: gone ? tandem.red : tandem.ink }}>{brand}</T>
+        <T style={{ fontSize: 12.5, lineHeight: 17, color: gone ? tandem.red : tandem.ink2 }}>{gone ? t.medNotSold : t.comparesTo.replace("{name}", item.q.name)}</T>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+          {!!cat && (
+            <View style={styles.cat}>
+              <T weight="500" style={{ fontSize: 11.5, color: tandem.ink }}>{cat}</T>
+            </View>
+          )}
+          <T style={{ fontSize: 14 }}>{flag(item.q.to)}</T>
+        </View>
       </View>
-      <View style={{ alignItems: "center", gap: 3, maxWidth: 74 }}>
-        <Icon name={mark} color={tint} size={19} />
-        {eq.status !== "same_name" && <T style={{ fontSize: 11, lineHeight: 13, color: tint, textAlign: "center" }}>{status[eq.status]}</T>}
+      <View style={{ flex: 1, gap: 5, alignItems: "flex-start", paddingRight: 26 }}>
+        <T style={{ fontSize: 11, color: tandem.ink3 }}>{t.ingredients}</T>
+        {ings.map((i, n) => (
+          <View key={i.name} style={[styles.ing, n === 0 && !i.allergy && styles.ingMain, !!i.allergy && styles.ingBad]}>
+            {!!i.allergy && <Icon name="alert" color={tandem.red} size={12} />}
+            <T weight={n === 0 || i.allergy ? "600" : "500"} style={{ fontSize: 12, color: i.allergy ? tandem.red : tandem.ink }}>{i.name}</T>
+          </View>
+        ))}
+        {!!warn && <T style={{ fontSize: 11, lineHeight: 15, color: tandem.red }}>{t.medsAllergyWarn.replace("{name}", warn.allergy!.substance)}</T>}
       </View>
+    </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${t.medsRemove} ${brand}`} hitSlop={10} onPress={onRemove} style={styles.x}>
+        <Icon name="close" color={tandem.ink} size={18} />
+      </Pressable>
     </View>
   );
 }
 
-/** Medicine names abroad: any medicine between any two countries, and the traveler's own medicines for the trip. */
 export default function Medicines() {
   const { t, me } = useSession();
   const profile = useResource<Profile>("/profile");
@@ -133,12 +159,13 @@ export default function Medicines() {
   const [toPick, setTo] = useState<string | null>(null);
   const from = fromPick ?? home;
   const to = toPick ?? (trip && trip !== from ? trip : null);
+  const [tune, setTune] = useState(false);
   const [picking, setPicking] = useState<"from" | "to" | null>(null);
-  const narrow = useWindowDimensions().width < 380;
+  const [tab, setTab] = useState<"mine" | "saved">("mine");
 
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
-  const [found, setFound] = useState<{ q: Lookup; eq: Equivalent | null } | null>(null);
+  const [found, setFound] = useState<Saved | null>(null);
   const [error, setError] = useState(false);
   const [, bump] = useState(0);
 
@@ -164,13 +191,15 @@ export default function Medicines() {
   async function run(q: Lookup) {
     if (!q.name.trim() || q.from === q.to) return;
     Keyboard.dismiss();
+    setTune(false);
     setPicking(null);
     setBusy(true);
     setError(false);
     try {
       const [eq] = await findEquivalents(q.from, q.to, [{ id: "lookup", name: q.name.trim(), generic: "" }]);
-      setFound({ q, eq: eq ?? null });
-      recent = [q, ...recent.filter(r => !same(r, q))].slice(0, 6);
+      const hit = { q, eq: eq ?? null };
+      setFound(hit);
+      saved = [hit, ...saved.filter(r => !same(r.q, q))].slice(0, 12);
       bump(n => n + 1);
     } catch {
       setError(true);
@@ -182,52 +211,44 @@ export default function Medicines() {
   // A result only shows while the box and countries still say what it was looked up for.
   const result = found && current && same(found.q, current) ? found : null;
   const ownNow = own.key === mineKey ? own : null;
-  // Short names fit beside the swap button; long ones ("United States") show as their code on a phone.
-  const label = (code: string) => {
-    const name = countryName(code);
-    return `${flag(code)} ${name.length <= (narrow ? 6 : 7) ? name : code}`.trim();
+  const retry = () => {
+    setOwn({ key: "", items: null });
+    setAttempt(n => n + 1);
   };
 
   return (
-    <Screen>
-      <Logo />
-      <View style={{ gap: 6 }}>
-        <Heading>{t.medTitle}</Heading>
-        <T style={{ color: color.muted, fontSize: 15, lineHeight: 21 }}>{t.medLead}</T>
-      </View>
+    <View style={{ flex: 1, backgroundColor: "#ffffff" }}>
+      <NavyHeader title={t.medicineConverter} back={{ label: t.medicalId, onPress: () => router.navigate("/") }} right={<GearButton />}>
+        <View style={styles.pair} accessible accessibilityLabel={`${countryName(from)} → ${to ? countryName(to) : t.chooseCountry}`}>
+          <T style={styles.pairTxt}>{`${flag(from)} ${countryName(from)}`}</T>
+          <Icon name="swap" color="rgba(255,255,255,0.75)" size={14} />
+          <T style={styles.pairTxt}>{to ? `${flag(to)} ${countryName(to)}` : t.chooseCountry}</T>
+        </View>
+        <SearchPill
+          accessibilityLabel={t.searchMedicine}
+          value={query}
+          onChangeText={setQuery}
+          placeholder={t.searchMedicine}
+          autoCorrect={false}
+          autoCapitalize="none"
+          maxLength={120}
+          onSubmitEditing={() => current && void run(current)}
+          onLeft={() => current && void run(current)}
+          right={
+            <Pressable accessibilityRole="button" accessibilityLabel={t.medCountries} accessibilityState={{ expanded: tune }} hitSlop={8} onPress={() => setTune(v => !v)} style={[styles.tune, tune && { backgroundColor: tandem.card }]}>
+              <Icon name="sliders" color={tandem.ink} size={21} />
+            </Pressable>
+          }
+        />
+      </NavyHeader>
 
-      {!MEDICINES_AVAILABLE ? (
-        <Notice tone="warn">{t.medUnavailable}</Notice>
-      ) : (
-        <>
-          <View style={styles.card}>
-            <T weight="500" style={{ fontSize: 13, letterSpacing: 0.3, color: color.muted }}>{t.medName}</T>
-            <TextInput
-              accessibilityLabel={t.medName}
-              accessibilityHint={t.medNameHint}
-              value={query}
-              onChangeText={setQuery}
-              placeholder={t.medNamePlaceholder}
-              placeholderTextColor={color.subtle}
-              autoCorrect={false}
-              autoCapitalize="none"
-              returnKeyType="search"
-              onSubmitEditing={() => current && void run(current)}
-              maxLength={120}
-              maxFontSizeMultiplier={1.6}
-              style={styles.input}
-            />
+      <TandemBody style={{ paddingBottom: 140 }}>
+        {!MEDICINES_AVAILABLE && <Notice tone="warn">{t.medUnavailable}</Notice>}
+
+        {tune && (
+          <TCard style={{ padding: 16, gap: 12, backgroundColor: "#ffffff" }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: space.s }}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${t.medFromCountry}: ${countryName(from)}`}
-                accessibilityState={{ expanded: picking === "from" }}
-                onPress={() => setPicking(p => (p === "from" ? null : "from"))}
-                style={({ pressed }) => [styles.country, picking === "from" && styles.countryOn, pressed && styles.pressed]}
-              >
-                <T numberOfLines={1} style={styles.countryText}>{label(from)}</T>
-                <Icon name="chevronDown" color={color.muted} size={16} />
-              </Pressable>
+              <CountryButton label={t.medFrom} code={from} on={picking === "from"} onPress={() => setPicking(p => (p === "from" ? null : "from"))} />
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t.medSwap}
@@ -238,20 +259,11 @@ export default function Medicines() {
                   setFrom(to);
                   setTo(from);
                 }}
-                style={({ pressed }) => [styles.swap, pressed && styles.pressed, !to && { opacity: 0.4 }]}
+                style={({ pressed }) => [styles.swap, pressed && { transform: [{ rotate: "180deg" }] }, !to && { opacity: 0.4 }]}
               >
-                <Icon name="swap" color={color.blue} size={18} />
+                <Icon name="swap" color={tandem.ink} size={18} />
               </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${t.medToCountry}: ${to ? countryName(to) : t.chooseCountry}`}
-                accessibilityState={{ expanded: picking === "to" }}
-                onPress={() => setPicking(p => (p === "to" ? null : "to"))}
-                style={({ pressed }) => [styles.country, picking === "to" && styles.countryOn, pressed && styles.pressed]}
-              >
-                <T numberOfLines={1} style={styles.countryText}>{to ? label(to) : t.chooseCountry}</T>
-                <Icon name="chevronDown" color={color.muted} size={16} />
-              </Pressable>
+              <CountryButton label={t.medTo} code={to} on={picking === "to"} empty={t.chooseCountry} onPress={() => setPicking(p => (p === "to" ? null : "to"))} />
             </View>
             {picking && (
               <CountryPicker
@@ -264,80 +276,104 @@ export default function Medicines() {
                 }}
               />
             )}
-            {!to && <Notice>{t.medPickCountry}</Notice>}
             {to === from && <Notice tone="warn">{t.medSameCountry}</Notice>}
-            <Button busy={busy} disabled={!query.trim() || !to || to === from} onPress={() => current && void run(current)} label={t.medConvert}>
-              <Icon name="swap" color="white" size={18} />
-              <T weight="500" style={{ fontSize: 16, color: "white" }}>{t.medConvert}</T>
-            </Button>
-            {recent.length > 0 && (
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-                {recent.map(r => (
-                  <Pressable
-                    key={`${r.name}|${r.from}|${r.to}`}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${r.name}, ${countryName(r.from)} to ${countryName(r.to)}`}
-                    onPress={() => {
-                      setQuery(r.name);
-                      setFrom(r.from);
-                      setTo(r.to);
-                      void run(r);
-                    }}
-                    style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
-                  >
-                    <T style={{ fontSize: 13.5, color: color.body }}>{`${r.name} ${flag(r.from)}→${flag(r.to)}`}</T>
-                  </Pressable>
-                ))}
+          </TCard>
+        )}
+        {!to && <Notice>{t.medPickCountry}</Notice>}
+        {!!query.trim() && !result && (
+          <Button busy={busy} disabled={!to || to === from} onPress={() => current && void run(current)} label={t.medConvert}>
+            {t.medConvert}
+          </Button>
+        )}
+        {error && <Notice tone="error">{t.medFailed}</Notice>}
+        {result && (result.eq ? <MedCard big eq={result.eq} to={result.q.to} name={result.q.name} /> : <Notice>{t.medNothing}</Notice>)}
+
+        <Segmented
+          label={t.medicineConverter}
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: "mine", label: t.yourMedicinesTab },
+            { value: "saved", label: t.savedMedicinesTab },
+          ]}
+        />
+
+        {tab === "mine" ? (
+          <>
+            {to && to !== home && mine.length > 0 && <T weight="600" style={{ fontSize: 17, color: tandem.ink, marginTop: 2 }}>{t.medYoursIn.replace("{country}", countryName(to))}</T>}
+            {((!profile.data && profile.loading) || (to && to !== home && mine.length > 0 && !ownNow)) && <Loading />}
+            {profile.data && mine.length === 0 && <T style={styles.calm}>{t.medNoneYours}</T>}
+            {ownNow?.failed && (
+              <View style={{ gap: space.m }}>
+                <Notice tone="error">{t.medFailed}</Notice>
+                <Button secondary onPress={retry}>{t.retry}</Button>
               </View>
             )}
-            {error && <Notice tone="error">{t.medFailed}</Notice>}
-          </View>
+            {to && ownNow?.items?.map((eq, i) => <MedCard key={eq.id ?? i} eq={eq} to={to} name={eq.input || eq.home_name} />)}
+            {ownNow?.items && (
+              <Pressable accessibilityRole="button" accessibilityLabel={t.medRefresh} onPress={retry} hitSlop={8} style={{ alignSelf: "center", padding: 8 }}>
+                <T weight="500" style={{ color: tandem.navy3, fontSize: 14 }}>{t.medRefresh}</T>
+              </Pressable>
+            )}
+          </>
+        ) : saved.some(s => s.eq) ? (
+          saved.map(s =>
+            s.eq ? (
+              <SavedCard
+                key={`${s.q.name}|${s.q.from}|${s.q.to}`}
+                item={s}
+                allergies={profile.data?.allergies ?? []}
+                onOpen={() => {
+                  setQuery(s.q.name);
+                  setFrom(s.q.from);
+                  setTo(s.q.to);
+                  setFound(s);
+                }}
+                onRemove={() => {
+                  saved = saved.filter(x => !same(x.q, s.q));
+                  bump(n => n + 1);
+                }}
+              />
+            ) : null,
+          )
+        ) : (
+          <T style={styles.calm}>{t.noSaved}</T>
+        )}
+        <Footnote>{t.medDisclaimer}</Footnote>
+      </TandemBody>
+    </View>
+  );
+}
 
-          {result && (result.eq ? <ResultCard eq={result.eq} q={result.q} /> : <Notice>{t.medNothing}</Notice>)}
-
-          {to && to !== home && (
-            <ListSection
-              icon="medicines"
-              tone="blue"
-              boxed
-              title={t.medYoursIn.replace("{country}", countryName(to))}
-              action={
-                mine.length > 0 && ownNow ? (
-                  <Pressable accessibilityRole="button" accessibilityLabel={t.medRefresh} hitSlop={10} onPress={() => { setOwn({ key: "", items: null }); setAttempt(n => n + 1); }}>
-                    <T weight="500" style={{ fontSize: 14, color: color.blue }}>{t.medRefresh}</T>
-                  </Pressable>
-                ) : undefined
-              }
-            >
-              {((!profile.data && profile.loading) || (mine.length > 0 && !ownNow)) && <View style={styles.card}><Loading /></View>}
-              {profile.data && mine.length === 0 && <View style={[styles.card, { padding: 0 }]}><ListEmpty>{t.medNoneYours}</ListEmpty></View>}
-              {ownNow?.failed && (
-                <View style={[styles.card, { gap: space.m }]}>
-                  <Notice tone="error">{t.medFailed}</Notice>
-                  <Button secondary onPress={() => { setOwn({ key: "", items: null }); setAttempt(n => n + 1); }}>{t.retry}</Button>
-                </View>
-              )}
-              {ownNow?.items?.map((eq, i) => <MedRow key={eq.id ?? i} eq={eq} to={to} />)}
-            </ListSection>
-          )}
-          <Footnote>{t.medDisclaimer}</Footnote>
-        </>
-      )}
-    </Screen>
+function CountryButton({ label, code, on, empty, onPress }: { label: string; code: string | null; on: boolean; empty?: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${code ? countryName(code) : empty}`}
+      accessibilityState={{ expanded: on }}
+      onPress={onPress}
+      style={({ pressed }) => [styles.country, on && { borderColor: tandem.navy3 }, pressed && { backgroundColor: tandem.card2 }]}
+    >
+      <T style={{ fontSize: 11, color: tandem.ink3 }}>{label}</T>
+      <T weight="500" numberOfLines={1} style={{ fontSize: 14.5, color: tandem.ink }}>{code ? `${flag(code)} ${countryName(code)}` : empty}</T>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: color.surface, borderRadius: radius.section, borderWidth: 1, borderColor: color.line, padding: space.l, gap: 10 },
-  result: { gap: 10, paddingHorizontal: 18 },
-  input: { minHeight: 52, borderWidth: 1.5, borderColor: color.line, borderRadius: 12, backgroundColor: color.bg, paddingHorizontal: 14, paddingVertical: 11, fontSize: 19, color: color.ink },
-  country: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: color.fieldLine, backgroundColor: color.surface },
-  countryOn: { borderColor: color.blue },
-  countryText: { flex: 1, fontSize: 14.5, color: color.ink },
-  swap: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: color.line, backgroundColor: color.surface },
-  chip: { minHeight: 34, justifyContent: "center", paddingHorizontal: 11, borderRadius: radius.pill, borderWidth: 1, borderColor: color.line },
-  pressed: { backgroundColor: "#f6f7f8" },
-  line: { fontSize: 14.5, lineHeight: 20, color: color.body },
-  medBox: { flexDirection: "row", alignItems: "flex-start", gap: space.m, minHeight: TOUCH, paddingHorizontal: 18 },
-  small: { fontSize: 13, lineHeight: 18, color: color.muted },
+  pair: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: -6 },
+  pairTxt: { color: "rgba(255,255,255,0.88)", fontSize: 13.5 },
+  tune: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", marginRight: -6 },
+  swap: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center", backgroundColor: tandem.card, borderWidth: 1, borderColor: tandem.line },
+  country: { flex: 1, gap: 1, minHeight: 52, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1.5, borderColor: tandem.line2, backgroundColor: "#ffffff", justifyContent: "center" },
+  med: { padding: 18, gap: 6 },
+  sub: { fontSize: 14, lineHeight: 19, color: tandem.ink2 },
+  note: { fontSize: 14, lineHeight: 20, color: tandem.ink },
+  calm: { fontSize: 14, lineHeight: 20, color: tandem.ink2, textAlign: "center", paddingVertical: 10 },
+  saved: { flexDirection: "row", gap: 12, padding: 16, paddingRight: 14, borderRadius: 16, backgroundColor: tandem.card, borderWidth: 1, borderColor: tandem.line },
+  cat: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: "#ffffff", borderWidth: 1, borderColor: tandem.line },
+  ing: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 11, backgroundColor: "#ffffff", borderWidth: 1, borderColor: tandem.line },
+  ingMain: { backgroundColor: tandem.gold2, borderColor: tandem.gold2 },
+  ingBad: { backgroundColor: tandem.redSoft, borderColor: tandem.redLine },
+  x: { position: "absolute", top: 10, right: 10, width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
 });

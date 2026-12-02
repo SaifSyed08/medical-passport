@@ -2,19 +2,20 @@ import * as Brightness from "expo-brightness";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Card } from "@shared/tessera";
 import { useResource } from "@/lib/cache";
 import { clinicianHint } from "@/lib/i18n";
 import { CARD_KEY, useSession } from "@/lib/session";
-import { color, font, space, TOUCH } from "@/lib/theme";
-import { ParityMark } from "@/components/mark";
-import { DemoBanner, T } from "@/components/ui";
+import { LinearGradient } from "expo-linear-gradient";
+import { space, tandem } from "@/lib/theme";
+import { TandemWordmark } from "@/components/mark";
+import { Button, DemoBanner, T } from "@/components/ui";
 import { storage } from "@/lib/storage";
 
-/** Full-screen "Show to a doctor" mode: big QR on white, screen brightness raised, restored on exit. */
+/** Full-screen "Show to a doctor" mode: big QR on a white card over Tandem navy, brightness raised, restored on exit. */
 export default function Show() {
   const { me, t } = useSession();
   const card = useResource<Card>("/card");
@@ -44,30 +45,25 @@ export default function Show() {
   const c = card.data ?? saved;
   const url = c?.status === "active" ? c.cardUrl : null;
   return (
-    <View style={[styles.wrap, { paddingTop: insets.top + space.l, paddingBottom: insets.bottom + space.l }]}>
-      <DemoBanner />
-      <View style={{ alignItems: "center", gap: space.xl }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <ParityMark size={22} />
-          <T weight="500" style={{ fontSize: 16, letterSpacing: -0.3, color: color.ink }}>Parity</T>
+    <LinearGradient colors={tandem.headGrad} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={[styles.wrap, { paddingTop: insets.top + space.l, paddingBottom: insets.bottom + space.l }]}>
+      <DemoBanner onNavy />
+      <View style={{ alignItems: "center", gap: space.xl, alignSelf: "stretch" }}>
+        <TandemWordmark size={24} color="#ffffff" />
+        <View accessible accessibilityRole="image" accessibilityLabel={`QR code for ${me?.traveler.name ?? "your"} Tandem card`} style={styles.qr}>
+          {url ? <QRCode value={url} size={size} ecl="M" color={tandem.ink} /> : <View style={{ width: size, height: size }} />}
         </View>
-        <View accessible accessibilityRole="image" accessibilityLabel={`QR code for ${me?.traveler.name ?? "your"} Parity card`} style={styles.qr}>
-          {url ? <QRCode value={url} size={size} ecl="M" /> : <View style={{ width: size, height: size }} />}
-        </View>
-        <T style={{ fontFamily: font.serif, fontSize: 32, color: color.ink, textAlign: "center" }}>{me?.traveler.name}</T>
-        <T style={{ fontSize: 16, color: color.muted, textAlign: "center", lineHeight: 23, paddingHorizontal: space.l }}>{t.showHint}</T>
-        {me && me.language !== "en" && <T style={{ fontSize: 15, color: color.muted, textAlign: "center" }}>{clinicianHint[me.language]}</T>}
-        <T style={{ fontSize: 15, color: color.muted, textAlign: "center" }}>{clinicianHint.en}</T>
+        <T weight="600" style={{ fontSize: 28, color: "#ffffff", textAlign: "center", letterSpacing: -0.2 }}>{me?.traveler.name}</T>
+        <T style={{ fontSize: 15, color: "rgba(255,255,255,0.85)", textAlign: "center", lineHeight: 22, paddingHorizontal: space.l }}>{t.showHint}</T>
+        {me && me.language !== "en" && <T style={{ fontSize: 14, color: tandem.gold2, textAlign: "center" }}>{clinicianHint[me.language]}</T>}
+        <T style={{ fontSize: 14, color: "rgba(255,255,255,0.75)", textAlign: "center" }}>{clinicianHint.en}</T>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={t.close} onPress={() => router.back()} style={({ pressed }) => [styles.close, pressed && { opacity: 0.6 }]}>
-        <T weight="500" style={{ fontSize: 17, color: color.blue }}>{t.close}</T>
-      </Pressable>
-    </View>
+      <Button onPress={() => router.back()} style={{ minWidth: 200 }}>{t.close}</Button>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: "white", paddingHorizontal: space.xl, justifyContent: "space-between", alignItems: "center" },
-  qr: { padding: 16, backgroundColor: "white", borderRadius: 16, borderWidth: 1, borderColor: color.line },
-  close: { minHeight: TOUCH + 8, minWidth: 160, alignItems: "center", justifyContent: "center", borderRadius: 99, borderWidth: 1.5, borderColor: "#cdd5dd" },
+  wrap: { flex: 1, paddingHorizontal: space.xl, justifyContent: "space-between", alignItems: "center" },
+  // A quiet zone of white around the code, edged in gold light like Tandem's cards on navy.
+  qr: { padding: 18, backgroundColor: "white", borderRadius: 22, borderWidth: 1.5, borderColor: tandem.gold2, shadowColor: tandem.gold, shadowOpacity: 0.5, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
 });

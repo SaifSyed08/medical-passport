@@ -3,11 +3,11 @@ import { DEMO_NOTICE, NEUTRAL_CARD_MESSAGE } from "@/shared/tessera";
 import { appendAudit } from "@/lib/tessera/audit";
 import { lookupForScan } from "@/lib/tessera/cards";
 import { tessera } from "@/lib/tessera/http";
-import { ParityMark } from "@/components/tessera-mark";
+import { TandemMark } from "@/components/tessera-mark";
 import { TesseraScan } from "@/components/tessera-scan";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Parity", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Tandem", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 // Card landing for clinicians. A usable card asks for the patient's date of birth, then shows the
 // emergency profile (components/tessera-scan.tsx). Unknown, frozen and voided cards all render the same neutral message.
@@ -30,13 +30,13 @@ export default async function Page({ params }: { params: Promise<{ cardId: strin
   return (
     <div className="reader-shell">
       <header className="site-header">
-        <span className="wordmark"><ParityMark className="brand-mark" /><span>Parity</span></span>
+        <span className="wordmark"><TandemMark className="brand-mark" /><span>Tandem</span></span>
       </header>
       {usable ? (
         <TesseraScan cardId={cardId} />
       ) : (
         <main className="gate-panel">
-          <h1>Parity</h1>
+          <h1>Tandem</h1>
           <p className="lead">{NEUTRAL_CARD_MESSAGE}</p>
           <p className="notice">{DEMO_NOTICE}</p>
         </main>

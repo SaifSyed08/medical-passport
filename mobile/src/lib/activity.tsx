@@ -1,5 +1,5 @@
 // Polls /api/v1/notifications while the app is open and signed in. New clinician activity raises a
-// local notification ("Dr. Tanaka at Tokyo General viewed your emergency profile"). No push service.
+// local notification ("Dr. Fernández at Buenos Aires General viewed your emergency profile"). No push service.
 import * as Notifications from "expo-notifications";
 import { useEffect, useSyncExternalStore } from "react";
 import { AppState, Platform } from "react-native";

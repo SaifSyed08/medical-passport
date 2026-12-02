@@ -1,212 +1,154 @@
-// The Parity Interpreter (interpreter/), embedded as-is in a WebView: same design, captions, translation and demo.
-// The page gets the traveler's own record so it can flag allergies, medicines, conditions and documents as people talk.
-import type { Profile, RecordItem } from "@shared/tessera";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Linking, Platform, View } from "react-native";
+// Tandem's Interpret screen (Saif's InterpretScreen.tsx / interpret.css): "Is everything alright?" in the local
+// language with the patient's underneath, the gold Start interpreting, and past conversations: the recorded demo when
+// there is one, then the ones from this session (sent back by the conversation, kept in memory only).
+import { router } from "expo-router";
+import { useState } from "react";
+import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { WebView } from "react-native-webview";
-import { Button, Heading, Loading, LoadError, Notice, Screen } from "@/components/ui";
+import type { Profile } from "@shared/tessera";
 import { useResource } from "@/lib/cache";
-import { INTERPRETER_URL, interpreterPage, toPersona } from "@/lib/interpreter";
+import { setStarred, titleIn, useConversations, type PastConversation } from "@/lib/conversations";
+import { hasDemo, homeCode } from "@/lib/interpreter";
 import { useSession } from "@/lib/session";
-import { storage } from "@/lib/storage";
+import { tandem } from "@/lib/theme";
+import { Icon } from "@/components/icons";
+import { Gold, Pill, T } from "@/components/ui";
+import { GearButton, NavyHeader, TandemBody } from "@/components/tandem/kit";
 
-const DISCLOSED_KEY = "tessera.interpreterDisclosed";
-// The interpreter's own background, so the safe-area strip above it doesn't show a seam.
-const PAGE_BG = "#eef2f5";
-const ORIGIN = INTERPRETER_URL.match(/^https?:\/\/[^/]+/)?.[0] ?? "";
-// react-native-webview types its class as `WebViewProps & P` with P = undefined, which TypeScript 6 reads as never.
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-const Web = WebView<{}>;
-// Runs before the page's own scripts: forwards any script error to the app, so a crash shows up instead of a blank tab.
-const REPORT_ERRORS = `(function () {
-  function send(m) { try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: "tessera:error", message: String(m).slice(0, 300) })); } catch (e) {} }
-  window.addEventListener("error", function (e) { send((e.message || "Script error") + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : "")); });
-  window.addEventListener("unhandledrejection", function (e) { send("Unhandled: " + ((e.reason && e.reason.message) || e.reason)); });
-})();`;
-const READY_TIMEOUT_MS = 10000;
+const when = (at: number) => {
+  const d = new Date(at);
+  return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} · ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
 
-export default function InterpreterTab() {
-  const { me, t, uiLang } = useSession();
-  const insets = useSafeAreaInsets();
+export default function Interpret() {
+  const { t, tl, me, lang, localLang, flipped } = useSession();
   const profile = useResource<Profile>("/profile");
-  const records = useResource<RecordItem[]>("/records");
-  const web = useRef<InstanceType<typeof Web>>(null);
-  const [disclosed, setDisclosed] = useState<boolean | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  // "ready" = the page has drawn (it posts tessera:ready). Until then, a stall or script error is shown, not a blank tab.
-  const [ready, setReady] = useState(false);
-  const [problem, setProblem] = useState("");
-  const [lastEvent, setLastEvent] = useState("not started");
-  const [attempt, setAttempt] = useState(0);
+  const list = useConversations();
+  const [starredOnly, setStarredOnly] = useState(false);
+  const [open, setOpen] = useState<PastConversation | null>(null);
+  const { width } = useWindowDimensions();
+  const cell = (width - 44 - 14) / 2;
 
-  useEffect(() => {
-    storage.get(DISCLOSED_KEY).then(v => setDisclosed(v === "1"), () => setDisclosed(false));
-  }, []);
-
-  const persona = useMemo(
-    () => (me && profile.data ? toPersona(me, profile.data, records.data ?? [], uiLang) : null),
-    [me, profile.data, records.data, uiLang],
-  );
-  const json = persona ? JSON.stringify(persona) : "";
-  // Only the first record goes in before the page loads; later edits are posted to the running page.
-  const [initial, setInitial] = useState("");
-  if (json && !initial) setInitial(json);
-
-  const showWeb = !!INTERPRETER_URL && disclosed === true && Platform.OS !== "web" && !!initial && !failed;
-  useEffect(() => {
-    if (!showWeb || ready) return;
-    const timer = setTimeout(() => setProblem(p => p || "The page didn't draw within 10 seconds."), READY_TIMEOUT_MS);
-    return () => clearTimeout(timer);
-  }, [showWeb, ready, attempt]);
-
-  const reload = () => {
-    setReady(false);
-    setProblem("");
-    setLoaded(false);
-    setAttempt(n => n + 1);
-  };
-  const track = (what: string) => {
-    setLastEvent(what);
-    console.log(`[interpreter tab] ${what}`);
-  };
-
-  useEffect(() => {
-    if (!loaded || !json || json === initial) return;
-    web.current?.injectJavaScript(`window.postMessage({ type: "tessera:persona", persona: ${json} }, "*"); true;`);
-  }, [json, loaded, initial]);
-
-  if (!INTERPRETER_URL) {
-    return (
-      <Screen>
-        <Heading>{t.interpreterTitle}</Heading>
-        <Notice tone="warn">{t.interpreterMissing}</Notice>
-      </Screen>
-    );
-  }
-  if (disclosed === false) {
-    return (
-      <Screen>
-        <Heading>{t.interpreterTitle}</Heading>
-        <Notice>{t.interpreterDisclosure}</Notice>
-        <Button
-          onPress={() => {
-            setDisclosed(true);
-            void storage.set(DISCLOSED_KEY, "1");
-          }}
-        >
-          {t.interpreterContinue}
-        </Button>
-      </Screen>
-    );
-  }
-  if (Platform.OS === "web") {
-    // The web preview can't host a WebView; open the interpreter in its own tab instead.
-    return (
-      <Screen>
-        <Heading>{t.interpreterTitle}</Heading>
-        <Notice>{t.interpreterWebOnly}</Notice>
-        <Button onPress={() => void Linking.openURL(interpreterPage())}>{t.interpreterOpen}</Button>
-      </Screen>
-    );
-  }
-  if (profile.error && !profile.data) {
-    return (
-      <Screen>
-        <LoadError onRetry={() => void profile.refresh()} />
-      </Screen>
-    );
-  }
-  if (disclosed === null || !initial) {
-    return (
-      <Screen>
-        <Loading />
-      </Screen>
-    );
-  }
-  if (failed) {
-    return (
-      <Screen>
-        <Heading>{t.interpreterTitle}</Heading>
-        <Notice tone="error">{t.interpreterUnreachable}</Notice>
-        <Button
-          secondary
-          onPress={() => {
-            setFailed(false);
-            setLoaded(false);
-          }}
-        >
-          {t.retry}
-        </Button>
-      </Screen>
-    );
-  }
+  const first = (me?.traveler.name ?? "").split(/\s+/)[0] ?? "";
+  const home = homeCode(profile.data?.basics.homeCountry?.trim() || "United States");
+  const demo = hasDemo(me?.traveler.name, home, me?.destinationCountry);
+  const shown = starredOnly ? list.filter(c => c.starred) : list;
+  const title = tl.allOk.replace("{name}", first);
+  // The patient's own words under the local ones (and nothing extra when they're the same).
+  const sub = localLang && !flipped ? t.allOk.replace("{name}", first) : null;
 
   return (
-    <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: PAGE_BG }}>
-      <Web
-        key={attempt}
-        ref={web}
-        source={{ uri: interpreterPage() }}
-        injectedJavaScriptBeforeContentLoaded={`${REPORT_ERRORS}\nwindow.__TESSERA__ = { persona: ${initial} }; true;`}
-        originWhitelist={[ORIGIN]}
-        // Links that leave the interpreter open in the system browser.
-        onShouldStartLoadWithRequest={req => {
-          if (req.url.startsWith(ORIGIN) || req.url === "about:blank") return true;
-          void Linking.openURL(req.url);
-          return false;
-        }}
-        mediaCapturePermissionGrantType="grant"
-        allowsInlineMediaPlayback
-        mediaPlaybackRequiresUserAction={false}
-        domStorageEnabled
-        onLoadStart={e => track(`loading ${e.nativeEvent.url}`)}
-        onLoadEnd={e => {
-          track(`loaded ${e.nativeEvent.url} (still loading: ${e.nativeEvent.loading})`);
-          setLoaded(true);
-        }}
-        onError={e => {
-          track(`error ${e.nativeEvent.code}: ${e.nativeEvent.description}`);
-          setFailed(true);
-        }}
-        onHttpError={e => {
-          track(`HTTP ${e.nativeEvent.statusCode} for ${e.nativeEvent.url}`);
-          if (e.nativeEvent.statusCode >= 500) setFailed(true);
-        }}
-        onMessage={e => {
-          let m: { type?: string; message?: string } = {};
-          try {
-            m = JSON.parse(e.nativeEvent.data);
-          } catch {
-            return;
-          }
-          if (m.type === "tessera:ready") {
-            track("page drew");
-            setReady(true);
-            setProblem("");
-          } else if (m.type === "tessera:error" && !ready) {
-            console.warn(`[interpreter tab] page error: ${m.message}`);
-            setProblem(m.message ?? "Script error");
-          }
-        }}
-        // The phone can kill the page's process to save memory; bring it back instead of leaving it blank.
-        onContentProcessDidTerminate={() => {
-          track("iOS ended the page's process");
-          reload();
-        }}
-        onRenderProcessGone={() => {
-          track("Android ended the page's process");
-          reload();
-        }}
-        style={{ flex: 1, backgroundColor: PAGE_BG }}
-      />
-      {problem ? (
-        <View style={{ position: "absolute", left: 0, right: 0, top: insets.top, padding: 20, gap: 12, backgroundColor: PAGE_BG }}>
-          <Notice tone="error">{`${t.interpreterBlank}\n\n${problem}\nLast step: ${lastEvent}`}</Notice>
-          <Button secondary onPress={reload}>{t.interpreterReload}</Button>
+    <View style={{ flex: 1, backgroundColor: "#ffffff" }}>
+      <NavyHeader title={title} sub={sub} right={<GearButton />} titleSize={32} padBottom={54} />
+      <View style={styles.cta}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t.startInterpreting} onPress={() => router.push({ pathname: "/talk", params: { mode: "talk" } })} style={({ pressed }) => [styles.ctaShadow, pressed && { transform: [{ scale: 0.97 }] }]}>
+          <Gold style={styles.start}>
+            <T weight="600" style={{ flex: 1, fontSize: 18, color: tandem.ink }}>{t.startInterpreting}</T>
+            <Icon name="chevron" color={tandem.ink} size={22} />
+          </Gold>
+        </Pressable>
+      </View>
+      <TandemBody style={{ paddingTop: 26 }}>
+        <View style={styles.sec}>
+          <T weight="600" accessibilityRole="header" style={{ flex: 1, fontSize: 21, color: tandem.ink }}>{t.pastConversations}</T>
+          {list.length > 0 && (
+            <Pressable accessibilityRole="button" accessibilityState={{ selected: starredOnly }} accessibilityLabel="★" hitSlop={8} onPress={() => setStarredOnly(v => !v)} style={[styles.filter, starredOnly && { backgroundColor: tandem.goldSoft }]}>
+              <Icon name="star" color={tandem.ink} fill={starredOnly ? tandem.gold : undefined} size={20} />
+            </Pressable>
+          )}
         </View>
-      ) : null}
+
+        <View style={styles.grid}>
+          {demo && !starredOnly && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${t.demoTag}: ${t.demoTitle}`}
+              onPress={() => router.push({ pathname: "/talk", params: { mode: "demo" } })}
+              style={({ pressed }) => [styles.card, styles.demo, { width: cell }, pressed && { transform: [{ scale: 0.97 }] }]}
+            >
+              <Pill tone="gold">{t.demoTag}</Pill>
+              <T weight="500" style={{ fontSize: 18, lineHeight: 23, color: tandem.ink, textAlign: "center" }}>{t.demoTitle}</T>
+              <View style={styles.play}>
+                <Icon name="play" color="#ffffff" size={14} fill="#ffffff" />
+              </View>
+            </Pressable>
+          )}
+          {shown.map(c => (
+            <View key={c.id} style={{ width: cell }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={titleIn(c, lang)} onPress={() => setOpen(c)} style={({ pressed }) => [styles.card, { width: cell }, pressed && { transform: [{ scale: 0.97 }] }]}>
+                <T weight="500" numberOfLines={3} style={{ fontSize: 17, lineHeight: 22, color: tandem.ink, textAlign: "center" }}>{titleIn(c, lang) || t.interpreterTitle}</T>
+                <T style={{ fontSize: 12, color: tandem.ink2 }}>{when(c.at)}</T>
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityState={{ selected: c.starred }} accessibilityLabel={`★ ${titleIn(c, lang)}`} hitSlop={8} onPress={() => setStarred(c.id, !c.starred)} style={styles.star}>
+                <Icon name="star" color={c.starred ? "#c8961c" : tandem.ink3} fill={c.starred ? tandem.gold : undefined} size={19} />
+              </Pressable>
+            </View>
+          ))}
+        </View>
+
+        {list.length === 0 && (
+          <View style={styles.empty}>
+            <View style={styles.emptyIco}>
+              <Icon name="chat" color={tandem.ink} size={22} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T style={{ fontSize: 14.5, lineHeight: 20, color: tandem.ink2 }}>{t.noConversations}</T>
+              <T style={{ fontSize: 12, lineHeight: 17, color: tandem.ink3 }}>{t.conversationsNote}</T>
+            </View>
+          </View>
+        )}
+      </TandemBody>
+      <PastSheet c={open} onClose={() => setOpen(null)} />
     </View>
   );
 }
+
+/** One past conversation, read-only: who said what, and what the other person heard. */
+function PastSheet({ c, onClose }: { c: PastConversation | null; onClose: () => void }) {
+  const { t, lang, me } = useSession();
+  const insets = useSafeAreaInsets();
+  const first = (me?.traveler.name ?? "").split(/\s+/)[0] ?? "";
+  return (
+    <Modal visible={!!c} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={styles.sheetBack} onPress={onClose} accessibilityLabel={t.close} />
+      <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
+        <View style={styles.sheetHead}>
+          <T weight="700" accessibilityRole="header" style={{ flex: 1, fontSize: 21, color: tandem.ink }}>{c ? titleIn(c, lang) : ""}</T>
+          <Pressable accessibilityRole="button" accessibilityLabel={t.close} hitSlop={10} onPress={onClose} style={styles.x}>
+            <Icon name="close" color={tandem.ink} size={18} />
+          </Pressable>
+        </View>
+        {c && <T style={{ fontSize: 12.5, color: tandem.ink3, paddingHorizontal: 22 }}>{when(c.at)}</T>}
+        <ScrollView contentContainerStyle={{ padding: 22, gap: 14 }}>
+          {c?.lines.map((l, i) => (
+            <View key={i} style={[styles.line, l.speaker === "clinician" && { backgroundColor: "#eaf0fb" }]}>
+              <T weight="600" style={{ fontSize: 12, color: l.speaker === "clinician" ? "#2f5fb3" : tandem.navy3 }}>{l.speaker === "clinician" ? t.doctor : l.speaker === "patient" ? first : ""}</T>
+              <T style={{ fontSize: 14, lineHeight: 20, color: tandem.ink2 }}>{l.original}</T>
+              <T weight="600" style={{ fontSize: 16, lineHeight: 22, color: tandem.ink }}>{l.translation}</T>
+            </View>
+          ))}
+        </ScrollView>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  cta: { paddingHorizontal: 22, marginTop: -26, zIndex: 4 },
+  ctaShadow: { borderRadius: 28, shadowColor: tandem.gold, shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  start: { flexDirection: "row", alignItems: "center", minHeight: 56, paddingLeft: 24, paddingRight: 18, borderRadius: 28 },
+  sec: { flexDirection: "row", alignItems: "center", gap: 10 },
+  filter: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 14 },
+  card: { minHeight: 150, padding: 16, gap: 10, borderRadius: 22, backgroundColor: tandem.card, borderWidth: 1, borderColor: "#e3e8f5", alignItems: "center", justifyContent: "center" },
+  demo: { borderStyle: "dashed", borderWidth: 1.5, borderColor: tandem.line2 },
+  play: { width: 40, height: 40, borderRadius: 20, backgroundColor: tandem.navy, alignItems: "center", justifyContent: "center", paddingLeft: 3, shadowColor: tandem.navy, shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  star: { position: "absolute", top: 8, right: 8, width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
+  empty: { flexDirection: "row", alignItems: "center", gap: 14, padding: 18, borderRadius: 18, borderWidth: 1.5, borderStyle: "dashed", borderColor: tandem.line2 },
+  emptyIco: { width: 50, height: 50, borderRadius: 14, backgroundColor: tandem.card, alignItems: "center", justifyContent: "center" },
+  sheetBack: { flex: 1, backgroundColor: "rgba(11,29,90,0.25)" },
+  sheet: { maxHeight: "78%", backgroundColor: "#ffffff", borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 18, shadowColor: tandem.navyDeep, shadowOpacity: 0.22, shadowRadius: 30, shadowOffset: { width: 0, height: -10 }, elevation: 16 },
+  sheetHead: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 22, paddingBottom: 4 },
+  x: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: tandem.card },
+  line: { gap: 4, padding: 14, borderRadius: 16, backgroundColor: "#f3f5fb" },
+});

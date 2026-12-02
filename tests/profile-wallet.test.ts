@@ -17,7 +17,7 @@ describe("seeded profile", () => {
     const t = (await getTraveler(db, JORDAN_ID))!;
     expect(t.profile).toStrictEqual(jordanProfile);
     expect(profileSchema.safeParse(t.profile).success).toBe(true);
-    expect(t.language).toBe("ja");
+    expect(t.language).toBe("es");
     expect(jordanProfile.allergies.map(a => a.severity)).toEqual(expect.arrayContaining(["severe", "mild"]));
     expect(jordanProfile.medications.length).toBeGreaterThanOrEqual(3);
     expect(jordanProfile.conditions.length).toBeGreaterThanOrEqual(2);

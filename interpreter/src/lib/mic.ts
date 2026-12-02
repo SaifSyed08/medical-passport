@@ -2,7 +2,7 @@
 // "auto": hands-free; an utterance ends after ~0.8 s of quiet (or a tap).
 // "push": tap to start, tap to send.
 // Audio is cut into utterances on the phone and sent as 16 kHz mono WAV.
-import { asset } from "./staticSite";
+import { asset } from "./staticSite.ts";
 
 export type MicMode = "auto" | "push";
 export type MicState = "off" | "starting" | "listening" | "speech" | "paused" | "error";

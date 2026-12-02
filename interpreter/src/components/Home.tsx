@@ -185,7 +185,7 @@ export default function Home({ persona, personas, settings, setSettings, onStart
           </span>
           <Icon name="chevron" className="btn-start-chev" />
         </button>
-        {hasDemo(persona.id) && (
+        {hasDemo(persona) && (
           <button className="btn-outline" onClick={onDemo}>
             <Icon name="play" size={16} />
             Play demo conversation <kbd>D</kbd>

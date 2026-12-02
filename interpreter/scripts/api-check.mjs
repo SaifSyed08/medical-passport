@@ -4,13 +4,13 @@
 //   node --experimental-strip-types scripts/api-check.mjs [persona] [--base http://localhost:5173]
 import fs from "node:fs";
 import path from "node:path";
-import { PERSONAS } from "../src/data/personas.ts";
+import { RECORDED } from "../src/data/personas.ts";
 import { recordForContext, sttTerms } from "../src/lib/record.ts";
 
 const args = process.argv.slice(2);
 const BASE = args.includes("--base") ? args[args.indexOf("--base") + 1] : "http://localhost:5173";
 const which = args.find((a) => !a.startsWith("--") && a !== BASE) || "sofia";
-const persona = PERSONAS.find((p) => p.id === which);
+const persona = RECORDED.find((p) => p.id === which);
 if (!persona) throw new Error(`unknown persona ${which}`);
 const CACHE = path.resolve(".cache/voice");
 fs.mkdirSync(CACHE, { recursive: true });
@@ -32,7 +32,7 @@ async function voice(text, lang, i) {
 
 async function post(route, body) {
   const t0 = Date.now();
-  const r = await fetch(BASE + route, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch(BASE + route, { method: "POST", headers: { "Content-Type": "application/json", "X-Access-Code": process.env.ACCESS_CODE || "" }, body: JSON.stringify(body) });
   const j = await r.json();
   if (!r.ok) throw new Error(`${route} ${r.status}: ${j.error}`);
   return { ...j, wall: Date.now() - t0 };
@@ -106,7 +106,7 @@ for (const [i, line] of persona.script.entries()) {
   if (persona.id === "sita" && i === 2) {
     check(alerts.every((id) => shownBefore.includes(id)), "no new alert on small talk");
   }
-  if (persona.id === "jordan" && i === 2) {
+  if (persona.id.startsWith("jordan") && i === 2) {
     check(alerts.includes("alg_penicillin") || alerts.includes("doc_allergy_letter"), "penicillin allergy alert");
   }
 }
