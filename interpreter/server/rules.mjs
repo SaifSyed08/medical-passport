@@ -105,6 +105,8 @@ function contextForClause({ record, text, speaker, doctorLang }) {
   const conditions = Array.isArray(record?.conditions) ? record.conditions : [];
   const labs = Array.isArray(record?.labs) ? record.labs : [];
 
+  // A noncontrast protocol does not expose the patient to contrast. Keep other exposures in the clause.
+  text = text.replace(/\b(?:non[- ]?contrast|(?:without|no|sin)\s+(?:(?:iv|intravenous|intravenoso|intravenosa)\s+)?contrast(?:e)?(?:\s+dye)?)\b/giu, " ");
   const fams = familiesIn(text);
   // The patient's own medicines named in the line, by brand or generic, misheard or in another script.
   const heard = fixHeard(text);

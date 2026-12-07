@@ -2,6 +2,7 @@ import { contextByRules, localizeContextItems } from "../../server/rules.mjs";
 import { patientDialogue } from "../../server/dialogueScope.mjs";
 import { ingredientMatches } from "./ingredientMatches.ts";
 import { semanticHistory } from "./topicRetrieval.ts";
+import { clinicalHistory } from "./clinicalHistory.ts";
 import { historyMatches } from "./historyMatches.ts";
 import type { ContextResult } from "./api.ts";
 
@@ -21,6 +22,7 @@ export function checkPrivateContext(input: {
   const candidates = [
     ...contextByRules({ ...input, text }),
     ...ingredientMatches(input.record, text, input.doctorLang),
+    ...clinicalHistory(input.record, text, input.doctorLang),
     ...historyMatches(input.record, text, input.doctorLang),
     ...semanticHistory(input.record, text, input.doctorLang),
   ];
