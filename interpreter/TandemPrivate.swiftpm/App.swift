@@ -94,6 +94,8 @@ private struct Interpreter: View {
     @State private var translation = ""
     @State private var history: PatientHistory?
     @State private var related: [HistoryEntry] = []
+    @State private var cards: [RecordCard] = []
+    @State private var checker: RecordCheck?
     @State private var importing = false
     @State private var status = ""
     @State private var working = false
@@ -120,7 +122,14 @@ private struct Interpreter: View {
                 Section("Patient history") {
                     Button("Open patient record") { importing = true }.disabled(working)
                     if let history { Text("\(history.entries.count) record entries loaded") }
-                    ForEach(related) { Text($0.label) }
+                    ForEach(cards) { card in
+                        VStack(alignment: .leading) {
+                            Text(card.title).bold()
+                            Text(card.detail)
+                            Text(card.why).font(.caption)
+                        }
+                    }
+                    ForEach(related.filter { entry in !cards.contains { $0.id == entry.id } }) { Text($0.label) }
                 }
                 if !mic.error.isEmpty { Text(mic.error) }
                 if !status.isEmpty { Text(status) }
@@ -142,11 +151,12 @@ private struct Interpreter: View {
                     let granted = url.startAccessingSecurityScopedResource()
                     defer { if granted { url.stopAccessingSecurityScopedResource() } }
                     history = try PatientHistory(data: Data(contentsOf: url))
+                    cards = []
                     related = []
                 } catch { status = error.localizedDescription }
             }
             .onChange(of: spanish) { translation = ""; status = ""; mic.text = "" }
-            .onChange(of: mic.text) { related = []; translation = ""; voice.stopSpeaking(at: .immediate) }
+            .onChange(of: mic.text) { cards = []; related = []; translation = ""; voice.stopSpeaking(at: .immediate) }
             .onDisappear { mic.cancel(); voice.stopSpeaking(at: .immediate) }
         }
     }
@@ -159,6 +169,19 @@ private struct Interpreter: View {
         let target = Locale.Language(identifier: spanish ? "en" : "es")
         translation = ""
         status = ""
+        if let history {
+            do {
+                if checker == nil {
+                    guard let url = Bundle.module.url(forResource: "context", withExtension: "js") else {
+                        throw CocoaError(.fileNoSuchFile)
+                    }
+                    checker = try RecordCheck(bundle: url)
+                }
+                cards = try checker?.evaluate(record: history.record, text: mic.text, speaker: spanish ? "patient" : "clinician") ?? []
+            } catch {
+                status = "Record check unavailable."
+            }
+        }
         guard await LanguageAvailability().status(from: source, to: target) == .installed else {
             status = "Download English and Spanish in Apple Translate, then try again."
             return

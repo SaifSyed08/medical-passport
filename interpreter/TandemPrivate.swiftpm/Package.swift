@@ -12,6 +12,6 @@ let package = Package(
         supportedInterfaceOrientations: [.portrait],
         capabilities: [.microphone(purposeString: "Capture speech for private interpretation."),
                        .speechRecognition(purposeString: "Transcribe speech on this device.")])],
-    targets: [.executableTarget(name: "App", path: ".")],
+    targets: [.executableTarget(name: "App", path: ".", resources: [.process("Resources")])],
     swiftLanguageModes: [.v5]
 )

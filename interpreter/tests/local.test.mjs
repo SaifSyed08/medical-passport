@@ -101,3 +101,11 @@ test("family words match whole words only", () => {
   assert.ok(ids(alerts("sofia", "clinician", "Le receto ibuprofeno.")).length > 0);
   assert.deepEqual(ids(alerts("sita", "patient", "सिटी स्क्यानको डाइले एलर्जी भयो")), ["alg_contrast"]);
 });
+
+test("adrenal disease and kidney stones alone do not establish reduced kidney function", () => {
+  for (const name of ["Adrenal adenoma", "Kidney stones", "Cálculo renal"]) {
+    const record = { conditions: [{ id: "problem", name }] };
+    const items = contextByRules({ record, text: "I will prescribe ibuprofen.", doctorLang: "en", speaker: "clinician" });
+    assert.deepEqual(items, []);
+  }
+});

@@ -4,6 +4,7 @@
 // the patient's own medicines named in the line come back as "relevant".
 // Hand-written for the demo patients’ risks and limited to the listed families. Each answer is about the latest line only, so small talk never raises anything.
 import { localizeNames, norm } from "./drugs.mjs";
+import { mentionIntent } from "./mentionIntent.mjs";
 import { findMentions } from "./medicineMentions.mjs";
 import { FAMILIES, fixHeard } from "./families.mjs";
 
@@ -93,7 +94,8 @@ export function contextByRules({ record, text, speaker, doctorLang }) {
 
   const fams = familiesIn(text);
   // The patient's own medicines named in the line, by brand or generic, misheard or in another script.
-  const mentions = findMentions(fixHeard(text), meds);
+  const heard = fixHeard(text);
+  const mentions = findMentions(heard, meds);
   const own = meds.filter((m) => mentions.some((x) => x.med?.id === m.id));
   for (const x of mentions) if (x.entry && !x.med) for (const [f, w] of familiesIn(`${x.name} ${x.entry.generic}`)) if (!fams.has(f)) fams.set(f, x.name || w);
   // Misheard family members ("Dyklophenac") come back from the name finder spelled properly.
@@ -118,7 +120,7 @@ export function contextByRules({ record, text, speaker, doctorLang }) {
       });
     }
     if (KIDNEY.has(fam)) {
-      const ckd = conditions.find((c) => /renal|kidney|ckd|\berc\b|腎|मृगौला/i.test(`${c.name} ${c.id}`));
+      const ckd = conditions.find((c) => /\b(?:ckd|erc|chronic kidney disease|kidney failure|renal (?:impairment|insufficiency|failure)|enfermedad renal cr[oó]nica|insuficiencia renal)\b|慢性腎臓病|腎不全|मृगौला विफलता/i.test(c.name));
       const gfr = labs.find((l) => /gfr|tfg|filtrado/i.test(`${l.name} ${l.id}`) && l.flag === "L");
       const cr = labs.find((l) => /creat/i.test(`${l.name} ${l.id}`) && l.flag === "H");
       const lab = gfr || cr;
@@ -135,6 +137,19 @@ export function contextByRules({ record, text, speaker, doctorLang }) {
   }
   for (const m of own) {
     add({ id: m.id, level: "relevant", title: m.name, detail: [m.generic, m.dose, m.schedule].filter(Boolean).join(" · "), why: T.ownWhy });
+  }
+  // Annotate only unambiguous single mentions. Intent never suppresses an existing alert.
+  if (mentions.length === 1 && ["en", "es"].includes(doctorLang)) {
+    const mention = mentions[0];
+    const intent = mentionIntent(heard, mention.start, mention.end);
+    const labels = doctorLang === "es"
+      ? { avoided: "evitación", past: "uso anterior", hypothetical: "posibilidad", planned: "plan" }
+      : { avoided: "avoidance", past: "previous use", hypothetical: "hypothetical use", planned: "planned use" };
+    if (labels[intent]) {
+      for (const item of items) item.why += doctorLang === "es"
+        ? ` Contexto de «${mention.surface}»: ${labels[intent]}.`
+        : ` “${mention.surface}” was mentioned in the context of ${labels[intent]}.`;
+    }
   }
   // Alerts first, at most three cards, like the cloud path.
   return items.sort((a, b) => (a.level === b.level ? 0 : a.level === "alert" ? -1 : 1)).slice(0, 3);

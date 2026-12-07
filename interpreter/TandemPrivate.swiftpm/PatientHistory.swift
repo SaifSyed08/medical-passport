@@ -8,6 +8,7 @@ struct HistoryEntry: Identifiable {
 }
 
 struct PatientHistory {
+    let record: [String: Any]
     let language: String
     let entries: [HistoryEntry]
     private let embedding: NLEmbedding?
@@ -17,6 +18,7 @@ struct PatientHistory {
               let language = (record["recordLanguage"] as? String) ??
                 ((record["patient"] as? [String: Any])?["recordLanguage"] as? String),
               ["es", "en"].contains(language) else { throw CocoaError(.fileReadCorruptFile) }
+        self.record = record
         self.language = language
         let model = NLEmbedding.sentenceEmbedding(for: NLLanguage(rawValue: language))
         embedding = model

@@ -215,3 +215,7 @@ Use **Open patient record** with a JSON export in the interpreter persona format
 ### Offline terminology and evidence
 
 The web interpreter uses an RxNorm ingredient index for exact matches to recorded allergy substances and a small English–Spanish phrase list for condition retrieval. The source SQLite database and browser index are in `knowledge/`. To refresh both, download the RxNav `/REST/allconcepts.json?tty=IN` response and pass its path to `python3 scripts/build-ingredients.py`. The candidate rule in that directory records the FDA label version, supporting section and review status. It is excluded from live decisions pending review.
+
+The native prototype evaluates the same private record rules as the browser through JavaScriptCore before translation. Rebuild the bundled resource with `node scripts/build-native-context.mjs` after editing the rules or catalog. Both clients can retrieve a recorded generic from an exact brand in the imported 2025 COFEPRIS registrations. The registry year and number identify the historical source. The matched name alone does not establish product interchangeability.
+
+For development-time extraction, `scripts/stage-label-rules.py` accepts an openFDA label export and proposed relationships. It validates the ingredient identifier, product substance and verbatim evidence before creating review candidates. Clinical approval remains external to that script.

@@ -87,3 +87,13 @@ test("offline history retrieves English and Spanish conditions and preserves ing
   assert.match(allergy.why, /RxCUI \d+/);
   assert.deepEqual(historyMatches(record, "no historical notes", "en"), []);
 });
+
+test("historical Mexican registration retrieves a recorded generic without asserting equivalence", async () => {
+  const { historyMatches } = await import("../src/lib/historyMatches.ts");
+  const meds = { medications: [{ id: "m1", name: "Carboplatino", generic: "Carboplatino" }] };
+  const [item] = historyMatches(meds, "Me dieron Karplaquim.", "es");
+  assert.equal(item.id, "m1");
+  assert.equal(item.level, "relevant");
+  assert.match(item.why, /002M2025/);
+  assert.deepEqual(historyMatches(meds, "Karplaquimab", "es"), []);
+});
