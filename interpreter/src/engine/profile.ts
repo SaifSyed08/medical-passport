@@ -1,0 +1,91 @@
+// Profile compilation: run once per record change, never per line. Each record row is resolved to knowledge-base
+// concepts (ingredients, ATC drug groups, conditions), so a conversation line only has to be looked up against them.
+//
+//   allergy "Aspirin and NSAIDs (ibuprofen…)"  -> groups {nsaid}, ingredients {aspirin, ibuprofen, …}
+//   medication "Flexon" / "ibuprofen + paracetamol" -> ingredients {ibuprofen, acetaminophen}, groups {nsaid}
+//   condition "Enfermedad renal crónica 3b"   -> condition renal-impairment
+//   lab "TFGe 44 (L)"                          -> condition renal-impairment (basis row)
+import { kb, tokenize, findDrugs, findPatterns, expand, atcOf, type Exposure } from "./match.ts";
+import { fixHeard } from "../../server/families.mjs";
+
+export type Row = Record<string, unknown> & { id: string };
+export type AllergyEntry = Exposure & { row: Row; words: string[] };
+export type MedEntry = Exposure & { row: Row; atc: string[] };
+export type Profile = {
+  allergies: AllergyEntry[];
+  meds: MedEntry[];
+  /** condition id -> rows that establish it (conditions, then flagged labs) */
+  basis: Map<string, Row[]>;
+  /** condition id -> documents about it */
+  docs: Map<string, Row[]>;
+  /** group id -> medicine rows in that group (for rules like "takes metformin") */
+  medGroups: Map<string, Row[]>;
+  sections: Record<"allergies" | "medications" | "conditions" | "labs" | "documents", Row[]>;
+  lang: string;
+  home: string;
+};
+
+const rowsOf = (record: Record<string, unknown>, key: string): Row[] =>
+  Array.isArray(record[key]) ? (record[key] as Row[]).filter((r) => r && typeof r.id === "string") : [];
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+
+export function refsIn(text: string) {
+  const t = fixHeard(text);
+  return findDrugs(t, tokenize(t)).filter((m) => !m.fuzzy).flatMap((m) => m.refs);
+}
+
+function conditionsIn(text: string, which: "record" | "say") {
+  const tokens = tokenize(text);
+  return Object.entries(kb.conditions).filter(([, c]) => findPatterns(text, tokens, c[which]).length).map(([id]) => id);
+}
+
+const push = <K, V>(m: Map<K, V[]>, k: K, v: V) => { const l = m.get(k) || []; if (!l.includes(v)) l.push(v); m.set(k, l); };
+
+export function compileProfile(record: Record<string, unknown>): Profile {
+  const patient = (record.patient || {}) as Record<string, unknown>;
+  const p: Profile = {
+    allergies: [], meds: [], basis: new Map(), docs: new Map(), medGroups: new Map(),
+    sections: { allergies: rowsOf(record, "allergies"), medications: rowsOf(record, "medications"), conditions: rowsOf(record, "conditions"), labs: rowsOf(record, "labs"), documents: rowsOf(record, "documents") },
+    lang: str(patient.recordLanguage), home: str(patient.homeCountry),
+  };
+  for (const row of p.sections.allergies) {
+    const substance = str(row.substance);
+    const e = expand(refsIn(substance));
+    // A recorded class allergy covers every member; a single-ingredient allergy covers products containing it.
+    // An entry the knowledge base can't place (kiwi) still matches by its own words.
+    const explicitGroups = new Set(refsIn(substance).filter((r) => r.startsWith("g:")).map((r) => r.slice(2)));
+    const words = tokenize(substance).map((t) => t.f).filter((f) => f.length >= 4);
+    p.allergies.push({ row, ings: e.ings, groups: explicitGroups, words });
+  }
+  for (const row of p.sections.medications) {
+    let refs = refsIn(str(row.generic));
+    if (!refs.length) refs = refsIn(str(row.name));
+    const e = expand(refs);
+    const atc = [...e.ings].flatMap(atcOf);
+    p.meds.push({ row, ...e, atc });
+    for (const g of e.groups) push(p.medGroups, g, row);
+  }
+  for (const row of p.sections.conditions) for (const c of conditionsIn(str(row.name), "record")) push(p.basis, c, row);
+  for (const row of p.sections.labs) {
+    const tokens = tokenize(str(row.name));
+    for (const [id, c] of Object.entries(kb.conditions)) {
+      if (c.labs.some((l) => l.flag === row.flag && findPatterns(str(row.name), tokens, l.name).length)) push(p.basis, id, row);
+    }
+  }
+  for (const row of p.sections.documents) {
+    const title = str(row.title);
+    for (const c of new Set([...conditionsIn(title, "record"), ...conditionsIn(title, "say")])) push(p.docs, c, row);
+  }
+  return p;
+}
+
+// Recompile only when the record changes: same object and same content means the same profile.
+const cache = new WeakMap<object, { key: string; profile: Profile }>();
+export function profileFor(record: Record<string, unknown>): Profile {
+  const key = JSON.stringify(record);
+  const hit = cache.get(record);
+  if (hit && hit.key === key) return hit.profile;
+  const profile = compileProfile(record);
+  cache.set(record, { key, profile });
+  return profile;
+}

@@ -52,13 +52,13 @@ function embedRow(row: object, title: string) {
 type Candidate = { item: ContextResult["items"][number]; score: number };
 
 /** Rank existing condition, lab and document titles. Only the record supplies display facts. */
-export function semanticHistory(record: object, text: string, doctorLang: string, mode: "topic" | "dense" | "combined" = "combined"): ContextResult["items"] {
+export function semanticHistory(record: object, text: string, doctorLang: string, mode: "topic" | "dense" | "combined" = "combined", only: readonly string[] = ["conditions", "labs", "documents"]): ContextResult["items"] {
   const query = encode(text);
   const denseQuery = mode === "topic" ? null : denseVector(text);
   if (query.size === 0 && !denseQuery) return [];
   const candidates: Candidate[] = [];
   const sections = record as Record<string, unknown>;
-  for (const section of ["conditions", "labs", "documents"]) {
+  for (const section of only) {
     const rows = sections[section];
     if (!Array.isArray(rows)) continue;
     for (const row of rows) {

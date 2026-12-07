@@ -176,7 +176,7 @@ function contextForClause({ record, text, speaker, doctorLang }) {
   return items.sort((a, b) => (a.level === b.level ? 0 : a.level === "alert" ? -1 : 1)).slice(0, 3);
 }
 
-export function localizeContextItems(items, record, local) {
+export function localizeContextItems(items, record, local, limit = 3) {
   const ids = new Set();
   for (const value of Object.values(record || {})) {
     if (Array.isArray(value)) {
@@ -184,7 +184,7 @@ export function localizeContextItems(items, record, local) {
     }
   }
   const home = String(record?.patient?.homeCountry || local).toUpperCase();
-  return items.slice(0, 3).filter((item) => ids.has(item.id)).map((item) => ({
+  return items.slice(0, limit).filter((item) => ids.has(item.id)).map((item) => ({
     ...item,
     title: localizeNames(item.title, home, local),
     detail: localizeNames(item.detail, home, local),
