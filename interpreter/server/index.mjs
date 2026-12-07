@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { MODELS, HttpError, transcribe, chatJSON, chatJSONObject, speech } from "./openai.mjs";
 import { LOCAL_MODELS, transcribeLocal, chatJSONLocal, chatJSONObjectLocal, speechLocal, localStatus, translateRecordLocal } from "./local.mjs";
 import { interpretLocal } from "./localInterpret.mjs";
-import { contextByRules, localizeContextItems } from "./rules.mjs";
+import { localizeContextItems } from "./rules.mjs";
 import { cachedTranslation, recordKey } from "./recordCache.mjs";
 import { addReadings, READINGS_SCHEMA, readingsPrompt } from "./readings.mjs";
 import {
@@ -236,8 +236,11 @@ app.post("/api/context", wrap(async (req, res) => {
   const history = arr(req.body?.history, 6).map((h) => ({ speaker: str(h?.speaker, 20), text: str(h?.text, 600) }));
   const shown = arr(req.body?.shown, 40).map((s) => str(s, 60));
   const t0 = Date.now();
-  // On the device the record is checked by rules: no model, nothing to send anywhere.
-  const out = onDevice(req) ? { items: contextByRules({ record, text, speaker: str(req.body?.speaker, 40), doctorLang }) } : await brain(req).chatJSON({
+  if (onDevice(req)) {
+    const { default: engine } = await import("../TandemPrivate.swiftpm/Resources/context.cjs");
+    return res.json(engine.checkPrivateContext({ record, text, local, doctorLang, speaker: str(req.body?.speaker, 40) }));
+  }
+  const out = await brain(req).chatJSON({
     name: "record_context",
     schema: CONTEXT_SCHEMA,
     system: contextPrompt({ doctorLang, local }),

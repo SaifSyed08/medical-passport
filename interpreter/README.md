@@ -202,7 +202,7 @@ Read the first column with care: private mode was built against those 16 lines, 
 - Document scanning downloads Tesseract's engine and English language data from a CDN the first time; scan once online before an offline demo.
 - `scripts/demo-regressions.mjs`'s scroll check is timing-sensitive and occasionally fails on a slow machine; rerun it.
 - In cloud mode the demo record is sent to the model to find context and to translate. A real version needs consent, data minimization and a BAA-covered provider, or private mode.
-- Private mode evaluates live record alerts in the browser. Live transcription, translation, spoken playback and full-record translation still depend on the local model server. End-to-end offline operation and iPhone performance remain unverified.
+- Private mode evaluates live record alerts in the browser. Live transcription, translation, spoken playback and full-record translation still depend on the local model server. The English–Spanish speech pipeline has been exercised with local models on macOS. Physical iPhone performance remains unmeasured.
 - Record tiles are AI summaries of the patient's own record. Each tile links back to its source entry.
 - Not yet tested on a physical iPhone or Android. On iOS the mic is released during playback, and audio is unlocked on the first tap.
 
@@ -210,12 +210,18 @@ Read the first column with care: private mode was built against those 16 lines, 
 
 Open `TandemPrivate.swiftpm` in Xcode with the iOS 26 SDK and select an iPhone signing team. Install both language packs in Apple Translate. Select the speaker, record or type their words, and translate. A missing on-device speech recognizer or translation pack reports an error. The native screen can read the translation aloud.
 
-Use **Open patient record** with a JSON export in the interpreter persona format. The native prototype keeps the selected record in memory, compares the utterance in the record's language against entry titles, and shows up to three related entries. It uses Apple’s general sentence embeddings when available and exact phrase matches otherwise. Similarity matches are retrieval suggestions. The native screen is separate from the web interpreter.
+Use **Open patient record** with a JSON export in the interpreter persona format. The native app keeps the selected record in memory. It runs the compact matching engine in JavaScriptCore before translation. The native speech and translation paths require the corresponding Apple on-device language resources.
 
 ### Offline terminology and evidence
 
-The web interpreter uses an RxNorm ingredient index for exact matches to recorded allergy substances and a small English–Spanish phrase list for condition retrieval. The source SQLite database and browser index are in `knowledge/`. To refresh both, download the RxNav `/REST/allconcepts.json?tty=IN` response and pass its path to `python3 scripts/build-ingredients.py`. The candidate rule in that directory records the FDA label version, supporting section and review status. It is excluded from live decisions pending review.
+The web and native clients use RxNorm ingredient identifiers, matched US openFDA NDC products and pharmacologic classes, and a historical 2025 COFEPRIS registration extract. A product match can supply ingredient or class evidence for a recorded allergy. A name match alone cannot establish interchangeability. The knowledge directory also includes FDA-label review candidates. They require clinical review before activation.
 
-The native prototype evaluates the same private record rules as the browser through JavaScriptCore before translation. Rebuild the bundled resource with `node scripts/build-native-context.mjs` after editing the rules or catalog. Both clients can retrieve a recorded generic from an exact brand in the imported 2025 COFEPRIS registrations. The registry year and number identify the historical source. The matched name alone does not establish product interchangeability.
+Compact retrieval uses a bilingual MedlinePlus topic index and quantized term embeddings derived from multilingual MiniLM. It compares dialogue with entries in the selected record. Semantic matches can surface related entries. Only deterministic checks can raise alerts. Both paths use the same dialogue attribution and medication-intent checks.
+
+Run `node scripts/build-native-context.mjs` to rebuild the shared JavaScriptCore and server bundle. Run `python3 scripts/build-knowledge-db.py <new-file.sqlite>` to materialize the offline tables with source identifiers. For the optional web sentence encoder, run `python3 scripts/install-encoder.py`, rebuild the web app, and choose Extended in the private matching settings. Its approximately 151 MiB of local assets are loaded on demand. The default compact mode uses the bundled assets.
+
+Run `node scripts/evaluate-private-context.mjs` and repeat with `--confirmation` for the two bilingual synthetic suites. For the Extended browser run, use `node scripts/evaluate-encoder-browser.mjs` with a running local preview and Chrome. Both runners accept `--confirmation`.
+
+Model attribution: the compact term vectors and optional ONNX encoder derive from sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2, distributed as Xenova/paraphrase-multilingual-MiniLM-L12-v2 at revision `2c4055b12046f11709e9df2c122e59ffbdc2f900` under Apache-2.0. See `knowledge/embedding-LICENSE.txt`. Topic data comes from the National Library of Medicine's bilingual MedlinePlus health-topic XML.
 
 For development-time extraction, `scripts/stage-label-rules.py` accepts an openFDA label export and proposed relationships. It validates the ingredient identifier, product substance and verbatim evidence before creating review candidates. Clinical approval remains external to that script.

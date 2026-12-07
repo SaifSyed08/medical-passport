@@ -97,3 +97,14 @@ test("historical Mexican registration retrieves a recorded generic without asser
   assert.match(item.why, /002M2025/);
   assert.deepEqual(historyMatches(meds, "Karplaquimab", "es"), []);
 });
+
+test("a brand outside the demo table resolves through a sourced class edge", async () => {
+  const { ingredientMatches } = await import("../src/lib/ingredientMatches.ts");
+  const record = { allergies: [{ id: "family", substance: "NSAIDs", reaction: "swelling" }] };
+  const [card] = ingredientMatches(record, "I will prescribe Dolobid.", "en");
+  assert.equal(card.id, "family");
+  assert.equal(card.level, "alert");
+  assert.match(card.why, /NDC.*Nonsteroidal Anti-inflammatory Drug/);
+  assert.equal(ingredientMatches(record, "We will avoid Dolobid.", "en")[0].level, "relevant");
+  assert.deepEqual(ingredientMatches({ allergies: [{ id: "other", substance: "ibuprofen" }] }, "Start Dolobid.", "en"), []);
+});

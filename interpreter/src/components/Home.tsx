@@ -1,3 +1,4 @@
+import EncoderPreference from "./EncoderPreference";
 import { useCallback, useEffect, useState } from "react";
 import { hasDemo } from "../data/personas";
 import type { Equivalent, Persona } from "../lib/types";
@@ -215,6 +216,7 @@ export default function Home({ persona, personas, settings, setSettings, onStart
             ))}
           </div>
           <LanguageFields persona={persona} setSettings={setSettings} />
+          <EncoderPreference settings={settings} setSettings={setSettings} />
           <div className="group">
             <div className="group-title">Look</div>
             <div className="seg">

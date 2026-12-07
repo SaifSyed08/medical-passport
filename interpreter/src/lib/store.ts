@@ -42,6 +42,7 @@ export type Settings = {
   tab: Tab;
   /** Set once Tandem became the default look, so a phone that saved Parity before that gets Tandem one time. */
   lookV?: number;
+  extendedEncoder?: boolean;
 };
 
 export type Tab = "card" | "docs" | "meds" | "talk";

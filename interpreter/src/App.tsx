@@ -11,6 +11,7 @@ import { embedded, hostPersona, notifyHost, onHostPersona } from "./lib/host";
 import { TANDEM_ICON } from "./components/TandemLogo";
 import Icon from "./components/Icon";
 import { applyEdits, useEdits } from "./lib/edits";
+import { warmEncoder, stopEncoder } from "./lib/fullEncoder";
 import { onDevice, setOnDevice, useOnDevice, warmLocal } from "./lib/onDevice";
 import { CAPITAL } from "./lib/langs";
 import { STATIC, asset } from "./lib/staticSite";
@@ -87,6 +88,11 @@ export default function App() {
       )
       .catch(() => setServerIssue("Can't reach the interpreter server."));
   }, []);
+
+  useEffect(() => {
+    if (private_ && settings.extendedEncoder) warmEncoder();
+    return stopEncoder;
+  }, [private_, persona.id, settings.extendedEncoder]);
 
   // Load the local models for this patient's two languages whenever private mode is on.
   const langs = `${persona.language},${persona.trip.doctorLanguage}`;

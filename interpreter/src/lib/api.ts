@@ -1,6 +1,7 @@
 import type { DrugMention, Equivalent, Speaker } from "./types";
 import { deviceHeaders, onDevice } from "./onDevice.ts";
 import { accessHeaders } from "./access.ts";
+import { refineContext } from "./fullEncoder.ts";
 import { checkPrivateContext } from "./privateContext.ts";
 import { STATIC, snapPost } from "./staticSite.ts";
 
@@ -87,7 +88,7 @@ export async function context(body: {
   shown: string[];
 }) {
   if (!onDevice()) return post<ContextResult>("/api/context", body);
-  return checkPrivateContext(body);
+  return refineContext(checkPrivateContext(body), body.record, body.text, body.doctorLang);
 }
 
 export function equivalents(body: { home: string; local: string; items: { id: string; name: string; generic: string }[] }) {

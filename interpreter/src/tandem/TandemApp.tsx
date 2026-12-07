@@ -1,3 +1,4 @@
+import EncoderPreference from "../components/EncoderPreference";
 // Tandem (press 3): a second app over the same interpreter. Navy and gold, three buttons on a glowing arch:
 // interpret (mic), home (the T), documents. Every screen slides in from the side its button sits on, the arch
 // morphs between screens instead of being redrawn, and the nav stays put while the screens change under it.
@@ -227,6 +228,7 @@ function TandemSettings({ onClose, ctx }: { onClose: () => void; ctx: TandemCtx 
         ))}
       </div>
       <LanguageFields persona={persona} setSettings={setSettings} />
+          <EncoderPreference settings={ctx.settings} setSettings={setSettings} />
       <div className="group">
         <div className="group-title">Look</div>
         <div className="seg">

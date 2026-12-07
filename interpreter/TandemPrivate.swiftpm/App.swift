@@ -93,7 +93,6 @@ private struct Interpreter: View {
     @State private var spanish = true
     @State private var translation = ""
     @State private var history: PatientHistory?
-    @State private var related: [HistoryEntry] = []
     @State private var cards: [RecordCard] = []
     @State private var checker: RecordCheck?
     @State private var importing = false
@@ -121,15 +120,17 @@ private struct Interpreter: View {
                 }
                 Section("Patient history") {
                     Button("Open patient record") { importing = true }.disabled(working)
-                    if let history { Text("\(history.entries.count) record entries loaded") }
+                    if let history { Text("\(history.count) record entries loaded") }
                     ForEach(cards) { card in
                         VStack(alignment: .leading) {
+                            if card.level == "alert" {
+                                Label("Record alert", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                            }
                             Text(card.title).bold()
                             Text(card.detail)
                             Text(card.why).font(.caption)
                         }
                     }
-                    ForEach(related.filter { entry in !cards.contains { $0.id == entry.id } }) { Text($0.label) }
                 }
                 if !mic.error.isEmpty { Text(mic.error) }
                 if !status.isEmpty { Text(status) }
@@ -152,11 +153,10 @@ private struct Interpreter: View {
                     defer { if granted { url.stopAccessingSecurityScopedResource() } }
                     history = try PatientHistory(data: Data(contentsOf: url))
                     cards = []
-                    related = []
                 } catch { status = error.localizedDescription }
             }
             .onChange(of: spanish) { translation = ""; status = ""; mic.text = "" }
-            .onChange(of: mic.text) { cards = []; related = []; translation = ""; voice.stopSpeaking(at: .immediate) }
+            .onChange(of: mic.text) { cards = []; translation = ""; voice.stopSpeaking(at: .immediate) }
             .onDisappear { mic.cancel(); voice.stopSpeaking(at: .immediate) }
         }
     }
@@ -172,12 +172,12 @@ private struct Interpreter: View {
         if let history {
             do {
                 if checker == nil {
-                    guard let url = Bundle.module.url(forResource: "context", withExtension: "js") else {
+                    guard let url = Bundle.module.url(forResource: "context", withExtension: "cjs") else {
                         throw CocoaError(.fileNoSuchFile)
                     }
                     checker = try RecordCheck(bundle: url)
                 }
-                cards = try checker?.evaluate(record: history.record, text: mic.text, speaker: spanish ? "patient" : "clinician") ?? []
+                cards = try checker?.evaluate(history: history, text: mic.text, speaker: spanish ? "patient" : "clinician") ?? []
             } catch {
                 status = "Record check unavailable."
             }
@@ -189,9 +189,6 @@ private struct Interpreter: View {
         do {
             let session = TranslationSession(installedSource: source, target: target)
             translation = try await session.translate(mic.text).targetText
-            if let history {
-                related = history.related(to: history.language == (spanish ? "es" : "en") ? mic.text : translation)
-            }
         } catch { status = error.localizedDescription }
     }
 }

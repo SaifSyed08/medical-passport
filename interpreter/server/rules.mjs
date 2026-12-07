@@ -4,6 +4,7 @@
 // the patient's own medicines named in the line come back as "relevant".
 // Hand-written for the demo patients’ risks and limited to the listed families. Each answer is about the latest line only, so small talk never raises anything.
 import { localizeNames, norm } from "./drugs.mjs";
+import { patientDialogue } from "./dialogueScope.mjs";
 import { mentionIntent } from "./mentionIntent.mjs";
 import { findMentions } from "./medicineMentions.mjs";
 import { FAMILIES, fixHeard } from "./families.mjs";
@@ -84,7 +85,19 @@ const cap = (s) => (/^[a-z]/.test(s) ? s[0].toUpperCase() + s.slice(1) : s);
  * Record items worth showing the clinician for one line, newest line only.
  * @returns {{id: string, level: "alert"|"relevant", title: string, detail: string, why: string}[]}
  */
-export function contextByRules({ record, text, speaker, doctorLang }) {
+export function contextByRules(input) {
+  const items = new Map();
+  const clauses = patientDialogue(input.text).split(/[;!]|[.](?!\d)|\b(?:but|pero|instead|en cambio)\b/iu);
+  for (const clause of clauses) {
+    if (!clause.trim()) continue;
+    for (const item of contextForClause({ ...input, text: clause })) {
+      if (!items.has(item.id) || item.level === "alert") items.set(item.id, item);
+    }
+  }
+  return [...items.values()].sort((a, b) => Number(b.level === "alert") - Number(a.level === "alert")).slice(0, 3);
+}
+
+function contextForClause({ record, text, speaker, doctorLang }) {
   const T = L[doctorLang] || L.en;
   const sameLang = (record?.patient?.recordLanguage || "") === doctorLang;
   const allergies = Array.isArray(record?.allergies) ? record.allergies : [];
@@ -106,13 +119,19 @@ export function contextByRules({ record, text, speaker, doctorLang }) {
   const items = [];
   const add = (it) => !items.some((x) => x.id === it.id) && items.push(it);
 
+  // An explicitly excluded exposure still merits a record reference. Questions and
+  // mixed plans retain alert priority when their scope is uncertain.
+  const excluded = !text.includes("?") && !/\b(?:should|could|would|deber[ií]a|podr[ií]a)\b/i.test(text)
+    && !/\b(?:and|or|y|o)\b/i.test(text)
+    && mentionIntent(text, 0, text.length) === "avoided";
+  const riskLevel = excluded ? "relevant" : "alert";
   for (const [fam, term] of fams) {
     for (const a of allergies) {
-      if (!familiesIn(`${a.substance} ${a.reaction}`).has(fam)) continue;
+      if (!familiesIn(a.substance).has(fam)) continue;
       const f = T.fam[fam];
       add({
         id: a.id,
-        level: "alert",
+        level: riskLevel,
         title: T.allergyTitle(f),
         detail: sameLang ? a.reaction : `${a.substance} · ${T.allergic}`,
         // Name the medicine when the clinician said it; a patient's word may be in the other language.
@@ -127,7 +146,7 @@ export function contextByRules({ record, text, speaker, doctorLang }) {
       if (ckd || lab) {
         add({
           id: (lab || ckd).id,
-          level: "alert",
+          level: riskLevel,
           title: T.kidneyTitle,
           detail: [lab ? `${lab.name} ${lab.value} ${lab.unit}` : "", ckd ? ckd.name : ""].filter(Boolean).join(" · "),
           why: T.kidneyWhy[fam],
@@ -138,7 +157,7 @@ export function contextByRules({ record, text, speaker, doctorLang }) {
   for (const m of own) {
     add({ id: m.id, level: "relevant", title: m.name, detail: [m.generic, m.dose, m.schedule].filter(Boolean).join(" · "), why: T.ownWhy });
   }
-  // Annotate only unambiguous single mentions. Intent never suppresses an existing alert.
+  // Add explicit context for a single unambiguous mention.
   if (mentions.length === 1 && ["en", "es"].includes(doctorLang)) {
     const mention = mentions[0];
     const intent = mentionIntent(heard, mention.start, mention.end);
