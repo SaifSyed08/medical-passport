@@ -62,15 +62,27 @@ const RISKY: Intent[] = ["planned", "unspecified", "question", "hypothetical"];
 const DIVIDER = /[;!\n]|[.](?!\d)|\b(?:but|pero|instead(?! of)|en cambio)\b/i;
 const ALLERGY_WORDS = /\b(?:allerg\w*|al[eé]rgic\w*|alergi\w*|react\w*|reacci[oó]n|reaccion\w*|hives|anaphyla\w*|anafila\w*)\b|アレルギー|एलर्जी/iu;
 // Someone else's medicine: a relative or friend as the subject of the clause, in any of the four languages.
-const OTHER_PERSON = /\b(?:my|his|her|our|your)\s+(?:mother|father|mom|mum|dad|sister|brother|wife|husband|partner|son|daughter|child|kid|baby|grandmother|grandfather|grandma|grandpa|cousin|aunt|uncle|roommate|friend|neighbou?r|coworker)\b|\b(?:mi|su|tu)\s+(?:madre|padre|mam[aá]|pap[aá]|hermana|hermano|esposa|esposo|marido|pareja|hija|hijo|beb[eé]|abuela|abuelo|prim[oa]|t[ií][oa]|amig[oa]|vecin[oa]|compañer[oa])\b|(?:मेरी?|मेरो)\s*(?:आमा|बुबा|बहिनी|दिदी|भाइ|दाजु|श्रीमती|श्रीमान|छोरा|छोरी|साथी)|(?:母|父|妻|夫|姉|妹|兄|弟|息子|娘|友達|ルームメイト)(?:が|は)/iu;
+const OTHER_PERSON = /\b(?:my|his|her|our|your)\s+(?:mother|father|mom|mum|dad|sister|brother|wife|husband|partner|son|daughter|child|kid|baby|grandmother|grandfather|grandma|grandpa|cousin|aunt|uncle|roommate|friend|neighbou?r|coworker)\b|(?<![\p{L}])(?:mi|su|tu)\s+(?:madre|padre|mam[aá]|pap[aá]|hermana|hermano|esposa|esposo|marido|pareja|hija|hijo|beb[eé]|abuela|abuelo|prim[oa]|t[ií][oa]|amig[oa]|vecin[oa]|compañer[oa])(?![\p{L}])|(?:मेरी?|मेरो)\s*(?:आमा|बुबा|बहिनी|दिदी|भाइ|दाजु|श्रीमती|श्रीमान|छोरा|छोरी|साथी)|(?:母|父|妻|夫|姉|妹|兄|弟|息子|娘|友達|ルームメイト)(?:が|は)/iu;
 // Past use: a year, "years ago", childhood, or a past-tense reaction story, unless the line also says it is happening now.
-const PAST = /\b(?:(?:in|en|back in|since)\s+)?(?:19|20)\d\d\b|\byears? ago\b|\bhace\s+(?:\w+\s+)?(?:años|meses)\b|\bas a (?:child|kid)\b|\bwhen I was\b|\bde (?:niñ[oa]|pequeñ[oa]|chic[oa])\b|\bcuando era\b|\b(?:made my|gave me (?:hives|a rash)|me dieron|me tom[eé]|tom[eé]|took|was given|had taken|used to take)\b|[०-९]{4}|थियो|थिए|ました。?$/iu;
+const PAST = /\b(?:(?:in|en|back in|since)\s+)?(?:19|20)\d\d\b|\byears? ago\b|(?<![\p{L}])hace\s+(?:\p{L}+\s+){0,3}(?:años|meses|semanas)(?![\p{L}])|\bas a (?:child|kid)\b|\bwhen I was\b|\bde (?:niñ[oa]|pequeñ[oa]|chic[oa])\b|\bcuando era\b|(?<![\p{L}])(?:made my|gave me (?:hives|a rash)|me dieron|me pusieron|me inyectaron|me tom[eé]|tom[eé]|took|was given|had taken|used to take)(?![\p{L}])|[०-९]{4}|थियो|थिए|ました。?$/iu;
 const NOW = /\b(?:today|now|this morning|tonight|right now|currently|hoy|ahora|esta mañana|esta noche|actualmente|estoy tomando|sigo tomando|I am taking|I.m taking|still taking|still on|daily|every day|cada día|diario|todas las mañanas)\b|आज|अहिले|今日|今/iu;
 const ASKING = /\b(?:have you (?:ever )?(?:taken|had|used|been given|received)|can you take|could you take|is it ok(?:ay)? (?:if|to)|ha tomado|ha usado|le han dado|puede tomar|puedo tomar|podr[ií]a tomar)\b/i;
-// "No ibuprofen or aspirin", "instead of Keflex": a negator a few plain words back (no comma in between) governs a list.
-const NEGATED_BEFORE = /(?:\b(?:no|not|never|nunca|ni|avoid|without|sin|stop|stopping|instead of|en lugar de|en vez de|rather than)\b)[^,.;:!?]{0,40}$/i;
+// A negator governs a mention when only other drug names and list words stand between them:
+// "no aspirin, ibuprofen or naproxen", "instead of Keflex", "we won't do ibuprofen". "Not sure, let's give ibuprofen" stays live.
+const NEGATOR = /(?<![\p{L}])(?:no|not|never|nunca|ni|avoid(?:ing)?|evit\w*|without|sin|stop(?:ping)?|won'?t(?:\s+(?:do|give|use|start|prescribe|be giving|be using))?|will not(?:\s+(?:do|give|use|start|prescribe))?|do not (?:give|take|use|start)|don'?t (?:give|take|use|start)|stay away from|hold(?:ing)? (?:off on|the)?|skip|instead of|en lugar de|en vez de|rather than|no (?:le )?(?:vamos|voy) a (?:dar|usar|recetar|poner))(?![\p{L}])/giu;
+const LIST_WORDS = /(?<![\p{L}])(?:or|and|nor|either|any|the|a|an|y|o|ni|nada de|de|el|la|los|las|for you|para usted|ni tampoco)(?![\p{L}])|[,/]/giu;
+function negatedList(text: string, sp: Span, clauseStart: number, drugs: Span[]) {
+  const before = text.slice(clauseStart, sp.s);
+  const hits = [...before.matchAll(NEGATOR)];
+  const last = hits.at(-1);
+  if (!last) return false;
+  let between = text.slice(clauseStart + last.index! + last[0].length, sp.s);
+  const offset = clauseStart + last.index! + last[0].length;
+  for (const d of drugs) if (d.s >= offset && d.e <= sp.s) between = between.replace(text.slice(d.s, d.e), " ");
+  return between.replace(LIST_WORDS, " ").trim().split(/\s+/).filter(Boolean).length <= 1;
+}
 
-function intentOf(text: string, sp: Span): Intent {
+function intentOf(text: string, sp: Span, drugs: Span[] = []): Intent {
   const prefix = text.slice(0, sp.s).split(DIVIDER).at(-1) || "";
   const suffix = text.slice(sp.e).split(DIVIDER)[0] || "";
   const clause = prefix + text.slice(sp.s, sp.e) + suffix;
@@ -79,7 +91,7 @@ function intentOf(text: string, sp: Span): Intent {
   if (PAST.test(clause) && !NOW.test(clause) && !ASKING.test(clause)) return "past";
   const base = mentionIntent(text, sp.s, sp.e) as string;
   if (base === "avoided" || base === "past") return base;
-  if (NEGATED_BEFORE.test(prefix) && !/[?¿]/.test(clause)) return "avoided";
+  if (negatedList(text, sp, sp.s - prefix.length, drugs) && !/[?¿]/.test(clause)) return "avoided";
   if (ASKING.test(clause)) return "question";
   return base === "hypothetical" ? "hypothetical" : base === "planned" ? "planned" : "unspecified";
 }
@@ -121,10 +133,11 @@ export function checkLine(input: Input): Item[] {
   const inNoContrast = (sp: Span) => noContrast.some((n) => sp.s >= n.s - 1 && sp.e <= n.e + 1);
   type Exp = Exposure & { span: Span; surface: string; intent: Intent; possible?: boolean };
   const exposures: Exp[] = [];
-  for (const m of findDrugs(text, tokens)) {
+  const drugs = findDrugs(text, tokens);
+  for (const m of drugs) {
     let e = expand(m.refs);
     if (inNoContrast(m)) e = { ings: new Set([...e.ings].filter((rx) => !kb.groups["iodinated-contrast"].members.includes(rx))), groups: new Set([...e.groups].filter((g) => g !== "iodinated-contrast" && g !== "gadolinium")) };
-    if (e.ings.size || e.groups.size) exposures.push({ ...e, span: m, surface: m.surface, intent: intentOf(text, m) });
+    if (e.ings.size || e.groups.size) exposures.push({ ...e, span: m, surface: m.surface, intent: intentOf(text, m, drugs) });
   }
   const ownMeds = profile.sections.medications as { id: string; name: string; generic: string }[];
   const ownNames = new Set(ownMeds.flatMap((m) => [m.name, str(m.name).split(/\s+/)[0], str(m.generic).split(/[\s+]/)[0]]).map((n) => fold(stripDose(n))));
@@ -134,7 +147,7 @@ export function checkLine(input: Input): Item[] {
     if (fold(m.surface) !== fold(m.name) && !ownNames.has(fold(m.name))) continue;
     const entry = profile.meds.find((x) => x.row.id === m.med!.id);
     const span = { s: m.start, e: m.end };
-    const intent = intentOf(text, span);
+    const intent = intentOf(text, span, drugs);
     if (intent === "other-person") continue;
     add(m.med, "relevant", 1, rowTitle(m.med), [str(m.med.generic), str(m.med.dose), str(m.med.schedule)].filter(Boolean).join(" · "), `${L.own}${intent in L.intent ? ` ${L.intent[intent]}` : ""}`);
     if (entry) exposures.push({ ings: entry.ings, groups: entry.groups, span, surface: m.surface, intent });
