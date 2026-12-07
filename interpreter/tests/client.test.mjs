@@ -3,7 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nearlySame } from "../src/lib/names.ts";
 import { downsample, encodeWav } from "../src/lib/mic.ts";
-import { sttTerms } from "../src/lib/record.ts";
+import { context } from "../src/lib/api.ts";
+import { onDevice, setOnDevice } from "../src/lib/onDevice.ts";
+import { recordForContext, sttTerms } from "../src/lib/record.ts";
 import { sofia, PERSONAS } from "../src/data/personas.ts";
 
 test("near-identical names don't get a visual swap", () => {
@@ -49,4 +51,29 @@ test("persona record ids are unique and prefixed by kind", () => {
     for (const c of p.conditions) assert.ok(c.id.startsWith("cnd_"));
     for (const l of p.labs) assert.ok(l.id.startsWith("lab_"));
   }
+});
+
+test("private context checks the record without posting it to the server", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({ items: [], ms: 0 }));
+  const wasPrivate = onDevice();
+  t.after(() => setOnDevice(wasPrivate));
+  setOnDevice(true);
+  const input = {
+    text: "I'd like to start amoxicillin.",
+    speaker: "clinician",
+    record: recordForContext(sofia),
+    doctorLang: "en",
+    local: "US",
+    history: [],
+    shown: [],
+  };
+  const result = await context(input);
+  assert.equal(result.items[0]?.id, "alg_penicilina");
+  assert.equal(result.items[0]?.level, "alert");
+  assert.equal(fetch.mock.callCount(), 0);
+
+  setOnDevice(false);
+  await context(input);
+  assert.equal(fetch.mock.callCount(), 1);
+  assert.equal(fetch.mock.calls[0].arguments[0], "/api/context");
 });

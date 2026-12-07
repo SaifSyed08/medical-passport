@@ -2,10 +2,9 @@
 // A line is matched against a short multilingual list of risky medicine families. A match turns into an alert
 // when the patient's record has an allergy to that family, or kidney trouble a family is known to worsen;
 // the patient's own medicines named in the line come back as "relevant".
-// Hand-written for the demo patients' risks: it knows only the families below, where the cloud model knows
-// every drug. Each answer is about the latest line only, so small talk never raises anything.
-import { norm } from "./drugs.mjs";
-import { findMentions } from "./localInterpret.mjs";
+// Hand-written for the demo patients’ risks and limited to the listed families. Each answer is about the latest line only, so small talk never raises anything.
+import { localizeNames, norm } from "./drugs.mjs";
+import { findMentions } from "./medicineMentions.mjs";
 import { FAMILIES, fixHeard } from "./families.mjs";
 
 // Families that can hurt kidneys that are already struggling.
@@ -139,6 +138,22 @@ export function contextByRules({ record, text, speaker, doctorLang }) {
   }
   // Alerts first, at most three cards, like the cloud path.
   return items.sort((a, b) => (a.level === b.level ? 0 : a.level === "alert" ? -1 : 1)).slice(0, 3);
+}
+
+export function localizeContextItems(items, record, local) {
+  const ids = new Set();
+  for (const value of Object.values(record || {})) {
+    if (Array.isArray(value)) {
+      for (const item of value) if (typeof item?.id === "string") ids.add(item.id);
+    }
+  }
+  const home = String(record?.patient?.homeCountry || local).toUpperCase();
+  return items.slice(0, 3).filter((item) => ids.has(item.id)).map((item) => ({
+    ...item,
+    title: localizeNames(item.title, home, local),
+    detail: localizeNames(item.detail, home, local),
+    why: localizeNames(item.why, home, local),
+  }));
 }
 
 export { familiesIn, norm };

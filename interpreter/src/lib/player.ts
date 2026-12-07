@@ -80,7 +80,7 @@ export class Player {
   /** Speak a translation. Resolves when the line has finished playing (or was skipped). */
   say(text: string, lang: string, voice = "coral"): Promise<void> {
     if (!text.trim()) return Promise.resolve();
-    // Private mode: the voice is made on this device too (Piper), so the translation never leaves it.
+    // Private mode uses Piper on the local server.
     return this.play(`/api/tts?${new URLSearchParams(withAccess({ text, lang, voice, ...(onDevice() ? { device: "1" } : {}) }))}`, text);
   }
 

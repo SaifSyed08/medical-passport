@@ -125,7 +125,7 @@ export default function App() {
         const next = !onDevice();
         setOnDevice(next);
         setNoteIcon("device");
-        setDeviceNote(next ? "Private mode: speech, translation and record checks stay on this device." : "Cloud mode: the full models, online.");
+        setDeviceNote(next ? "Private mode: record checks run here. Speech and translation use the local server." : "Cloud mode: the full models, online.");
         return;
       }
       if (e.key === "v" || e.key === "V") {

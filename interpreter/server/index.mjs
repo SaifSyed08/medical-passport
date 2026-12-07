@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { MODELS, HttpError, transcribe, chatJSON, chatJSONObject, speech } from "./openai.mjs";
 import { LOCAL_MODELS, transcribeLocal, chatJSONLocal, chatJSONObjectLocal, speechLocal, localStatus, translateRecordLocal } from "./local.mjs";
 import { interpretLocal } from "./localInterpret.mjs";
-import { contextByRules } from "./rules.mjs";
+import { contextByRules, localizeContextItems } from "./rules.mjs";
 import { cachedTranslation, recordKey } from "./recordCache.mjs";
 import { addReadings, READINGS_SCHEMA, readingsPrompt } from "./readings.mjs";
 import {
@@ -18,7 +18,7 @@ import {
   CONTEXT_SCHEMA, contextPrompt, contextUser,
   EQUIV_SCHEMA, equivPrompt, langName,
 } from "./prompts.mjs";
-import { findCurated, curatedMentionedIn, curatedEquivalent, equivalentLine, norm, localizeDrug, localizeNames } from "./drugs.mjs";
+import { findCurated, curatedMentionedIn, curatedEquivalent, equivalentLine, norm, localizeDrug } from "./drugs.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PROD = process.argv.includes("--prod") || process.env.NODE_ENV === "production";
@@ -227,14 +227,6 @@ app.post("/api/interpret", wrap(async (req, res) => {
 
 /* ---------------------------------------------------------------- record context */
 
-function recordIds(record) {
-  const ids = new Set();
-  for (const v of Object.values(record || {})) {
-    if (Array.isArray(v)) for (const item of v) if (item && typeof item.id === "string") ids.add(item.id);
-  }
-  return ids;
-}
-
 app.post("/api/context", wrap(async (req, res) => {
   const text = str(req.body?.text, 2000).trim();
   const record = req.body?.record;
@@ -256,12 +248,7 @@ app.post("/api/context", wrap(async (req, res) => {
     // second later, but the translation never waits for them (they run beside the interpreter call).
     effort: process.env.CONTEXT_EFFORT || "low",
   });
-  const ids = recordIds(record);
-  // Medicine names on the cards read the local way (salbutamol -> albuterol for a US clinician).
-  const home = code(record?.patient?.homeCountry, local).toUpperCase();
-  const items = arr(out.items, 3)
-    .filter((i) => ids.has(i.id))
-    .map((i) => ({ ...i, title: localizeNames(i.title, home, local), detail: localizeNames(i.detail, home, local), why: localizeNames(i.why, home, local) }));
+  const items = localizeContextItems(arr(out.items, 3), record, local);
   res.json({ items, ms: Date.now() - t0 });
 }));
 

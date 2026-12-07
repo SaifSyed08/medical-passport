@@ -84,14 +84,14 @@ In a loud room, switch to **Tap to talk** under ⋯. **⌨ Type** runs typed tex
 
 ## Private mode (P)
 
-Press **P** and everything that carries the patient's voice, words or record is answered on this machine. The phone marks each request, and the server sends it to local models instead of OpenAI. Nothing falls back to the cloud: if a local model is missing, the line fails and says so. The models are phone-sized (int8, about 1.6 GB in all), the same class that runs on a phone today. In this demo they run on the laptop that serves the app.
+Private mode is on by default. Press **P** to switch modes. The live record check runs in the phone’s browser with the bundled medication table and demo rules. Audio, translation and speech synthesis requests are sent to the machine serving the app, where local models handle them. Nothing falls back to the cloud: if a local model is missing, the line fails and says so. The server models total about 1.6 GB and require the laptop setup below.
 
 | Step | Cloud | Private |
 | --- | --- | --- |
 | Speech to text | `gpt-transcribe` | Whisper small (464 MB, int8 at load) picks the language. Each language can have its own **speech pack**: Nepali uses a Whisper small fine-tuned on Nepali (240 MB int8), because the general model writes Nepali in Latin letters or as Hindi |
 | Translation | `gpt-6-luna` | NLLB-200 distilled 600M (618 MB int8): one translation model for 200 languages, about half a second a line on the CPU. Medicine names are swapped for placeholders before translating and put back afterwards in the listener's local form, e.g. *albuterol (Asthalin)* |
 | Medicine names | the model + the curated table | The curated table plus the patient's own list, matched by sound as well as spelling, so *glucofaje*, *एस्थालिन* and *アモチシシリン* still count |
-| Record alerts | `gpt-6-luna` | Rules (`server/rules.mjs`): a line naming a penicillin, an NSAID or contrast dye raises the matching allergy, and NSAIDs or contrast raise kidney trouble. Alert text is in the clinician's language. The rules know only those families; the cloud model knows every drug |
+| Record alerts | `gpt-6-luna` | Browser rules (`server/rules.mjs`): a line naming a penicillin, an NSAID or contrast dye raises the matching allergy, and NSAIDs or contrast raise kidney trouble. Alert text is in the clinician's language. The demo rules cover those three families |
 | Voice | `gpt-4o-mini-tts` | Piper, one 60–75 MB voice per language |
 | Record translation | `gpt-6-luna` | NLLB, field by field |
 
@@ -202,6 +202,6 @@ Read the first column with care: private mode was built against those 16 lines, 
 - Document scanning downloads Tesseract's engine and English language data from a CDN the first time; scan once online before an offline demo.
 - `scripts/demo-regressions.mjs`'s scroll check is timing-sensitive and occasionally fails on a slow machine; rerun it.
 - In cloud mode the demo record is sent to the model to find context and to translate. A real version needs consent, data minimization and a BAA-covered provider, or private mode.
-- Private mode runs its models on the laptop serving the app, not yet inside the phone app itself; the models are sized for a phone (int8, about 1.6 GB).
+- Private mode evaluates live record alerts in the browser. Live transcription, translation, spoken playback and full-record translation still depend on the local model server. End-to-end offline operation and iPhone performance remain unverified.
 - Record tiles are AI summaries of the patient's own record. Each tile links back to its source entry.
 - Not yet tested on a physical iPhone or Android. On iOS the mic is released during playback, and audio is unlocked on the first tap.
