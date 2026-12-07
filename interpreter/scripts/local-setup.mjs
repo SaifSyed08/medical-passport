@@ -31,8 +31,10 @@ const py = (code) => run(PY, ["-c", code]);
 const pkgs = ["faster-whisper", "ctranslate2", "sentencepiece", "piper-tts", "huggingface_hub"];
 if (langs.includes("ja")) pkgs.push("pyopenjtalk-plus");
 const nepali = langs.includes("ne") && !fs.existsSync(".cache/stt/small-nepali-ct2/model.bin");
-if (nepali) pkgs.push("transformers", "torch");
-run(PY, ["-m", "pip", "install", "--user", ...pkgs]);
+const needsTokenizer = langs.includes("ne") && !fs.existsSync(".cache/stt/small-nepali-ct2/tokenizer.json");
+if (nepali || needsTokenizer) pkgs.push("transformers", "torch");
+const inVenv = spawnSync(PY, ["-c", "import sys; print(int(sys.prefix != sys.base_prefix))"], { encoding: "utf8" }).stdout?.trim() === "1";
+run(PY, ["-m", "pip", "install", ...(inVenv ? [] : ["--user"]), ...pkgs]);
 
 if (!fs.existsSync(".cache/mt/nllb-600m-int8/model.bin")) {
   py(`from huggingface_hub import snapshot_download; snapshot_download("JustFrederik/nllb-200-distilled-600M-ct2-int8", local_dir=".cache/mt/nllb-600m-int8")`);
@@ -42,6 +44,11 @@ if (nepali) {
   // Whisper small fine-tuned on Nepali, converted to int8 for CTranslate2.
   run(PY, ["-m", "ctranslate2.converters.transformers", "--model", "aamoshdahal/whisper-small-nepali", "--output_dir", ".cache/stt/small-nepali-ct2",
     "--quantization", "int8", "--copy_files", "tokenizer_config.json", "preprocessor_config.json", "vocab.json", "merges.txt"]);
+}
+
+if (needsTokenizer) {
+  // faster-whisper loads tokenizer.json locally and otherwise tries to fetch one on first use.
+  py(`from transformers import AutoTokenizer; tokenizer = AutoTokenizer.from_pretrained("aamoshdahal/whisper-small-nepali"); tokenizer.backend_tokenizer.save(".cache/stt/small-nepali-ct2/tokenizer.json")`);
 }
 
 fs.mkdirSync(".cache/piper", { recursive: true });

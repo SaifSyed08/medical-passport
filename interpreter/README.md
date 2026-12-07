@@ -101,6 +101,8 @@ Set up once (free; needs Python 3.10+; downloads the models into `.cache/`):
 npm run local:setup        # or: npm run local:setup -- --langs es,en
 ```
 
+For a Mac-only preview, run `npm run dev -- --localhost` and open the printed localhost URL. This mode binds to loopback and rejects requests from other origins.
+
 The server starts the local models (`server/local/sidecar.py`, on 127.0.0.1 only) the first time P is pressed. They use an NVIDIA GPU when one is there, borrowing Ollama's CUDA libraries if it's installed, and run on the CPU otherwise. `LOCAL_TRANSLATOR=llm` sends translation to a local Ollama model instead (default `gemma3:4b`, 3.4 GB). It's slower, about 6 s a line, and worse from English into Nepali. Smaller models (Gemma 3 1B, Qwen3 1.7B) mistranslated medical lines ("penicillin antibiotic" came back as "penile lesions"), so the default uses a translation model, not a chat model.
 
 Demo mode (D) is a recording either way: it makes no calls at all.

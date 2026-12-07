@@ -25,8 +25,21 @@ const PROD = process.argv.includes("--prod") || process.env.NODE_ENV === "produc
 const PORT = Number(process.env.PORT || 5173);
 const HTTPS_PORT = Number(process.env.HTTPS_PORT || 5443);
 
+const localhostOnly = process.argv.includes("--localhost");
+const bindHost = localhostOnly ? "127.0.0.1" : undefined;
 const app = express();
 app.disable("x-powered-by");
+if (localhostOnly) {
+  const hosts = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
+  app.use((req, res, next) => {
+    const host = req.get("host");
+    const origin = req.get("origin");
+    if (!hosts.has(host) || (origin && origin !== `http://${host}`) || req.get("sec-fetch-site") === "cross-site" && req.path.startsWith("/api/")) {
+      return res.sendStatus(403);
+    }
+    next();
+  });
+}
 
 // Optional access code for when the server is reachable from the internet (e.g. through a tunnel):
 // open https://<host>/?code=<ACCESS_CODE> once on the phone; a cookie keeps it unlocked.
@@ -457,14 +470,14 @@ async function certificate() {
   return { key: pems.private, cert: pems.cert };
 }
 
-http.createServer(app).listen(PORT, () => {
+http.createServer(app).listen(PORT, bindHost, () => {
   console.log(`\nParity (${PROD ? "prod" : "dev"})`);
   console.log(`  this computer:  http://localhost:${PORT}`);
   console.log(`  models: stt=${MODELS.stt} llm=${MODELS.llm} context=${MODELS.context} tts=${MODELS.tts}`);
   if (!process.env.OPENAI_API_KEY) console.log("  WARNING: OPENAI_API_KEY is not set");
   if (ACCESS_CODE) console.log(`  locked: open any URL with ?code=${ACCESS_CODE} once per device`);
 });
-if (!process.argv.includes("--no-https")) {
+if (!localhostOnly && !process.argv.includes("--no-https")) {
   certificate()
     .then((tls) => {
       https.createServer(tls, app).listen(HTTPS_PORT, () => {
