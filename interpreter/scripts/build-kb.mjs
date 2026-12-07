@@ -42,7 +42,7 @@ const groups = {};
 for (const [id, g] of Object.entries(C.GROUPS)) {
   const members = Object.entries(ing).filter(([, [, ...codes]]) =>
     codes.some((c) => g.atc.some((p) => c.startsWith(p)) && !(g.exclude || []).some((x) => c.startsWith(x)))).map(([rx]) => rx);
-  groups[id] = { name: g.name, atc: g.atc, members };
+  groups[id] = { name: g.name, atc: g.atc, members, classWide: Boolean(g.classWide) };
 }
 
 // ---------------------------------------------------------------- lexicon
@@ -78,6 +78,11 @@ for (const [name, alts] of Object.entries(C.SYNONYMS)) {
   for (const a of alts) add(a, ids.map((x) => `i:${x}`), { force: true });
 }
 for (const [brand, rxs] of Object.entries(brands.brands)) add(brand, rxs.map((x) => `i:${x}`));
+for (const [brand, names] of Object.entries(C.MEXICO_BRANDS)) {
+  const ids = names.map((n) => byName.get(n)).filter(Boolean);
+  if (ids.length !== names.length) console.warn(`Mexican brand with an unknown ingredient: ${brand} (${names.join(", ")})`);
+  add(brand, ids.map((x) => `i:${x}`), { force: true });
+}
 // Mexican registrations: the ingredient is written in Spanish, so look it up through the lexicon itself.
 // Spanish INNs often only add a vowel to the English name (carboplatino, cisplatino, olanzapina): try without it.
 const lookup = (text) => {
@@ -99,6 +104,42 @@ for (const e of CURATED) {
 }
 for (const [id, g] of Object.entries(C.GROUPS)) for (const t of g.terms) add(t, [`g:${id}`], { force: true });
 
+// ---------------------------------------------------------------- near-spelling deny list
+// Fuzzy matching ("ibuprophen") must never turn an ordinary word into a drug: "translate" is two edits from Trandate,
+// "contracted" from contrast. Every dictionary word within reach of a single-word lexicon entry is shipped as a deny list.
+const FUZZY_MIN = 6;
+const reach = (n) => (n >= 10 ? 2 : 1);
+function lev(a, b, limit) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); best = Math.min(best, cur[j]); }
+    if (best > limit) return limit + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+const singles = new Map();
+for (const k of Object.keys(lex)) if (!k.includes(" ") && !k.includes("*") && k.length >= FUZZY_MIN - 2) (singles.get(k[0] + k.length) || singles.set(k[0] + k.length, []).get(k[0] + k.length)).push(k);
+const deny = new Set();
+// The system word list has no inflections, so "stings" or "contracted" are added from "sting" and "contract".
+const words = new Set();
+for (const w of dict) {
+  if (!/^[a-z]+$/.test(w) || w.length < FUZZY_MIN - 3) continue;
+  words.add(w);
+  for (const end of ["s", "es", "ed", "d", "ing", "er", "ers", "ly"]) words.add(w + end);
+  if (w.endsWith("e")) words.add(w.slice(0, -1) + "ing");
+}
+for (const w of words) {
+  if (w.length < FUZZY_MIN) continue;
+  const f = fold(w);
+  if (f.length < FUZZY_MIN || lex[f]) continue;
+  const r = reach(f.length);
+  let near = false;
+  for (let len = f.length - r; len <= f.length + r && !near; len++) for (const k of singles.get(f[0] + len) || []) if (lev(f, k, r) <= r) { near = true; break; }
+  if (near) deny.add(f);
+}
+
 // ---------------------------------------------------------------- phrase patterns
 const pat = (list) => list.map((t) => (LATIN.test(t) ? foldTerm(t) : `@${t}`)); // "@" marks a raw (non-Latin) term
 const kb = {
@@ -114,6 +155,8 @@ const kb = {
   groups,
   lex,
   raw,
+  deny: [...deny].sort(),
+  fuzzy: { min: FUZZY_MIN, long: 10 },
   conditions: Object.fromEntries(Object.entries(C.CONDITIONS).map(([id, c]) => [id, {
     name: c.name, record: pat(c.record), say: pat(c.say), treatedBy: c.treatedBy || [],
     labs: (c.labs || []).map((l) => ({ name: pat(l.name), flag: l.flag })),
@@ -131,4 +174,4 @@ for (const r of kb.rules) if (r.exposure.endsWith("undefined")) throw new Error(
 fs.writeFileSync("knowledge/kb.json", JSON.stringify(kb));
 const size = fs.statSync("knowledge/kb.json").size;
 console.log(`kb.json ${(size / 1024).toFixed(0)} KiB · ${Object.keys(ing).length} ingredients · ${Object.keys(lex).length} terms (+${Object.keys(raw).length} non-Latin) · ` +
-  `${mx} COFEPRIS brands · ${skipped} ambiguous terms skipped · groups: ${Object.entries(groups).map(([k, g]) => `${k} ${g.members.length}`).join(", ")}`);
+  `${mx} COFEPRIS brands · ${deny.size} dictionary words denied for near-spelling · ${skipped} ambiguous terms skipped · groups: ${Object.entries(groups).map(([k, g]) => `${k} ${g.members.length}`).join(", ")}`);

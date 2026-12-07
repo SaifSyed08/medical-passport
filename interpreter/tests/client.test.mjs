@@ -106,7 +106,7 @@ test("a brand outside the demo table resolves through its ATC class", async () =
   const [card] = run(record, "I will prescribe Dolobid.");
   assert.equal(card.id, "family");
   assert.equal(card.level, "alert");
-  assert.match(card.why, /NSAID group.*ATC M01/);
+  assert.match(card.why, /NSAID group.*diflunisal · RxCUI \d+ · ATC N02BA/);
   assert.equal(run(record, "We will avoid Dolobid.")[0].level, "relevant");
   // A single-ingredient allergy does not become a class allergy: Dolobid is diflunisal, not ibuprofen.
   assert.deepEqual(run({ allergies: [{ id: "other", substance: "ibuprofen" }] }, "Start Dolobid."), []);

@@ -58,6 +58,8 @@ export function compileProfile(record: Record<string, unknown>): Profile {
     // An entry the knowledge base can't place (kiwi) still matches by its own words.
     const explicitGroups = new Set(refsIn(substance).filter((r) => r.startsWith("g:")).map((r) => r.slice(2)));
     const words = tokenize(substance).map((t) => t.f).filter((f) => f.length >= 4);
+    // Class-wide groups (penicillins, ACE inhibitors): one member on record covers the class.
+    for (const [g, def] of Object.entries(kb.groups)) if (def.classWide && [...e.ings].some((rx) => def.members.includes(rx))) explicitGroups.add(g);
     p.allergies.push({ row, ings: e.ings, groups: explicitGroups, words });
   }
   for (const row of p.sections.medications) {
@@ -79,6 +81,11 @@ export function compileProfile(record: Record<string, unknown>): Profile {
     const name = str(row.name);
     const tokens = tokenize(name);
     for (const [id, names] of Object.entries(kb.labs)) if (findPatterns(name, tokens, names).length) push(p.labRows, id, row);
+  }
+  // In AERD an aspirin allergy is an NSAID-class reaction (COX-1 inhibition), so it covers every NSAID.
+  if (p.basis.has("aerd")) {
+    const aspirin = Object.entries(kb.ing).find(([, [n]]) => n === "aspirin")?.[0];
+    for (const a of p.allergies) if (aspirin && a.ings.has(aspirin)) a.groups.add("nsaid");
   }
   for (const row of p.sections.documents) {
     const title = str(row.title);

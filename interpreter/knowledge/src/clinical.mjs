@@ -16,6 +16,9 @@ export const GROUPS = {
   penicillin: {
     name: { en: "penicillin", es: "penicilina", ja: "ペニシリン", ne: "पेनिसिलिन" },
     atc: ["J01C"],
+    exclude: ["J01CG"], // beta-lactamase inhibitors (tazobactam, sulbactam) are not penicillins
+    // An allergy to one member is managed as an allergy to the class (cross-reactivity through the shared core).
+    classWide: true,
     terms: ["penicillin*", "penicilina*", "penicillin class", "betalactam* penicillin*", "ペニシリン", "पेनिसिलिन"],
   },
   cephalosporin: {
@@ -26,7 +29,7 @@ export const GROUPS = {
   carbapenem: { name: { en: "carbapenem", es: "carbapenémico" }, atc: ["J01DH"], terms: ["carbapenem*"] },
   sulfonamide: {
     name: { en: "sulfonamide antibiotic", es: "sulfonamida" },
-    atc: ["J01E"],
+    atc: ["J01EB", "J01EC", "J01ED", "J01EE"], // not J01EA: trimethoprim is not a sulfonamide
     terms: ["sulfa", "sulfa drug*", "sulfonamide*", "sulfas", "sulfamida*", "sulfonamida*"],
   },
   macrolide: { name: { en: "macrolide", es: "macrólido" }, atc: ["J01FA"], terms: ["macrolide*", "macrolido*"] },
@@ -34,8 +37,9 @@ export const GROUPS = {
   nsaid: {
     name: { en: "NSAID", es: "AINE", ja: "NSAIDs", ne: "NSAID" },
     // Systemic, topical and ophthalmic NSAIDs, and salicylates (aspirin).
-    atc: ["M01AA", "M01AB", "M01AC", "M01AE", "M01AG", "M01AH", "M01AX01", "M01AX02", "M02AA", "S01BC", "N02BA", "B01AC06", "N02AJ"],
-    exclude: [],
+    atc: ["M01AA", "M01AB", "M01AC", "M01AE", "M01AG", "M01AH", "M01AX01", "M01AX02", "M02AA", "S01BC", "N02BA", "B01AC06", "N02AJ", "N02BB02"],
+    // Metamizole (N02BB02) is a pyrazolone, not an NSAID, but cross-reacts in NSAID hypersensitivity and AERD.
+    exclude: ["M02AA05", "N02BA16"],
     terms: ["nsaid*", "aine*", "antiinflamatorio* no esteroide*", "anti inflammator*", "antiinflamatorio*", "nonsteroidal*", "non steroidal*",
       "ロキソニン", "ロキソプロフェン", "イブプロフェン", "ジクロフェナク", "ケトロラク", "ナプロキセン", "アスピリン", "ボルタレン", "セレコックス",
       "आइबुप्रोफेन", "इबुप्रोफेन", "आईबुप्रोफेन", "डाइक्लोफेनाक", "डिक्लोफेनाक", "डाईक्लोफेनाक", "केटोरोलाक", "एस्पिरिन", "नेप्रोक्सेन"],
@@ -47,7 +51,8 @@ export const GROUPS = {
     exclude: ["N02BA01", "N02BA51", "N02BA71"],
     terms: [],
   },
-  opioid: { name: { en: "opioid", es: "opioide" }, atc: ["N02A", "R05DA", "N07BC"], terms: ["opioid*", "opiate*", "opioide*", "opiaceo*", "narcotic*"] },
+  // Not lofexidine, dextromethorphan or noscapine (N07BC04, R05DA09, R05DA07).
+  opioid: { name: { en: "opioid", es: "opioide" }, atc: ["N02A", "N01AH", "R05DA01", "R05DA03", "R05DA04", "R05DA08", "N07BC01", "N07BC02", "N07BC05"], terms: ["opioid*", "opiate*", "opioide*", "opiaceo*", "narcotic*"] },
   benzodiazepine: { name: { en: "benzodiazepine", es: "benzodiacepina" }, atc: ["N05BA", "N05CD", "N03AE"], terms: ["benzodiazepine*", "benzo", "benzos", "benzodiacepina*"] },
   "beta-blocker-nonselective": {
     name: { en: "non-selective beta-blocker", es: "betabloqueador no selectivo" },
@@ -55,7 +60,8 @@ export const GROUPS = {
     terms: [],
   },
   "beta-blocker": { name: { en: "beta-blocker", es: "betabloqueador" }, atc: ["C07"], terms: ["beta blocker*", "betabloqueador*", "beta bloqueador*"] },
-  "ace-inhibitor": { name: { en: "ACE inhibitor", es: "IECA" }, atc: ["C09A", "C09B"], terms: ["ace inhibitor*", "ieca"] },
+  // ACE-inhibitor angioedema and cough are class effects: one member on record covers the class.
+  "ace-inhibitor": { name: { en: "ACE inhibitor", es: "IECA" }, atc: ["C09A", "C09B"], classWide: true, terms: ["ace inhibitor*", "ieca"] },
   arb: { name: { en: "ARB", es: "ARA-II" }, atc: ["C09C", "C09D"], terms: ["arb", "arbs", "ara ii", "ara 2"] },
   anticoagulant: { name: { en: "anticoagulant", es: "anticoagulante" }, atc: ["B01AA", "B01AB", "B01AE", "B01AF"], terms: ["anticoagulant*", "blood thinner*", "anticoagulante*"] },
   metformin: { name: { en: "metformin", es: "metformina" }, atc: ["A10BA02", "A10BD"], terms: [] },
@@ -66,7 +72,7 @@ export const GROUPS = {
     terms: ["contrast", "contrast dye", "iv contrast", "iodinated contrast", "iodine contrast", "contrast media", "contrast medium", "the dye", "dye for", "iodine dye", "x ray dye",
       "contraste", "medio de contraste", "contraste yodado", "yodo", "造影剤", "造影", "ヨード", "कन्ट्रास्ट", "कन्ट्राष्ट", "डाइ", "डाई"],
   },
-  gadolinium: { name: { en: "gadolinium contrast", es: "gadolinio" }, atc: ["V08CA"], terms: ["gadolinium", "gadolinio", "mri contrast"] },
+  gadolinium: { name: { en: "gadolinium contrast", es: "gadolinio" }, atc: ["V08CA"], exclude: ["V08CA05", "V08CA07"], terms: ["gadolinium", "gadolinio", "mri contrast"] },
   "inhaled-asthma": { name: { en: "asthma inhaler", es: "inhalador para asma" }, atc: ["R03A", "R03B"], terms: [] },
 };
 
@@ -77,7 +83,21 @@ export const STOP_TERMS = ["iodine", "dye", "contrast", "water", "oxygen", "air"
   "dolor", "pain", "fever", "ibu", "advance", "relief", "care", "plus", "max", "extra", "forte", "rapid", "night", "day", "cold", "flu"];
 
 // Ingredients RxClass lists only as salts (no ATC-coded IN), added by hand: [rxcui, name, ...ATC codes].
-export const EXTRA_INGREDIENTS = [["10582", "levothyroxine", "H03AA01"], ["3523", "dipyrone", "N02BB02"]];
+// Common Mexican brands that RxNorm (a US vocabulary) does not list, with their ingredients. Hand-entered from the
+// products' labelling; a stand-in for importing the full COFEPRIS registry. Brand → ingredient names as RxNorm spells them.
+export const MEXICO_BRANDS = {
+  "Tempra": ["acetaminophen"], "Conmel": ["dipyrone"], "Neo-Melubrina": ["dipyrone"], "Buscapina": ["butylscopolamine"],
+  "Buscapina Compositum": ["butylscopolamine", "dipyrone"], "Dolo-Neurobión": ["diclofenac", "thiamine", "pyridoxine"],
+  "Benzetacil": ["penicillin g"], "Pentrexyl": ["ampicillin"], "Clamoxin": ["amoxicillin"],
+  "Dolac": ["ketorolac"], "Flanax": ["naproxen"], "Mesulid": ["nimesulide"], "Arcoxia": ["etoricoxib"], "Rantudil": ["acemetacin"],
+  "Tafil": ["alprazolam"], "Rivotril": ["clonazepam"], "Losec": ["omeprazole"], "Eutirox": ["levothyroxine"], "Norvas": ["amlodipine"],
+  "Lopresor": ["metoprolol"], "Dabex": ["metformin"], "Tramal": ["tramadol"], "Ciprobay": ["ciprofloxacin"], "Flagyl": ["metronidazole"],
+  "Mucosolvan": ["ambroxol"], "Aspirina": ["aspirin"], "Alka-Seltzer": ["aspirin"], "Next": ["ibuprofen", "acetaminophen"],
+};
+
+export const EXTRA_INGREDIENTS = [["10582", "levothyroxine", "H03AA01"], ["3523", "dipyrone", "N02BB02"], ["6693", "mefenamic acid", "M01AG01"],
+  ["321064", "olmesartan", "C09CA08"], ["5690", "imipenem", "J01DH51"], ["1546432", "gadopentetate", "V08CA01"], ["802624", "gadoxetate", "V08CA10"],
+  ["2353", "clorazepate", "N05BA05"], ["25482", "gadoterate", "V08CA02"], ["1597609", "ceftolozane", "J01DI54"]];
 
 // Spanish and other names for ingredients that a suffix rule cannot derive (build-kb derives -cillin→-cilina, -ol, -ida…).
 export const SYNONYMS = {
@@ -144,14 +164,13 @@ export const CONDITIONS = {
   hypertension: {
     name: { en: "Hypertension", es: "Hipertensión", ja: "高血圧", ne: "उच्च रक्तचाप" },
     record: ["hypertension", "high blood pressure", "hipertension*", "presion alta", "高血圧", "उच्च रक्तचाप"],
-    say: ["hypertension", "high blood pressure", "blood pressure … high", "pressure … running high", "hipertension*", "presion alta", "presion … nubes", "presion … alta", "pastilla … presion", "medicina … presion", "blood pressure pill*", "blood pressure medic*", "高血圧", "血圧", "रक्तचाप", "प्रेसर"],
+    say: ["hypertension", "high blood pressure", "blood pressure … high", "pressure … running high", "hipertension*", "presion alta", "presion … nubes", "presion … alta", "pastilla … presion", "medicina … presion", "blood pressure pill*", "blood pressure medi*", "pressure is high", "pressure … too high", "para la presion", "高血圧", "血圧", "रक्तचाप", "प्रेसर"],
     treatedBy: ["C02", "C03", "C07", "C08", "C09"],
   },
   "heart-failure": {
     name: { en: "Heart failure", es: "Insuficiencia cardiaca" },
     record: ["heart failure", "chf", "hfref", "hfpef", "insuficiencia cardiaca", "falla cardiaca", "心不全"],
     say: ["heart failure", "insuficiencia cardiaca", "falla cardiaca", "weak heart", "heart … pump* … weak*", "pump* … weak*", "corazon … debil", "bombea … debil", "心不全"],
-    labs: [{ name: ["bnp", "nt probnp", "pro bnp"], flag: "H" }],
     treatedBy: ["C03", "C07", "C09", "C01"],
   },
   "coronary-disease": {
@@ -163,7 +182,7 @@ export const CONDITIONS = {
   copd: {
     name: { en: "COPD", es: "EPOC" },
     record: ["copd", "epoc", "chronic obstructive*", "enfermedad pulmonar obstructiva*", "emphysema", "enfisema"],
-    say: ["copd", "epoc", "emphysema", "enfisema"],
+    say: ["copd", "epoc", "emphysema", "enfisema", "lungs", "pulmones"],
     treatedBy: ["R03"],
   },
   "peptic-ulcer": {
@@ -179,7 +198,7 @@ export const CONDITIONS = {
   "back-pain": {
     name: { en: "Back pain", es: "Dolor de espalda", ne: "ढाड दुखाइ" },
     record: ["back pain", "low back pain", "lumbago", "lumbalgia", "dolor de espalda", "腰痛", "ढाड"],
-    say: ["back pain", "my back", "lower back", "back hurts", "dolor de espalda", "me duele la espalda", "lumbalgia", "腰痛", "腰が痛", "ढाड", "कम्मर"],
+    say: ["back pain", "my back", "your back", "lower back", "back hurts", "back spasm*", "dolor de espalda", "la espalda", "me duele la espalda", "lumbalgia", "ciatica", "sciatica", "腰痛", "腰が痛", "ढाड", "कम्मर"],
   },
   gout: {
     name: { en: "Gout", es: "Gota" },
@@ -216,7 +235,7 @@ export const SYMPTOMS = {
     conditions: ["asthma", "copd", "heart-failure"],
   },
   cough: { say: ["cough*", "tos", "咳", "खोकी"], conditions: ["asthma", "copd"] },
-  "back-pain": { say: ["back pain", "my back", "back hurts", "lower back", "dolor de espalda", "me duele la espalda", "腰が痛", "ढाड", "कम्मर"], conditions: ["back-pain"] },
+  "back-pain": { say: ["back pain", "my back", "your back", "back hurts", "lower back", "back spasm*", "dolor de espalda", "la espalda", "ciatica", "sciatica", "腰が痛", "ढाड", "कम्मर"], conditions: ["back-pain"] },
   hyperglycemia: { say: ["sugar … high", "blood sugar", "glucosa … alta", "azucar … alt*", "thirsty all the time", "mucha sed", "血糖"], conditions: ["diabetes"] },
   hypoglycemia: { say: ["low sugar", "sugar … low", "hypo", "shaky and sweaty", "azucar … baj*", "hipoglucemia", "低血糖"], conditions: ["diabetes"] },
   "kidney-symptoms": { say: ["kidneys", "rinones", "urinating less", "orino poco", "swollen ankles", "pies hinchados"], conditions: ["renal-impairment", "heart-failure"] },
@@ -240,7 +259,7 @@ export const PROCEDURES = {
   "mri-contrast": { say: ["mri with contrast", "mri with gadolinium", "resonancia con contraste", "resonancia con gadolinio", "gadolinium", "gadolinio"], exposure: "gadolinium" },
 };
 // Phrases that remove contrast from a plan, matched before anything else in a clause.
-export const NO_CONTRAST = ["non contrast", "noncontrast", "without contrast", "without iv contrast", "without dye", "no contrast", "sin contraste", "sin medio de contraste", "simple sin contraste", "造影なし", "単純ct"];
+export const NO_CONTRAST = ["in contrast", "by contrast", "contrast to", "contrast with", "en contraste", "por contraste", "non contrast", "noncontrast", "without contrast", "without iv contrast", "without dye", "no contrast", "sin contraste", "sin medio de contraste", "simple sin contraste", "造影なし", "単純ct"];
 
 // ---------------------------------------------------------------- rules (exposure × patient state)
 // exposure: a group id or an ingredient name. patient: a condition id, or "med:<group>" for a medicine the patient takes,
@@ -329,4 +348,5 @@ export const LABS = {
   ketones: ["ketone*", "cetona*"],
   eosinophils: ["eosinophil*", "eosinofil*"],
   hemoglobin: ["hemoglobin", "hemoglobina", "hgb"],
+  tsh: ["tsh", "thyroid stimulating hormone", "tirotropina", "hormona estimulante de tiroides"],
 };

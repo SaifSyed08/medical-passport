@@ -9,9 +9,11 @@ export type KB = {
   built: string;
   sources: Record<string, string>;
   ing: Record<string, string[]>;
-  groups: Record<string, { name: Names; atc: string[]; members: string[] }>;
+  groups: Record<string, { name: Names; atc: string[]; members: string[]; classWide: boolean }>;
   lex: Record<string, string[]>;
   raw: Record<string, string[]>;
+  deny: string[];
+  fuzzy: { min: number; long: number };
   conditions: Record<string, { name: Names; record: string[]; say: string[]; treatedBy: string[]; labs: { name: string[]; flag: string }[] }>;
   symptoms: Record<string, { say: string[]; conditions: string[] }>;
   procedures: Record<string, { say: string[]; exposure?: string; possible?: string }>;
@@ -99,7 +101,8 @@ const patterned: [string, string[]][] = [];
 for (const [k, refs] of Object.entries(kb.lex)) (k.includes("*") || k.includes("…") ? patterned.push([k, refs]) : exact.set(k, refs));
 // Single long words, by length, for near-spellings ("ibuprophen", "amoxicillan", "sefalexin").
 const byLength = new Map<number, string[]>();
-for (const k of exact.keys()) if (!k.includes(" ") && k.length >= 6) (byLength.get(k.length) || byLength.set(k.length, []).get(k.length)!).push(k);
+for (const k of exact.keys()) if (!k.includes(" ") && k.length >= kb.fuzzy.min - 2) (byLength.get(k.length) || byLength.set(k.length, []).get(k.length)!).push(k);
+const deny = new Set(kb.deny);
 
 const skeleton = (f: string) => f.replace(/l/g, "r").replace(/[aeiou]/g, "").replace(/(.)\1+/g, "$1");
 const skeletons = new Map<string, string[]>();
@@ -126,7 +129,7 @@ function lev(a: string, b: string, limit: number) {
 }
 
 function nearest(f: string): string | null {
-  const limit = f.length >= 9 ? 2 : 1;
+  const limit = f.length >= kb.fuzzy.long ? 2 : 1;
   let best: string | null = null;
   let bestD = limit + 1;
   for (let len = f.length - limit; len <= f.length + limit; len++) {
@@ -174,7 +177,7 @@ export function findDrugs(text: string, tokens: Token[]): Mention[] {
     if (refs) out.push({ s: t.s, e: t.e, surface: text.slice(t.s, t.e), refs, fuzzy: true });
   }
   for (const t of tokens) {
-    if (t.f.length < 6 || taken(t.s, t.e)) continue;
+    if (t.f.length < kb.fuzzy.min || deny.has(t.f) || taken(t.s, t.e)) continue;
     const k = nearest(t.f);
     if (k) out.push({ s: t.s, e: t.e, surface: text.slice(t.s, t.e), refs: exact.get(k)!, fuzzy: true });
   }
