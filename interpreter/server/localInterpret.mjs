@@ -8,7 +8,7 @@
 import { norm } from "./drugs.mjs";
 import { translateLocal } from "./local.mjs";
 import { fixHeard } from "./families.mjs";
-import { findMentions } from "./medicineMentions.mjs";
+import { findMentions, stripDose } from "./medicineMentions.mjs";
 
 export { findMentions, fold, romanizeDevanagari } from "./medicineMentions.mjs";
 

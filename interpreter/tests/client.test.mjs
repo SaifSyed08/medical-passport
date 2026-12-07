@@ -77,3 +77,13 @@ test("private context checks the record without posting it to the server", async
   assert.equal(fetch.mock.callCount(), 1);
   assert.equal(fetch.mock.calls[0].arguments[0], "/api/context");
 });
+
+test("offline history retrieves English and Spanish conditions and preserves ingredient identity", async () => {
+  const { historyMatches } = await import("../src/lib/historyMatches.ts");
+  const record = { conditions: [{ id: "bp", name: "Hipertensión" }], allergies: [{ id: "li", substance: "lisinopril" }] };
+  assert.deepEqual(historyMatches(record, "a history of high blood pressure", "en").map(row => row.id), ["bp"]);
+  const allergy = historyMatches(record, "Previously took lisinopril.", "en")[0];
+  assert.equal(allergy.level, "relevant");
+  assert.match(allergy.why, /RxCUI \d+/);
+  assert.deepEqual(historyMatches(record, "no historical notes", "en"), []);
+});

@@ -73,7 +73,7 @@ function lev(a, b) {
 
 /* ---------------------------------------------------------------- medicine names */
 
-const stripDose = (s) => String(s || "").replace(/\s+\d+(\.\d+)?\s*(mg|mcg|µg|g|ml)\b.*$/i, "").replace(/\s*\(.*\)\s*$/, "").trim();
+export const stripDose = (s) => String(s || "").replace(/\s+\d+(\.\d+)?\s*(mg|mcg|µg|g|ml)\b.*$/i, "").replace(/\s*\(.*\)\s*$/, "").trim();
 
 // A patient's medicine by its brand first: "Flexon (ibuprofen + paracetamol)" is the combination, not paracetamol.
 const curatedFor = (m) => findCurated(stripDose(m.name)) || findCurated(m.generic) || findCurated(`${m.name} ${m.generic}`);

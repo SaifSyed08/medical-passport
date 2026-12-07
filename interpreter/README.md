@@ -205,3 +205,13 @@ Read the first column with care: private mode was built against those 16 lines, 
 - Private mode evaluates live record alerts in the browser. Live transcription, translation, spoken playback and full-record translation still depend on the local model server. End-to-end offline operation and iPhone performance remain unverified.
 - Record tiles are AI summaries of the patient's own record. Each tile links back to its source entry.
 - Not yet tested on a physical iPhone or Android. On iOS the mic is released during playback, and audio is unlocked on the first tap.
+
+### Native English–Spanish prototype
+
+Open `TandemPrivate.swiftpm` in Xcode with the iOS 26 SDK and select an iPhone signing team. Install both language packs in Apple Translate. Select the speaker, record or type their words, and translate. A missing on-device speech recognizer or translation pack reports an error. The native screen can read the translation aloud.
+
+Use **Open patient record** with a JSON export in the interpreter persona format. The native prototype keeps the selected record in memory, compares the utterance in the record's language against entry titles, and shows up to three related entries. It uses Apple’s general sentence embeddings when available and exact phrase matches otherwise. Similarity matches are retrieval suggestions. The native screen is separate from the web interpreter.
+
+### Offline terminology and evidence
+
+The web interpreter uses an RxNorm ingredient index for exact matches to recorded allergy substances and a small English–Spanish phrase list for condition retrieval. The source SQLite database and browser index are in `knowledge/`. To refresh both, download the RxNav `/REST/allconcepts.json?tty=IN` response and pass its path to `python3 scripts/build-ingredients.py`. The candidate rule in that directory records the FDA label version, supporting section and review status. It is excluded from live decisions pending review.
