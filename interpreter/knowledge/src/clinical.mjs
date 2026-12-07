@@ -40,6 +40,13 @@ export const GROUPS = {
       "ロキソニン", "ロキソプロフェン", "イブプロフェン", "ジクロフェナク", "ケトロラク", "ナプロキセン", "アスピリン", "ボルタレン", "セレコックス",
       "आइबुप्रोफेन", "इबुप्रोफेन", "आईबुप्रोफेन", "डाइक्लोफेनाक", "डिक्लोफेनाक", "डाईक्लोफेनाक", "केटोरोलाक", "एस्पिरिन", "नेप्रोक्सेन"],
   },
+  // FDA's NSAID class labeling (renal, cardiovascular and heart-failure warnings) does not cover aspirin.
+  "nsaid-nonaspirin": {
+    name: { en: "NSAID", es: "AINE", ja: "NSAIDs", ne: "NSAID" },
+    atc: ["M01AA", "M01AB", "M01AC", "M01AE", "M01AG", "M01AH", "M01AX01", "M01AX02", "M02AA", "N02BA"],
+    exclude: ["N02BA01", "N02BA51", "N02BA71"],
+    terms: [],
+  },
   opioid: { name: { en: "opioid", es: "opioide" }, atc: ["N02A", "R05DA", "N07BC"], terms: ["opioid*", "opiate*", "opioide*", "opiaceo*", "narcotic*"] },
   benzodiazepine: { name: { en: "benzodiazepine", es: "benzodiacepina" }, atc: ["N05BA", "N05CD", "N03AE"], terms: ["benzodiazepine*", "benzo", "benzos", "benzodiacepina*"] },
   "beta-blocker-nonselective": {
@@ -137,13 +144,14 @@ export const CONDITIONS = {
   hypertension: {
     name: { en: "Hypertension", es: "Hipertensión", ja: "高血圧", ne: "उच्च रक्तचाप" },
     record: ["hypertension", "high blood pressure", "hipertension*", "presion alta", "高血圧", "उच्च रक्तचाप"],
-    say: ["hypertension", "high blood pressure", "blood pressure … high", "pressure … running high", "hipertension*", "presion alta", "presion … nubes", "presion … alta", "高血圧", "血圧", "रक्तचाप", "प्रेसर"],
+    say: ["hypertension", "high blood pressure", "blood pressure … high", "pressure … running high", "hipertension*", "presion alta", "presion … nubes", "presion … alta", "pastilla … presion", "medicina … presion", "blood pressure pill*", "blood pressure medic*", "高血圧", "血圧", "रक्तचाप", "प्रेसर"],
     treatedBy: ["C02", "C03", "C07", "C08", "C09"],
   },
   "heart-failure": {
     name: { en: "Heart failure", es: "Insuficiencia cardiaca" },
     record: ["heart failure", "chf", "hfref", "hfpef", "insuficiencia cardiaca", "falla cardiaca", "心不全"],
-    say: ["heart failure", "insuficiencia cardiaca", "falla cardiaca", "心不全"],
+    say: ["heart failure", "insuficiencia cardiaca", "falla cardiaca", "weak heart", "heart … pump* … weak*", "pump* … weak*", "corazon … debil", "bombea … debil", "心不全"],
+    labs: [{ name: ["bnp", "nt probnp", "pro bnp"], flag: "H" }],
     treatedBy: ["C03", "C07", "C09", "C01"],
   },
   "coronary-disease": {
@@ -171,7 +179,21 @@ export const CONDITIONS = {
   "back-pain": {
     name: { en: "Back pain", es: "Dolor de espalda", ne: "ढाड दुखाइ" },
     record: ["back pain", "low back pain", "lumbago", "lumbalgia", "dolor de espalda", "腰痛", "ढाड"],
-    say: ["back pain", "my back", "lower back", "back hurts", "dolor de espalda", "me duele la espalda", "lumbalgia", "腰痛", "腰が痛", "ढाड"],
+    say: ["back pain", "my back", "lower back", "back hurts", "dolor de espalda", "me duele la espalda", "lumbalgia", "腰痛", "腰が痛", "ढाड", "कम्मर"],
+  },
+  gout: {
+    name: { en: "Gout", es: "Gota" },
+    record: ["gout*", "gota", "痛風"], say: ["gout*", "gota", "痛風"],
+    labs: [{ name: ["uric acid", "acido urico", "urate"], flag: "H" }], treatedBy: ["M04"],
+  },
+  migraine: {
+    name: { en: "Migraine", es: "Migraña" },
+    record: ["migrain*", "migrana*", "jaqueca", "片頭痛", "माइग्रेन"], say: ["migrain*", "migrana*", "jaqueca", "片頭痛", "माइग्रेन"], treatedBy: ["N02C"],
+  },
+  "atrial-fibrillation": {
+    name: { en: "Atrial fibrillation", es: "Fibrilación auricular" },
+    record: ["atrial fibrillation", "afib", "a fib", "fibrilacion auricular", "fibrilacion atrial", "心房細動"],
+    say: ["atrial fibrillation", "afib", "a fib", "fibrilacion*", "irregular heartbeat", "arritmia", "心房細動"], treatedBy: ["B01A", "C01", "C07", "C08D"],
   },
   epilepsy: { name: { en: "Epilepsy", es: "Epilepsia" }, record: ["epilep*", "seizure*", "convulsion*"], say: ["epilep*", "seizure*", "convulsion*"], treatedBy: ["N03"] },
   hypothyroidism: { name: { en: "Hypothyroidism", es: "Hipotiroidismo" }, record: ["hypothyroid*", "hipotiroid*"], say: ["thyroid", "tiroides", "hypothyroid*", "hipotiroid*"], treatedBy: ["H03A"] },
@@ -194,10 +216,12 @@ export const SYMPTOMS = {
     conditions: ["asthma", "copd", "heart-failure"],
   },
   cough: { say: ["cough*", "tos", "咳", "खोकी"], conditions: ["asthma", "copd"] },
-  "back-pain": { say: ["back pain", "my back", "back hurts", "lower back", "dolor de espalda", "me duele la espalda", "腰が痛", "ढाड"], conditions: ["back-pain"] },
+  "back-pain": { say: ["back pain", "my back", "back hurts", "lower back", "dolor de espalda", "me duele la espalda", "腰が痛", "ढाड", "कम्मर"], conditions: ["back-pain"] },
   hyperglycemia: { say: ["sugar … high", "blood sugar", "glucosa … alta", "azucar … alt*", "thirsty all the time", "mucha sed", "血糖"], conditions: ["diabetes"] },
   hypoglycemia: { say: ["low sugar", "sugar … low", "hypo", "shaky and sweaty", "azucar … baj*", "hipoglucemia", "低血糖"], conditions: ["diabetes"] },
   "kidney-symptoms": { say: ["kidneys", "rinones", "urinating less", "orino poco", "swollen ankles", "pies hinchados"], conditions: ["renal-impairment", "heart-failure"] },
+  headache: { say: ["headache*", "migrain*", "head hurts", "dolor de cabeza", "me duele … cabeza", "jaqueca", "頭痛", "頭が痛", "टाउको दुख"], conditions: ["migraine"] },
+  palpitations: { say: ["palpitation*", "heart … racing", "heart … pounding", "heart … skipping", "racing heart", "corazon acelerado", "corazon … brinca", "palpitacion*", "動悸", "मुटु … धड्क"], conditions: ["atrial-fibrillation", "coronary-disease", "heart-failure"] },
   vomiting: { say: ["vomit*", "throwing up", "vomit*", "nausea*", "吐き気", "嘔吐", "बान्ता"], conditions: ["dka"] },
 };
 
@@ -209,7 +233,7 @@ export const PROCEDURES = {
   },
   ct: {
     // A CT without a stated protocol may or may not use contrast: the contrast rows become relevant, not alerts.
-    say: ["ct", "ct scan", "cat scan", "computed tomography", "tac", "tomografia*", "シーティー", "सिटी स्क्यान", "सिटी"],
+    say: ["ct", "ct scan", "cat scan", "computed tomography", "tac", "tomografia*", "シーティー", "सिटी स्क्यान", "सिटी", "सीटी"],
     possible: "iodinated-contrast",
   },
   angiogram: { say: ["angiogra*", "cardiac cath*", "cateterismo", "angiografia*", "pyelogra*", "urogra*"], exposure: "iodinated-contrast" },
@@ -223,7 +247,7 @@ export const NO_CONTRAST = ["non contrast", "noncontrast", "without contrast", "
 // or "allergy:<group>" for a recorded allergy to a group (cross-reactivity). level: "alert" or "relevant" (a caution).
 const LABEL = "https://dailymed.nlm.nih.gov/dailymed/";
 export const RULES = [
-  { id: "nsaid-renal", exposure: "nsaid", patient: "renal-impairment", level: "alert",
+  { id: "nsaid-renal", exposure: "nsaid-nonaspirin", patient: "renal-impairment", level: "alert",
     why: { en: "NSAIDs can worsen kidney function.", es: "Los AINE pueden empeorar la función renal.", ja: "NSAIDsは腎機能を悪化させることがあります。", ne: "NSAID ले मृगौलाको कार्य बिगार्न सक्छ।" },
     source: "FDA NSAID class labeling, Warnings and Precautions: Renal Toxicity", url: LABEL },
   { id: "contrast-renal", exposure: "iodinated-contrast", patient: "renal-impairment", level: "alert",
@@ -238,7 +262,7 @@ export const RULES = [
   { id: "nsbb-asthma", exposure: "beta-blocker-nonselective", patient: "asthma", level: "alert",
     why: { en: "Non-selective beta-blockers can cause bronchospasm in asthma.", es: "Los betabloqueadores no selectivos pueden causar broncoespasmo en el asma." },
     source: "Propranolol label, Contraindications: bronchial asthma", url: LABEL },
-  { id: "nsaid-hf", exposure: "nsaid", patient: "heart-failure", level: "alert",
+  { id: "nsaid-hf", exposure: "nsaid-nonaspirin", patient: "heart-failure", level: "alert",
     why: { en: "NSAIDs can worsen heart failure (fluid retention).", es: "Los AINE pueden empeorar la insuficiencia cardiaca." },
     source: "FDA NSAID class labeling, Warnings: Heart Failure and Edema", url: LABEL },
   { id: "tzd-hf", exposure: "thiazolidinedione", patient: "heart-failure", level: "alert",
@@ -275,9 +299,9 @@ export const RULES = [
 // "What medicines do you take?" brings up every medicine row; "any other allergies?" every allergy. Needs a question
 // (a "?" or a question opener) so a statement like "the medicines are in my bag" stays quiet.
 export const SECTIONS = {
-  medications: ["what … medicine*", "what … medication*", "what … meds", "what … pills", "what … taking", "taking any … medic*", "taking anything",
-    "on any medic*", "any medic*", "current medic*", "medication list", "list … medic*", "que medicamento*", "que medicina*", "que … toma", "que … esta tomando",
-    "toma … medicamento*", "toma algun*", "algun medicamento", "medicamentos actuales", "何か薬", "飲んでいる薬", "お薬", "कुन औषधि", "के औषधि"],
+  medications: ["what … medi*", "what … meds", "what … pills", "what … taking", "taking any … medi*", "taking anything",
+    "on any medi*", "any medi*", "medicines … take", "medications … take", "all … medi*", "pills … take", "current medic*", "medication list", "list … medi*", "que medicamento*", "que medicina*", "que … toma", "que … esta tomando",
+    "toma … medicamento*", "toma algun*", "algun medicamento", "medicamentos actuales", "何か薬", "飲んでいる薬", "お薬", "薬を全部", "कुन औषधि", "के औषधि"],
   allergies: ["allerg*", "alergi*", "alergic*", "アレルギー", "एलर्जी"],
   conditions: ["medical condition*", "medical problem*", "health problem*", "chronic …", "medical history", "past history", "any … illness*", "any … disease*",
     "other conditions", "enfermedad*", "padece …", "problemas de salud", "antecedentes", "condiciones medicas", "持病", "既往歴", "रोग"],
@@ -285,7 +309,24 @@ export const SECTIONS = {
     "urgencias", "internad*", "入院", "手術", "अस्पताल", "शल्यक्रिया"],
 };
 export const QUESTION = ["what", "which", "do you", "are you", "have you", "any", "anything", "tell me", "can you tell", "list", "que", "cual*", "tiene",
-  "toma", "ha tenido", "ha estado", "alguna", "algun", "algo", "digame", "usted", "ですか", "ますか", "何", "छ?", "के", "कुन"];
+  "toma", "ha tenido", "ha estado", "alguna", "algun", "algo", "digame", "usted", "ですか", "ますか", "何", "教えて", "छ?", "के", "कुन"];
 
 // Small talk that never brings anything up, even when a word in it matches.
 export const QUIET = ["thank*", "gracias", "bye", "adios", "goodbye", "hello", "hola", "buenos dias", "good morning", "ありがとう", "お大事に", "धन्यवाद", "नमस्ते"];
+
+// ---------------------------------------------------------------- labs said aloud
+// A line naming a lab ("your A1c", "el potasio") brings up the patient's rows for it. Record lab names are matched the same way.
+export const LABS = {
+  a1c: ["a1c", "hba1c", "hemoglobin a1c", "glycated hemoglobin", "hemoglobina glucosilada", "hemoglobina glicada"],
+  glucose: ["glucose", "blood sugar", "fasting sugar", "glucosa", "azucar en ayuno"],
+  creatinine: ["creatinin*"],
+  egfr: ["egfr", "gfr", "tfg*", "filtrado glomerular", "kidney function test"],
+  potassium: ["potassium", "potasio"],
+  sodium: ["sodium", "sodio"],
+  "uric-acid": ["uric acid", "acido urico", "urate"],
+  bnp: ["bnp", "nt probnp", "pro bnp"],
+  inr: ["inr", "pt inr"],
+  ketones: ["ketone*", "cetona*"],
+  eosinophils: ["eosinophil*", "eosinofil*"],
+  hemoglobin: ["hemoglobin", "hemoglobina", "hgb"],
+};

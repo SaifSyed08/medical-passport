@@ -17,7 +17,12 @@ const dict = new Set(fs.existsSync("/usr/share/dict/words") ? fs.readFileSync("/
 const LATIN = /^[\p{Script=Latin}\d\s'’.\-/*…+(),&]+$/u;
 // A term is split into words, each folded; "*" (prefix) and "…" (gap) survive folding.
 const foldTerm = (t) => t.normalize("NFC").toLowerCase().replace(/['’]/g, " ").split(/[\s\-/]+/).filter(Boolean)
-  .map((w) => (w === "…" ? "…" : fold(w.replace(/\*$/, "")) + (w.endsWith("*") ? "*" : ""))).filter((w) => w && w !== "*").join(" ");
+  .map((w) => (w === "…" ? "…" : w.endsWith("*") ? prefixStem(w.slice(0, -1)) : fold(w))).filter((w) => w && w !== "*").join(" ");
+// fold() spells "c" as "k" or "s" depending on the next letter, so a stem can't end on it: "medic*" would miss "medicine".
+function prefixStem(w) {
+  const f = fold(w.replace(/c$/, ""));
+  return f ? `${f}*` : "";
+}
 const stop = new Set(C.STOP_TERMS.map(foldTerm));
 
 // ---------------------------------------------------------------- ingredients
@@ -74,7 +79,14 @@ for (const [name, alts] of Object.entries(C.SYNONYMS)) {
 }
 for (const [brand, rxs] of Object.entries(brands.brands)) add(brand, rxs.map((x) => `i:${x}`));
 // Mexican registrations: the ingredient is written in Spanish, so look it up through the lexicon itself.
-const lookup = (text) => lex[foldTerm(text)] || lex[foldTerm(text.split(/\s+/)[0])] || null;
+// Spanish INNs often only add a vowel to the English name (carboplatino, cisplatino, olanzapina): try without it.
+const lookup = (text) => {
+  for (const t of [text, text.split(/\s+/)[0]]) {
+    const hit = lex[foldTerm(t)] || lex[foldTerm(t.replace(/[oa]$/i, ""))];
+    if (hit) return hit;
+  }
+  return null;
+};
 let mx = 0;
 for (const r of mexico.registrations) {
   const refs = r.ingredient.split(/\s*[,/+]\s*|\s+y\s+/).map((p) => lookup(p.trim())).filter(Boolean).flat();
@@ -112,6 +124,7 @@ const kb = {
   rules: C.RULES.map((r) => ({ ...r, exposure: C.GROUPS[r.exposure] ? `g:${r.exposure}` : `i:${byName.get(r.exposure)}`, status: "demo rule, not clinically reviewed" })),
   sections: Object.fromEntries(Object.entries(C.SECTIONS).map(([k, v]) => [k, pat(v)])),
   question: pat(C.QUESTION),
+  labs: Object.fromEntries(Object.entries(C.LABS).map(([k, v]) => [k, pat(v)])),
   quiet: pat(C.QUIET),
 };
 for (const r of kb.rules) if (r.exposure.endsWith("undefined")) throw new Error(`rule ${r.id}: unknown exposure`);

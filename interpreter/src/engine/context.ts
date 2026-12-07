@@ -8,7 +8,7 @@ import { kb, tokenize, findDrugs, findPatterns, hasPattern, expand, atcOf, ingNa
 import { profileFor, type Profile, type Row } from "./profile.ts";
 import { mentionIntent } from "../../server/mentionIntent.mjs";
 import { patientDialogue } from "../../server/dialogueScope.mjs";
-import { findMentions } from "../../server/medicineMentions.mjs";
+import { findMentions, fold, stripDose } from "../../server/medicineMentions.mjs";
 import { fixHeard } from "../../server/families.mjs";
 
 export type Item = { id: string; level: "alert" | "relevant"; title: string; detail: string; why: string };
@@ -21,7 +21,7 @@ const T: Record<string, {
 }> = {
   en: {
     allergy: (f) => `${cap(f)} allergy`, member: (w, f) => `${cap(w)} is in the ${f} group.`, contains: (w, f) => `${cap(w)} contains ${f}.`,
-    recorded: (sev) => `The record lists a ${sev ? `${sev} ` : ""}allergy.`, sev: { severe: "severe", moderate: "moderate", mild: "mild" },
+    recorded: (sev) => `The record lists ${sev ? `a ${sev}` : "an"} allergy.`, sev: { severe: "severe", moderate: "moderate", mild: "mild" },
     own: "On the patient's medication list.", symptom: "History to review for this symptom. Its cause remains undetermined.",
     mentioned: (w) => `Mentioned: “${w}”.`, asked: "Asked about this part of the record.",
     ctMaybe: "A CT was discussed. Confirm whether IV contrast is planned.", treats: "The patient's medicine for this condition.",
@@ -57,18 +57,26 @@ const str = (v: unknown) => (typeof v === "string" ? v : "");
 const nameIn = (names: Partial<Record<string, string>>, lang: string) => names[lang] || names.en || "";
 
 // ---------------------------------------------------------------- intent of one mention
-type Intent = "planned" | "unspecified" | "question" | "hypothetical" | "avoided" | "past" | "allergy-report";
+type Intent = "planned" | "unspecified" | "question" | "hypothetical" | "avoided" | "past" | "allergy-report" | "other-person";
 const RISKY: Intent[] = ["planned", "unspecified", "question", "hypothetical"];
-const DIVIDER = /[;!\n]|[.](?!\d)|\b(?:but|pero|instead|en cambio)\b/i;
-const ALLERGY_WORDS = /\b(?:allerg\w*|al[eé]rgic\w*|alergi\w*|reaction|reacci[oó]n|hives|anaphyla\w*|anafila\w*)\b|アレルギー|एलर्जी/iu;
+const DIVIDER = /[;!\n]|[.](?!\d)|\b(?:but|pero|instead(?! of)|en cambio)\b/i;
+const ALLERGY_WORDS = /\b(?:allerg\w*|al[eé]rgic\w*|alergi\w*|react\w*|reacci[oó]n|reaccion\w*|hives|anaphyla\w*|anafila\w*)\b|アレルギー|एलर्जी/iu;
+// Someone else's medicine: a relative or friend as the subject of the clause, in any of the four languages.
+const OTHER_PERSON = /\b(?:my|his|her|our|your)\s+(?:mother|father|mom|mum|dad|sister|brother|wife|husband|partner|son|daughter|child|kid|baby|grandmother|grandfather|grandma|grandpa|cousin|aunt|uncle|roommate|friend|neighbou?r|coworker)\b|\b(?:mi|su|tu)\s+(?:madre|padre|mam[aá]|pap[aá]|hermana|hermano|esposa|esposo|marido|pareja|hija|hijo|beb[eé]|abuela|abuelo|prim[oa]|t[ií][oa]|amig[oa]|vecin[oa]|compañer[oa])\b|(?:मेरी?|मेरो)\s*(?:आमा|बुबा|बहिनी|दिदी|भाइ|दाजु|श्रीमती|श्रीमान|छोरा|छोरी|साथी)|(?:母|父|妻|夫|姉|妹|兄|弟|息子|娘|友達|ルームメイト)(?:が|は)/iu;
+// Past use: a year, "years ago", childhood, or a past-tense reaction story, unless the line also says it is happening now.
+const PAST = /\b(?:(?:in|en|back in|since)\s+)?(?:19|20)\d\d\b|\byears? ago\b|\bhace\s+(?:\w+\s+)?(?:años|meses)\b|\bas a (?:child|kid)\b|\bwhen I was\b|\bde (?:niñ[oa]|pequeñ[oa]|chic[oa])\b|\bcuando era\b|\b(?:made my|gave me (?:hives|a rash)|me dieron|me tom[eé]|tom[eé]|took|was given|had taken|used to take)\b|[०-९]{4}|थियो|थिए|ました。?$/iu;
+const NOW = /\b(?:today|now|this morning|tonight|right now|currently|hoy|ahora|esta mañana|esta noche|actualmente|estoy tomando|sigo tomando|I am taking|I.m taking|still taking|still on|daily|every day|cada día|diario|todas las mañanas)\b|आज|अहिले|今日|今/iu;
 const ASKING = /\b(?:have you (?:ever )?(?:taken|had|used|been given|received)|can you take|could you take|is it ok(?:ay)? (?:if|to)|ha tomado|ha usado|le han dado|puede tomar|puedo tomar|podr[ií]a tomar)\b/i;
-const NEGATED_BEFORE = /\b(?:no|not|never|nunca|ni|avoid|without|sin)\s+(?:\w+\s+){0,1}$/i;
+// "No ibuprofen or aspirin", "instead of Keflex": a negator a few plain words back (no comma in between) governs a list.
+const NEGATED_BEFORE = /(?:\b(?:no|not|never|nunca|ni|avoid|without|sin|stop|stopping|instead of|en lugar de|en vez de|rather than)\b)[^,.;:!?]{0,40}$/i;
 
 function intentOf(text: string, sp: Span): Intent {
   const prefix = text.slice(0, sp.s).split(DIVIDER).at(-1) || "";
   const suffix = text.slice(sp.e).split(DIVIDER)[0] || "";
   const clause = prefix + text.slice(sp.s, sp.e) + suffix;
+  if (OTHER_PERSON.test(clause) && !/\b(?:me|my own|for you|para usted|para m[ií]|I am|I'm|estoy)\b/i.test(clause.replace(OTHER_PERSON, ""))) return "other-person";
   if (ALLERGY_WORDS.test(clause) && !ASKING.test(clause)) return "allergy-report";
+  if (PAST.test(clause) && !NOW.test(clause) && !ASKING.test(clause)) return "past";
   const base = mentionIntent(text, sp.s, sp.e) as string;
   if (base === "avoided" || base === "past") return base;
   if (NEGATED_BEFORE.test(prefix) && !/[?¿]/.test(clause)) return "avoided";
@@ -119,11 +127,15 @@ export function checkLine(input: Input): Item[] {
     if (e.ings.size || e.groups.size) exposures.push({ ...e, span: m, surface: m.surface, intent: intentOf(text, m) });
   }
   const ownMeds = profile.sections.medications as { id: string; name: string; generic: string }[];
-  for (const m of findMentions(text, ownMeds) as { start: number; end: number; surface: string; med: Row | null }[]) {
+  const ownNames = new Set(ownMeds.flatMap((m) => [m.name, str(m.name).split(/\s+/)[0], str(m.generic).split(/[\s+]/)[0]]).map((n) => fold(stripDose(n))));
+  for (const m of findMentions(text, ownMeds) as { start: number; end: number; surface: string; name: string; med: Row | null }[]) {
     if (!m.med) continue;
+    // A near-spelling counts only against the patient's own names: "water" is not the curated brand "Bayer".
+    if (fold(m.surface) !== fold(m.name) && !ownNames.has(fold(m.name))) continue;
     const entry = profile.meds.find((x) => x.row.id === m.med!.id);
     const span = { s: m.start, e: m.end };
     const intent = intentOf(text, span);
+    if (intent === "other-person") continue;
     add(m.med, "relevant", 1, rowTitle(m.med), [str(m.med.generic), str(m.med.dose), str(m.med.schedule)].filter(Boolean).join(" · "), `${L.own}${intent in L.intent ? ` ${L.intent[intent]}` : ""}`);
     if (entry) exposures.push({ ings: entry.ings, groups: entry.groups, span, surface: m.surface, intent });
   }
@@ -138,6 +150,7 @@ export function checkLine(input: Input): Item[] {
 
   // 2. allergies and rules, per exposure.
   for (const x of exposures) {
+    if (x.intent === "other-person") continue;
     const risky = RISKY.includes(x.intent) && !x.possible;
     const level: Item["level"] = risky ? "alert" : "relevant";
     const note = x.possible ? L.ctMaybe : L.intent[x.intent] || "";
@@ -162,6 +175,12 @@ export function checkLine(input: Input): Item[] {
         add(row, ruleLevel, 0, title, [rowTitle(row), rowDetail(row)].filter(Boolean).join(" · "), [nameIn(r.why, lang), note, `(${r.source}; ${r.status})`].filter(Boolean).join(" "));
       }
     }
+  }
+  // Labs named aloud ("your A1c", "el potasio"), by the knowledge base's lab names.
+  for (const [labId, names] of Object.entries(kb.labs)) {
+    const sp = findPatterns(text, tokens, names)[0];
+    if (!sp) continue;
+    for (const row of profile.labRows.get(labId) || []) add(row, "relevant", 2, rowTitle(row), rowDetail(row), L.mentioned(text.slice(sp.s, sp.e)));
   }
   // An allergy the knowledge base can't place still comes up when its own words are said ("kiwi").
   for (const a of profile.allergies) {
@@ -200,7 +219,8 @@ export function checkLine(input: Input): Item[] {
 
   // 4. whole-section questions from the clinician: "what medicines do you take?", "any other allergies?"
   let limit = LIMIT;
-  const opener = findPatterns(text, tokens, kb.question).some((q) => q.s <= (tokens[1]?.s ?? 0));
+  // A question opener near the start ("tell me…", "what…"); Japanese and Nepali markers count anywhere ("…教えてください").
+  const opener = findPatterns(text, tokens, kb.question).some((q) => q.s <= (tokens[1]?.s ?? 0) || /[^\x00-\u024f]/.test(text.slice(q.s, q.e)));
   if (input.speaker !== "patient" && (/[?¿？]/.test(text) || opener)) {
     for (const [section, pats] of Object.entries(kb.sections) as [keyof Profile["sections"], string[]][]) {
       if (!hasPattern(text, tokens, pats)) continue;

@@ -18,6 +18,7 @@ export type KB = {
   noContrast: string[];
   rules: { id: string; exposure: string; patient: string; level: "alert" | "relevant"; why: Names; source: string; url: string; status: string }[];
   sections: Record<string, string[]>;
+  labs: Record<string, string[]>;
   question: string[];
   quiet: string[];
 };
@@ -27,7 +28,8 @@ export type Token = { s: number; e: number; f: string };
 export type Span = { s: number; e: number };
 
 // Hyphens and apostrophes split words, as they do when the knowledge base is built ("Neo-Melubrina", "can't").
-const WORD = /[゠-ヿ]+|[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu;
+// Japanese has no spaces: katakana, hiragana and kanji runs are words of their own.
+const WORD = /[゠-ヿ]+|[぀-ゟ]+|[一-鿿]+|[\p{L}\p{N}](?:(?![゠-ヿ぀-ゟ一-鿿])[\p{L}\p{M}\p{N}])*/gu;
 export function tokenize(text: string): Token[] {
   return [...text.matchAll(WORD)].map((m) => ({ s: m.index!, e: m.index! + m[0].length, f: fold(m[0]) as string }));
 }
@@ -99,6 +101,15 @@ for (const [k, refs] of Object.entries(kb.lex)) (k.includes("*") || k.includes("
 const byLength = new Map<number, string[]>();
 for (const k of exact.keys()) if (!k.includes(" ") && k.length >= 6) (byLength.get(k.length) || byLength.set(k.length, []).get(k.length)!).push(k);
 
+const skeleton = (f: string) => f.replace(/l/g, "r").replace(/[aeiou]/g, "").replace(/(.)\1+/g, "$1");
+const skeletons = new Map<string, string[]>();
+for (const [rx, [name]] of Object.entries(kb.ing)) {
+  if (!/^[a-z]+$/.test(name) || name.length < 7) continue;
+  const k = skeleton(fold(name) as string);
+  if (k.length >= 5) skeletons.set(k, skeletons.has(k) ? [] : [`i:${rx}`]);
+}
+for (const [k, v] of skeletons) if (!v.length) skeletons.delete(k);
+
 function lev(a: string, b: string, limit: number) {
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
@@ -155,6 +166,12 @@ export function findDrugs(text: string, tokens: Token[]): Mention[] {
   }
   for (const [t, refs] of Object.entries(kb.raw)) {
     for (const sp of findPatterns(text, tokens, [`@${t}`])) if (!taken(sp.s, sp.e)) out.push({ ...sp, surface: text.slice(sp.s, sp.e), refs });
+  }
+  // Katakana drug names the lexicon lacks ("プロプラノロール"): compare consonant skeletons, l and r merged.
+  for (const t of tokens) {
+    if (taken(t.s, t.e) || !/^[゠-ヿ]+$/.test(text.slice(t.s, t.e))) continue;
+    const refs = skeletons.get(skeleton(t.f));
+    if (refs) out.push({ s: t.s, e: t.e, surface: text.slice(t.s, t.e), refs, fuzzy: true });
   }
   for (const t of tokens) {
     if (t.f.length < 6 || taken(t.s, t.e)) continue;

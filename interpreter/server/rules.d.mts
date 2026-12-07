@@ -6,11 +6,4 @@ type ContextItem = {
   why: string;
 };
 
-export function contextByRules(input: {
-  record: unknown;
-  text: string;
-  speaker: string;
-  doctorLang: string;
-}): ContextItem[];
-
-export function localizeContextItems(items: ContextItem[], record: unknown, local: string): ContextItem[];
+export function localizeContextItems(items: ContextItem[], record: unknown, local: string, limit?: number): ContextItem[];

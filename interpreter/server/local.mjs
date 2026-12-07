@@ -16,7 +16,7 @@ export const LOCAL_MODELS = {
   stt: `whisper-${process.env.LOCAL_STT_MODEL || "small"} int8`,
   mt: "nllb-200-distilled-600M int8",
   tts: "piper (medium voices)",
-  context: "rules (server/rules.mjs)",
+  context: "compiled knowledge base (src/engine)",
   translator: process.env.LOCAL_TRANSLATOR === "llm" ? `ollama ${process.env.LOCAL_LLM_MODEL || "gemma3:4b"}` : "nllb",
   llm: process.env.LOCAL_LLM_MODEL || "gemma3:4b",
 };

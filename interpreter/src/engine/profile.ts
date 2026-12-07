@@ -20,6 +20,8 @@ export type Profile = {
   docs: Map<string, Row[]>;
   /** group id -> medicine rows in that group (for rules like "takes metformin") */
   medGroups: Map<string, Row[]>;
+  /** lab concept id -> lab rows */
+  labRows: Map<string, Row[]>;
   sections: Record<"allergies" | "medications" | "conditions" | "labs" | "documents", Row[]>;
   lang: string;
   home: string;
@@ -31,7 +33,8 @@ const str = (v: unknown) => (typeof v === "string" ? v : "");
 
 export function refsIn(text: string) {
   const t = fixHeard(text);
-  return findDrugs(t, tokenize(t)).filter((m) => !m.fuzzy).flatMap((m) => m.refs);
+  // Near-spellings count here too: record entries are often the Spanish INN ("Carboplatino") of an English name.
+  return findDrugs(t, tokenize(t)).flatMap((m) => m.refs);
 }
 
 function conditionsIn(text: string, which: "record" | "say") {
@@ -44,7 +47,7 @@ const push = <K, V>(m: Map<K, V[]>, k: K, v: V) => { const l = m.get(k) || []; i
 export function compileProfile(record: Record<string, unknown>): Profile {
   const patient = (record.patient || {}) as Record<string, unknown>;
   const p: Profile = {
-    allergies: [], meds: [], basis: new Map(), docs: new Map(), medGroups: new Map(),
+    allergies: [], meds: [], basis: new Map(), docs: new Map(), medGroups: new Map(), labRows: new Map(),
     sections: { allergies: rowsOf(record, "allergies"), medications: rowsOf(record, "medications"), conditions: rowsOf(record, "conditions"), labs: rowsOf(record, "labs"), documents: rowsOf(record, "documents") },
     lang: str(patient.recordLanguage), home: str(patient.homeCountry),
   };
@@ -71,6 +74,11 @@ export function compileProfile(record: Record<string, unknown>): Profile {
     for (const [id, c] of Object.entries(kb.conditions)) {
       if (c.labs.some((l) => l.flag === row.flag && findPatterns(str(row.name), tokens, l.name).length)) push(p.basis, id, row);
     }
+  }
+  for (const row of p.sections.labs) {
+    const name = str(row.name);
+    const tokens = tokenize(name);
+    for (const [id, names] of Object.entries(kb.labs)) if (findPatterns(name, tokens, names).length) push(p.labRows, id, row);
   }
   for (const row of p.sections.documents) {
     const title = str(row.title);

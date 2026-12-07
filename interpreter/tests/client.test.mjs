@@ -79,32 +79,35 @@ test("private context checks the record without posting it to the server", async
 });
 
 test("offline history retrieves English and Spanish conditions and preserves ingredient identity", async () => {
-  const { historyMatches } = await import("../src/lib/historyMatches.ts");
+  const { checkLine } = await import("../src/engine/context.ts");
+  const run = (record, text) => checkLine({ record, text, speaker: "clinician", doctorLang: "en" });
   const record = { conditions: [{ id: "bp", name: "Hipertensión" }], allergies: [{ id: "li", substance: "lisinopril" }] };
-  assert.deepEqual(historyMatches(record, "a history of high blood pressure", "en").map(row => row.id), ["bp"]);
-  const allergy = historyMatches(record, "Previously took lisinopril.", "en")[0];
+  assert.deepEqual(run(record, "a history of high blood pressure").map(row => row.id), ["bp"]);
+  const [allergy] = run(record, "Previously took lisinopril.");
   assert.equal(allergy.level, "relevant");
   assert.match(allergy.why, /RxCUI \d+/);
-  assert.deepEqual(historyMatches(record, "no historical notes", "en"), []);
+  assert.deepEqual(run(record, "no historical notes"), []);
 });
 
-test("historical Mexican registration retrieves a recorded generic without asserting equivalence", async () => {
-  const { historyMatches } = await import("../src/lib/historyMatches.ts");
-  const meds = { medications: [{ id: "m1", name: "Carboplatino", generic: "Carboplatino" }] };
-  const [item] = historyMatches(meds, "Me dieron Karplaquim.", "es");
-  assert.equal(item.id, "m1");
-  assert.equal(item.level, "relevant");
-  assert.match(item.why, /002M2025/);
-  assert.deepEqual(historyMatches(meds, "Karplaquimab", "es"), []);
+test("a 2025 Mexican registration resolves a brand to the recorded generic", async () => {
+  const { checkLine } = await import("../src/engine/context.ts");
+  const record = { allergies: [{ id: "a1", substance: "Carboplatino", reaction: "rash" }] };
+  const [item] = checkLine({ record, text: "Le daremos Karplaquim.", speaker: "clinician", doctorLang: "es" });
+  assert.equal(item.id, "a1");
+  assert.equal(item.level, "alert");
+  // A word that is not near the brand stays quiet; near-spellings (speech recognition) are matched on purpose.
+  assert.deepEqual(checkLine({ record, text: "Vamos a Karpatos.", speaker: "clinician", doctorLang: "es" }), []);
 });
 
-test("a brand outside the demo table resolves through a sourced class edge", async () => {
-  const { ingredientMatches } = await import("../src/lib/ingredientMatches.ts");
+test("a brand outside the demo table resolves through its ATC class", async () => {
+  const { checkLine } = await import("../src/engine/context.ts");
+  const run = (record, text) => checkLine({ record, text, speaker: "clinician", doctorLang: "en" });
   const record = { allergies: [{ id: "family", substance: "NSAIDs", reaction: "swelling" }] };
-  const [card] = ingredientMatches(record, "I will prescribe Dolobid.", "en");
+  const [card] = run(record, "I will prescribe Dolobid.");
   assert.equal(card.id, "family");
   assert.equal(card.level, "alert");
-  assert.match(card.why, /NDC.*Nonsteroidal Anti-inflammatory Drug/);
-  assert.equal(ingredientMatches(record, "We will avoid Dolobid.", "en")[0].level, "relevant");
-  assert.deepEqual(ingredientMatches({ allergies: [{ id: "other", substance: "ibuprofen" }] }, "Start Dolobid.", "en"), []);
+  assert.match(card.why, /NSAID group.*ATC M01/);
+  assert.equal(run(record, "We will avoid Dolobid.")[0].level, "relevant");
+  // A single-ingredient allergy does not become a class allergy: Dolobid is diflunisal, not ibuprofen.
+  assert.deepEqual(run({ allergies: [{ id: "other", substance: "ibuprofen" }] }, "Start Dolobid."), []);
 });
