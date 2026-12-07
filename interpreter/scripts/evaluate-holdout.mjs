@@ -1,6 +1,6 @@
 // Text-only scoring of the private record check (no audio, no models): what the engine does with a perfect transcript.
-//   node --experimental-strip-types --no-warnings scripts/evaluate-holdout.mjs [blind|accuracy|all] [--verbose]
-// blind:    tests/evaluation/holdout-blind.mjs, written by an independent agent from the product spec without the engine code
+//   node --experimental-strip-types --no-warnings scripts/evaluate-holdout.mjs [blind|blind-2|accuracy|all] [--verbose]
+// blind, blind-2: tests/evaluation/holdout-blind*.mjs, each written by an independent agent from the product spec without the engine code
 // accuracy: the 16 tuned + 9 held-out lines of scripts/accuracy.mjs, as text
 // Scores: alerts (a labelled alert row must come back as an alert), extra alerts, required relevant rows (any level),
 // quiet lines (nothing at all), and how many unrequested cards were shown.
@@ -14,11 +14,12 @@ const verbose = process.argv.includes("--verbose");
 const persona = (id) => PERSONAS.find((p) => p.id === id);
 
 const sets = [];
-if (which === "blind" || which === "all") {
-  const { suites: blind } = await import("../tests/evaluation/holdout-blind.mjs");
+for (const [set, file] of [["blind", "holdout-blind.mjs"], ["blind-2", "holdout-blind-2.mjs"]]) {
+  if (which !== set && which !== "all") continue;
+  const { suites: blind } = await import(`../tests/evaluation/${file}`);
   for (const s of blind) {
     const p = typeof s.record === "string" ? persona(s.record) : null;
-    sets.push({ set: "blind", name: s.name, record: p ? recordForContext(p) : s.record, doctorLang: p?.trip.doctorLanguage, local: p?.trip.country || "US",
+    sets.push({ set, name: s.name, record: p ? recordForContext(p) : s.record, doctorLang: p?.trip.doctorLanguage, local: p?.trip.country || "US",
       cases: s.cases.map((c) => ({ ...c, alerts: c.alerts || [], relevant: c.relevant || [] })) });
   }
 }
