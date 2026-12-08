@@ -7,6 +7,7 @@
 //   lab "TFGe 44 (L)"                          -> condition renal-impairment (basis row)
 import { kb, tokenize, findDrugs, findPatterns, expand, atcOf, type Exposure } from "./match.ts";
 import { fixHeard } from "../../server/families.mjs";
+import { fold } from "../../server/medicineMentions.mjs";
 
 export type Row = Record<string, unknown> & { id: string };
 export type AllergyEntry = Exposure & { row: Row; words: string[] };
@@ -29,6 +30,7 @@ export type Profile = {
 
 const rowsOf = (record: Record<string, unknown>, key: string): Row[] =>
   Array.isArray(record[key]) ? (record[key] as Row[]).filter((r) => r && typeof r.id === "string") : [];
+const GENERIC = new Set(["fruit", "fruits", "fruta", "frutas", "food", "foods", "comida", "juice", "jugo", "seasonal", "allergy", "alergia", "severe", "mild", "reaction", "products", "productos", "cream", "crema", "extract"].map((w) => fold(w)));
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
 export function refsIn(text: string) {
@@ -57,7 +59,8 @@ export function compileProfile(record: Record<string, unknown>): Profile {
     // A recorded class allergy covers every member; a single-ingredient allergy covers products containing it.
     // An entry the knowledge base can't place (kiwi) still matches by its own words.
     const explicitGroups = new Set(refsIn(substance).filter((r) => r.startsWith("g:")).map((r) => r.slice(2)));
-    const words = tokenize(substance).map((t) => t.f).filter((f) => f.length >= 4);
+    // Only the allergen's own words: "Kiwi fruit" is matched by "kiwi", not by every "fruit".
+    const words = tokenize(substance.replace(/\(.*?\)/g, " ")).map((t) => t.f).filter((f) => f.length >= 4 && !GENERIC.has(f));
     // Class-wide groups (penicillins, ACE inhibitors): one member on record covers the class.
     for (const [g, def] of Object.entries(kb.groups)) if (def.classWide && [...e.ings].some((rx) => def.members.includes(rx))) explicitGroups.add(g);
     p.allergies.push({ row, ings: e.ings, groups: explicitGroups, words });
