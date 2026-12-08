@@ -70,7 +70,13 @@ export function compileProfile(record: Record<string, unknown>): Profile {
     p.meds.push({ row, ...e, atc });
     for (const g of e.groups) push(p.medGroups, g, row);
   }
-  for (const row of p.sections.conditions) for (const c of conditionsIn(str(row.name), "record")) push(p.basis, c, row);
+  // A condition entry that is denied or resolved ("No diabetes", "Gestational diabetes (2019, resolved)") is no basis for a rule.
+  const inactive = /^\s*(?:no|sin|niega|denies|negative for|negativo)\b|\b(?:resolved|resuelt[oa]|remitid[oa]|ruled out|descartad[oa])\b/i;
+  for (const row of p.sections.conditions) {
+    const text = [str(row.name), str(row.status)].join(" ");
+    if (inactive.test(text)) continue;
+    for (const c of conditionsIn(str(row.name), "record")) push(p.basis, c, row);
+  }
   for (const row of p.sections.labs) {
     const tokens = tokenize(str(row.name));
     for (const [id, c] of Object.entries(kb.conditions)) {
@@ -97,10 +103,21 @@ export function compileProfile(record: Record<string, unknown>): Profile {
 // Recompile only when the record changes: same object and same content means the same profile.
 const cache = new WeakMap<object, { key: string; profile: Profile }>();
 export function profileFor(record: Record<string, unknown>): Profile {
-  const key = JSON.stringify(record);
+  const key = signature(record);
   const hit = cache.get(record);
   if (hit && hit.key === key) return hit.profile;
   const profile = compileProfile(record);
   cache.set(record, { key, profile });
   return profile;
+}
+// Records are replaced, not mutated, in the app; the signature still catches an in-place edit of a row's text.
+// JSON.stringify of the whole record on every line was slow for large records and threw on cycles.
+function signature(record: Record<string, unknown>) {
+  let sig = "";
+  for (const k of ["allergies", "medications", "conditions", "labs", "documents"]) {
+    const rows = Array.isArray(record[k]) ? (record[k] as Record<string, unknown>[]) : [];
+    sig += `${k}${rows.length}|`;
+    for (const r of rows) if (r && typeof r === "object") sig += `${str(r.id)}:${str(r.name)}${str(r.substance)}${str(r.generic)}${str(r.title)}${str(r.flag)}${str(r.status)};`;
+  }
+  return sig;
 }

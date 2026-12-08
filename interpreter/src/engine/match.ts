@@ -103,6 +103,8 @@ for (const [k, refs] of Object.entries(kb.lex)) (k.includes("*") || k.includes("
 const byLength = new Map<number, string[]>();
 for (const k of exact.keys()) if (!k.includes(" ") && k.length >= kb.fuzzy.min - 2) (byLength.get(k.length) || byLength.set(k.length, []).get(k.length)!).push(k);
 const deny = new Set(kb.deny);
+// Spanish verb forms the word list doesn't hold ("controlaste", "tosiera"); no drug name ends this way.
+const SPANISH_VERB = /(?:aste|iste|asteis|iera|ieras|ieran|ieron|aron|aban|ando|iendo|amos|emos|imos|aras|aran|iese|ar[ií]a|er[ií]a|ir[ií]a|ad[oa]s?)$/i; // not -ase (alteplase) or -ida (furosemida)
 
 const skeleton = (f: string) => f.replace(/l/g, "r").replace(/[aeiou]/g, "").replace(/(.)\1+/g, "$1");
 const skeletons = new Map<string, string[]>();
@@ -177,7 +179,7 @@ export function findDrugs(text: string, tokens: Token[]): Mention[] {
     if (refs) out.push({ s: t.s, e: t.e, surface: text.slice(t.s, t.e), refs, fuzzy: true });
   }
   for (const t of tokens) {
-    if (t.f.length < kb.fuzzy.min || deny.has(t.f) || taken(t.s, t.e)) continue;
+    if (t.f.length < kb.fuzzy.min || deny.has(t.f) || SPANISH_VERB.test(text.slice(t.s, t.e)) || taken(t.s, t.e)) continue;
     const k = nearest(t.f);
     if (k) out.push({ s: t.s, e: t.e, surface: text.slice(t.s, t.e), refs: exact.get(k)!, fuzzy: true });
   }

@@ -13,6 +13,14 @@ const atc = JSON.parse(fs.readFileSync(".cache/kb/atc.json", "utf8"));
 const brands = JSON.parse(fs.readFileSync(".cache/kb/brands.json", "utf8"));
 const mexico = JSON.parse(fs.readFileSync("knowledge/mexico-2025.json", "utf8"));
 const dict = new Set(fs.existsSync("/usr/share/dict/words") ? fs.readFileSync("/usr/share/dict/words", "utf8").toLowerCase().split("\n") : []);
+// Everyday English and Spanish words by frequency (FrequencyWords, OpenSubtitles 2018; scripts/fetch-words.sh).
+// Subtitles are conversational, like a clinic visit. The top words can't be a brand name on their own ("next", "cambia", "tiene"),
+// and none of the 50k may be turned into a drug by near-spelling.
+const freq = (l) => (fs.existsSync(`.cache/kb/freq-${l}.txt`) ? fs.readFileSync(`.cache/kb/freq-${l}.txt`, "utf8").split("\n").map((x) => x.split(" ")[0].toLowerCase()).filter((w) => /^\p{L}+$/u.test(w)) : []);
+const spoken = [...freq("en"), ...freq("es")];
+const common = new Set([...freq("en").slice(0, 25000), ...freq("es").slice(0, 25000)]);
+// Compared as folded too: the brand "Tyenne" sounds exactly like "tiene".
+const commonSound = new Set([...common].map((w) => fold(w)).filter((f) => f.length >= 3));
 
 const LATIN = /^[\p{Script=Latin}\d\s'’.\-/*…+(),&]+$/u;
 // A term is split into words, each folded; "*" (prefix) and "…" (gap) survive folding.
@@ -59,7 +67,7 @@ function add(term, refs, { force = false } = {}) {
     return;
   }
   const key = foldTerm(term);
-  if (!key || key.length < 3 || (!force && (stop.has(key) || (dict.has(term.toLowerCase()) && !byName.has(term.toLowerCase()))))) { skipped++; return; }
+  if (!key || key.length < 3 || (!force && (stop.has(key) || ((dict.has(term.toLowerCase()) || common.has(term.toLowerCase()) || commonSound.has(key)) && !byName.has(term.toLowerCase()))))) { skipped++; return; }
   lex[key] = [...new Set([...(lex[key] || []), ...refs])];
 }
 // Suffix rules from English INN to Spanish; fold() already merges ph/f, y/i, accents and double letters.
@@ -124,6 +132,7 @@ for (const k of Object.keys(lex)) if (!k.includes(" ") && !k.includes("*") && k.
 const deny = new Set();
 // The system word list has no inflections, so "stings" or "contracted" are added from "sting" and "contract".
 const words = new Set();
+for (const w of spoken) if (w.length >= FUZZY_MIN) words.add(w);
 for (const w of dict) {
   if (!/^[a-z]+$/.test(w) || w.length < FUZZY_MIN - 3) continue;
   words.add(w);

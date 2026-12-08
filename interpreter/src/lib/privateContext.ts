@@ -17,7 +17,7 @@ export function checkPrivateContext(input: {
   local: string;
 }): ContextResult {
   const start = performance.now();
-  if (!input.text?.trim() || !input.record || typeof input.record !== "object") return { items: [], ms: 0 };
+  if (typeof input.text !== "string" || !input.text.trim() || !input.record || typeof input.record !== "object") return { items: [], ms: 0 };
   const items = checkLine(input);
   if (items.length < LIMIT) {
     const text = patientDialogue(input.text.slice(0, 2000)).trim();
@@ -26,5 +26,5 @@ export function checkPrivateContext(input: {
     }
   }
   const limit = items.length > LIMIT ? SECTION_LIMIT : LIMIT;
-  return { items: localizeContextItems(items, input.record, input.local.toUpperCase(), limit), ms: Math.round(performance.now() - start) };
+  return { items: localizeContextItems(items, input.record, String(input.local || "").toUpperCase(), limit), ms: Math.round(performance.now() - start) };
 }
