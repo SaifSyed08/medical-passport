@@ -1,6 +1,8 @@
 import type { DrugMention, Equivalent, Speaker } from "./types";
-import { deviceHeaders } from "./onDevice.ts";
+import { deviceHeaders, onDevice } from "./onDevice.ts";
 import { accessHeaders } from "./access.ts";
+import { refineContext } from "./fullEncoder.ts";
+import { checkPrivateContext } from "./privateContext.ts";
 import { STATIC, snapPost } from "./staticSite.ts";
 
 /** Every call gives up after a while: a request that hangs on a weak connection must not freeze the conversation. */
@@ -76,7 +78,7 @@ export function interpret(body: Pair & {
 
 export type ContextResult = { items: { id: string; level: "alert" | "relevant"; title: string; detail: string; why: string }[]; ms: number };
 
-export function context(body: {
+export async function context(body: {
   text: string;
   speaker: string;
   record: unknown;
@@ -85,7 +87,8 @@ export function context(body: {
   history: { speaker: string; text: string }[];
   shown: string[];
 }) {
-  return post<ContextResult>("/api/context", body);
+  if (!onDevice()) return post<ContextResult>("/api/context", body);
+  return refineContext(checkPrivateContext(body), body.record, body.text, body.doctorLang);
 }
 
 export function equivalents(body: { home: string; local: string; items: { id: string; name: string; generic: string }[] }) {

@@ -3,19 +3,20 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PERSONAS } from "../src/data/personas.ts";
 import { recordForContext } from "../src/lib/record.ts";
-import { contextByRules } from "../server/rules.mjs";
+import { checkLine } from "../src/engine/context.ts";
 import { detectLanguage, findMentions } from "../server/localInterpret.mjs";
 
 const P = (id) => PERSONAS.find((p) => p.id === id);
 const alerts = (id, speaker, text) =>
-  contextByRules({ record: recordForContext(P(id)), text, speaker, doctorLang: P(id).trip.doctorLanguage });
+  checkLine({ record: recordForContext(P(id)), text, speaker, doctorLang: P(id).trip.doctorLanguage });
 const ids = (items, level = "alert") => items.filter((i) => i.level === level).map((i) => i.id);
 
 test("allergy families raise alerts in any of the four languages", () => {
   assert.deepEqual(ids(alerts("sofia", "clinician", "I'd like to start you on amoxicillin for the infection.")), ["alg_penicilina"]);
   assert.deepEqual(ids(alerts("jordan", "clinician", "ペニシリン系の抗生物質を出しますね。")), ["alg_penicillin"]);
   assert.ok(ids(alerts("sita", "clinician", "Let's try some diclofenac gel on your back.")).includes("alg_nsaid"));
-  assert.deepEqual(ids(alerts("sita", "patient", "मलाई सिटी स्क्यानको डाइले पहिले एलर्जी भएको थियो।")), ["alg_contrast"]);
+  // A patient stating their own allergy brings it up as a record card, not a flashing alert: nothing is being given.
+  assert.deepEqual(ids(alerts("sita", "patient", "मलाई सिटी स्क्यानको डाइले पहिले एलर्जी भएको थियो।"), "relevant"), ["alg_contrast"]);
   const both = ids(alerts("sita", "clinician", "I'll give you a ketorolac shot, then a CT with contrast."));
   assert.ok(both.includes("alg_nsaid") && both.includes("alg_contrast"));
 });
@@ -70,7 +71,7 @@ test("loose matching leaves ordinary words alone and fixes misheard family membe
 });
 
 test("speech-recognition slips in Nepali are fixed only in context", () => {
-  assert.deepEqual(ids(alerts("sita", "patient", "मलाई सिटि स्क्यानको दाइले पहिले एलर्जी भाएको थियो")), ["alg_contrast"]);
+  assert.deepEqual(ids(alerts("sita", "patient", "मलाई सिटि स्क्यानको दाइले पहिले एलर्जी भाएको थियो"), "relevant"), ["alg_contrast"]);
   assert.deepEqual(ids(alerts("sita", "patient", "मेरो दाइले मलाई यहाँ ल्याउनुभयो")), []);
 });
 
@@ -97,7 +98,15 @@ test("family words match whole words only", () => {
     assert.deepEqual(ids(alerts("sofia", "clinician", line)), [], line);
   }
   // Endings still count: plural, Spanish, a Nepali case ending.
-  assert.ok(ids(alerts("sita", "clinician", "No NSAIDs for now.")).includes("alg_nsaid"));
+  assert.ok(ids(alerts("sita", "clinician", "No NSAIDs for now."), "relevant").includes("alg_nsaid"));
   assert.ok(ids(alerts("sofia", "clinician", "Le receto ibuprofeno.")).length > 0);
-  assert.deepEqual(ids(alerts("sita", "patient", "सिटी स्क्यानको डाइले एलर्जी भयो")), ["alg_contrast"]);
+  assert.deepEqual(ids(alerts("sita", "patient", "सिटी स्क्यानको डाइले एलर्जी भयो"), "relevant"), ["alg_contrast"]);
+});
+
+test("adrenal disease and kidney stones alone do not establish reduced kidney function", () => {
+  for (const name of ["Adrenal adenoma", "Kidney stones", "Cálculo renal"]) {
+    const record = { conditions: [{ id: "problem", name }] };
+    const items = checkLine({ record, text: "I will prescribe ibuprofen.", doctorLang: "en", speaker: "clinician" });
+    assert.deepEqual(items, []);
+  }
 });

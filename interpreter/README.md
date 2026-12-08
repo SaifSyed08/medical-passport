@@ -84,14 +84,14 @@ In a loud room, switch to **Tap to talk** under ⋯. **⌨ Type** runs typed tex
 
 ## Private mode (P)
 
-Press **P** and everything that carries the patient's voice, words or record is answered on this machine. The phone marks each request, and the server sends it to local models instead of OpenAI. Nothing falls back to the cloud: if a local model is missing, the line fails and says so. The models are phone-sized (int8, about 1.6 GB in all), the same class that runs on a phone today. In this demo they run on the laptop that serves the app.
+Private mode is on by default. Press **P** to switch modes. The live record check runs in the phone’s browser on a compiled offline knowledge base (no model; see [the offline knowledge engine](#private-mode-record-check-the-offline-knowledge-engine)). Audio, translation and speech synthesis requests are sent to the machine serving the app, where local models handle them. Nothing falls back to the cloud: if a local model is missing, the line fails and says so. The server models total about 1.6 GB and require the laptop setup below.
 
 | Step | Cloud | Private |
 | --- | --- | --- |
 | Speech to text | `gpt-transcribe` | Whisper small (464 MB, int8 at load) picks the language. Each language can have its own **speech pack**: Nepali uses a Whisper small fine-tuned on Nepali (240 MB int8), because the general model writes Nepali in Latin letters or as Hindi |
 | Translation | `gpt-6-luna` | NLLB-200 distilled 600M (618 MB int8): one translation model for 200 languages, about half a second a line on the CPU. Medicine names are swapped for placeholders before translating and put back afterwards in the listener's local form, e.g. *albuterol (Asthalin)* |
 | Medicine names | the model + the curated table | The curated table plus the patient's own list, matched by sound as well as spelling, so *glucofaje*, *एस्थालिन* and *アモチシシリン* still count |
-| Record alerts | `gpt-6-luna` | Rules (`server/rules.mjs`): a line naming a penicillin, an NSAID or contrast dye raises the matching allergy, and NSAIDs or contrast raise kidney trouble. Alert text is in the clinician's language. The rules know only those families; the cloud model knows every drug |
+| Record alerts | `gpt-6-luna` | The offline knowledge engine (`src/engine`): 2,783 RxNorm ingredients with WHO ATC classes, 8.6k brand and generic names in English, Spanish, Japanese and Nepali, and 17 sourced rules, in a 353 KB file. Any recorded allergy (ingredient or class), plus kidney function, AERD, asthma, heart failure, ulcer, pregnancy, anticoagulants and opioids. About 1 ms a line |
 | Voice | `gpt-4o-mini-tts` | Piper, one 60–75 MB voice per language |
 | Record translation | `gpt-6-luna` | NLLB, field by field |
 
@@ -100,6 +100,8 @@ Set up once (free; needs Python 3.10+; downloads the models into `.cache/`):
 ```sh
 npm run local:setup        # or: npm run local:setup -- --langs es,en
 ```
+
+For a Mac-only preview, run `npm run dev -- --localhost` and open the printed localhost URL. This mode binds to loopback and rejects requests from other origins.
 
 The server starts the local models (`server/local/sidecar.py`, on 127.0.0.1 only) the first time P is pressed. They use an NVIDIA GPU when one is there, borrowing Ollama's CUDA libraries if it's installed, and run on the CPU otherwise. `LOCAL_TRANSLATOR=llm` sends translation to a local Ollama model instead (default `gemma3:4b`, 3.4 GB). It's slower, about 6 s a line, and worse from English into Nepali. Smaller models (Gemma 3 1B, Qwen3 1.7B) mistranslated medical lines ("penicillin antibiotic" came back as "penile lesions"), so the default uses a translation model, not a chat model.
 
@@ -196,12 +198,78 @@ The same 16 lines through the private models (`npm run test:accuracy -- --privat
 
 Read the first column with care: private mode was built against those 16 lines, and two fixes target what they exposed. One is a short Nepali glossary ("दम" is asthma, which NLLB reads as breath). The other is reading "दाइ" (brother) as "डाइ" (dye) right after "scan". The held-out column is the honest number. The blind run's misses were "contrast" left untranslated and *फ्लेक्सन* not matched to Flexon, both general bugs fixed since, plus two Nepali lines whose words were misheard ("ढाड", back, became something else; "इन्हेलर" became "इनेलर"). Nepali speech is where private mode is weakest. In the browser run, two of Sita's three spoken lines came out with a wrong word ("stomach" for back) or a wrong meaning, although every alert still fired. The cloud translations read better throughout. The private ones are plainer and sometimes literal ("dos hinchas" for two puffs).
 
+## Private mode's record check: the offline knowledge engine
+
+No language model runs in a conversation. The work is split by when it can be done:
+
+```
+ development (laptop, network)          profile creation (phone, once per record change)     every line (phone, ~1 ms)
+ ─────────────────────────────          ──────────────────────────────────────────────     ─────────────────────────
+ RxNorm ingredients + brands  ─┐        record row ──► concepts                              transcript ──► tokens (folded: accents,
+ WHO ATC classes (RxClass)    ─┤         "Aspirin and NSAIDs (…)" ─► group nsaid               sounds, scripts) ──► drug lexicon,
+ COFEPRIS 2025 registrations  ─┼─► kb.json  "Flexon" ─► ibuprofen + acetaminophen ─► nsaid    procedures, symptoms, conditions,
+ curated table, clinical layer ─┘ (353 KB) "ERC 3b", "TFGe 44 L" ─► renal-impairment          labs, section questions
+ (knowledge/src/clinical.mjs)                                                               ──► intent (planned, avoided, past,
+                                                                                               someone else's, allergy report)
+                                                                                            ──► join with the compiled profile
+                                                                                            ──► cards (alert / relevant)
+```
+
+- **Alerts come from two joins only.** (1) The line exposes the patient to an ingredient, or a member of a drug group, recorded as an allergy. (2) The line exposes the patient to a group that a rule ties to a condition, lab or medicine on the record: non-aspirin NSAIDs or iodinated contrast with reduced kidney function, NSAIDs with AERD, non-selective beta-blockers with asthma, NSAIDs or pioglitazone with heart failure, NSAIDs with an ulcer or an anticoagulant, ACE inhibitors or ARBs in pregnancy, opioids with benzodiazepines, gadolinium with reduced kidney function. Each rule cites its label or guideline, and each card names the RxCUI or ATC code it matched.
+- **It scales by data, not code.** A brand the demo has never heard of (Dolobid, Zosyn, Excedrin, a 2025 COFEPRIS brand) resolves to its ingredients and ATC classes, so an existing allergy or rule covers it. A new drug class is one ATC prefix; a new risk is one row in `RULES`.
+- **Intent decides the level.** A proposed, current or asked-about exposure ("have you ever taken amoxicillin?") alerts. An avoided one ("no ibuprofen or aspirin", "instead of Keflex", "without contrast"), past use ("in 2019 amoxicillin made my throat swell"), someone else's medicine ("mi hijo está tomando amoxicilina", "मेरी बहिनी…") or the patient stating an allergy shows the card without flashing.
+- **Relevant cards** are the patient's own medicines however they're said (*glucofaje*, *फ्लेक्सन*); conditions and labs talked about ("your A1c", "mis riñones ya no filtran bien"); symptoms that point at recorded history, with the medicine that treats it ("chest tightness" brings up asthma and the Ventolin inhaler; "palpitations" brings up atrial fibrillation); and **whole-section questions**: "What medicines do you take?", "Any other allergies?", "Any medical conditions?", "Ever been in hospital or had surgery?" bring up that whole part of the record.
+
+Rebuild the knowledge base (needs the network once):
+
+```sh
+python3 scripts/fetch-atc.py && python3 scripts/fetch-brands.py    # NLM RxNav: ATC classes, RxNorm brands → .cache/kb
+node --experimental-strip-types scripts/build-kb.mjs               # → knowledge/kb.json
+node scripts/build-native-context.mjs                              # → the iOS JavaScriptCore bundle
+```
+
+### How well it does
+
+`node --experimental-strip-types --no-warnings scripts/evaluate-holdout.mjs all --verbose` scores transcripts (text, no audio). The blind sets were written by separate agents from the product spec and the records only, without seeing the engine code.
+
+| Set | Old private engine (ef3149d) | New engine, first and only blind run | After fixes (no longer blind) |
+| --- | --- | --- | --- |
+| Blind set 1 (173 lines, 7 patients) | 60/173 lines; required alerts 40/104 | 132/173; alerts 103/104; 44 extra alerts | 164/173; alerts 104/104; 6 extra |
+| Blind set 2 (134 lines, 6 new US–Mexico patients, written after the set-1 fixes) | 42/134; alerts 12/76 | 105/134; alerts 66/76; 11 extra alerts | 127/134; alerts 75/76; 2 extra |
+
+Blind set 2's first run is the honest number for this engine: **87% of required alerts and no false alarm on quiet lines.** Its misses were mostly Mexican brands absent from RxNorm (Dolo-Neurobión, Benzetacil, Buscapina Compositum, Conmel) and single-ingredient allergies that clinicians treat as class-wide (lisinopril → enalapril). Both are fixed since (a hand-entered list of common Mexican brands standing in for the COFEPRIS registry; class-wide penicillin and ACE-inhibitor allergies), so the last column is no longer blind.
+
+An independent code audit then probed the engine adversarially. What it found and what changed: ordinary words near a drug name raised alerts ("translate" ~ Trandate, "contracted" ~ contrast), so near-spelling matching now skips 5,478 dictionary words and their inflections and "in contrast to" is not contrast; a negation or a year elsewhere in a sentence downgraded real plans ("stop the warfarin and start ibuprofen", "amoxicillin 2000 mg", "follow up in 2027"), so negation must govern the drug directly and only past years count; a relative named anywhere hid the patient's own medicine ("ask your wife to help you take the naproxen"); some ATC groups held non-members (trimethoprim, lofexidine, tazobactam); and evidence cited the wrong ingredient of a combination. Each reproduction is now correct, with no score lost on any set. Spanish everyday words have no deny list yet. Patient-stated allergies now show as cards, not alerts, so two voiced accuracy lines that expected an alert no longer get one; this is by design.
+
+Numbers measured on a Mac: a line takes 1.3 ms median (3 ms at the 95th percentile) in Node, and 8 ms median in JavaScriptCore through the native app's own `RecordCheck.swift`. Compiling a profile takes under a millisecond. Not yet measured on an iPhone.
+
+What it still misses: paraphrases with no named concept ("my blood went acidic and I got admitted"), documents named indirectly ("a letter from my allergist"), and anything outside the knowledge base's languages. Its rules are demo rules without clinical review.
+
 ## Limits
 
 - Drug equivalents outside the curated table are AI suggestions and are labeled that way.
 - Document scanning downloads Tesseract's engine and English language data from a CDN the first time; scan once online before an offline demo.
 - `scripts/demo-regressions.mjs`'s scroll check is timing-sensitive and occasionally fails on a slow machine; rerun it.
 - In cloud mode the demo record is sent to the model to find context and to translate. A real version needs consent, data minimization and a BAA-covered provider, or private mode.
-- Private mode runs its models on the laptop serving the app, not yet inside the phone app itself; the models are sized for a phone (int8, about 1.6 GB).
+- The record check's 17 rules and drug groups are demo rules written from cited labels and guidelines; none has had clinical review. Alerts are for a clinician to look at, never a decision.
+- Private mode evaluates live record alerts in the browser. Live transcription, translation, spoken playback and full-record translation still depend on the local model server. The English–Spanish speech pipeline has been exercised with local models on macOS. Physical iPhone performance remains unmeasured.
 - Record tiles are AI summaries of the patient's own record. Each tile links back to its source entry.
 - Not yet tested on a physical iPhone or Android. On iOS the mic is released during playback, and audio is unlocked on the first tap.
+
+### Native English–Spanish prototype
+
+Open `TandemPrivate.swiftpm` in Xcode with the iOS 26 SDK and select an iPhone signing team. Install both language packs in Apple Translate. Select the speaker, record or type their words, and translate. A missing on-device speech recognizer or translation pack reports an error. The native screen can read the translation aloud.
+
+Use **Open patient record** with a JSON export in the interpreter persona format. The native app keeps the selected record in memory. It runs the same knowledge engine in JavaScriptCore (`Resources/context.cjs`, built by `node scripts/build-native-context.mjs`) before translation. The native speech and translation paths require the corresponding Apple on-device language resources.
+
+### Semantic retrieval (paraphrases)
+
+After the knowledge engine, a bilingual MedlinePlus topic index with quantized term embeddings from multilingual MiniLM compares the line with the record's condition names, for paraphrases the engine can't name. It only ever adds relevant cards; it never raises an alert. It costs about 4.4 MB of the 4.8 MB iOS bundle and, measured, adds one correct line on each of the blind and confirmation sets.
+
+Run `node scripts/build-native-context.mjs` to rebuild the shared JavaScriptCore and server bundle. Run `python3 scripts/build-knowledge-db.py <new-file.sqlite>` to materialize the offline tables with source identifiers. For the optional web sentence encoder, run `python3 scripts/install-encoder.py`, rebuild the web app, and choose Extended in the private matching settings. Its approximately 151 MiB of local assets are loaded on demand. The default compact mode uses the bundled assets.
+
+Run `node scripts/evaluate-private-context.mjs` and repeat with `--confirmation` for the two bilingual synthetic suites. For the Extended browser run, use `node scripts/evaluate-encoder-browser.mjs` with a running local preview and Chrome. Both runners accept `--confirmation`.
+
+Model attribution: the compact term vectors and optional ONNX encoder derive from sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2, distributed as Xenova/paraphrase-multilingual-MiniLM-L12-v2 at revision `2c4055b12046f11709e9df2c122e59ffbdc2f900` under Apache-2.0. See `knowledge/embedding-LICENSE.txt`. Topic data comes from the National Library of Medicine's bilingual MedlinePlus health-topic XML.
+
+For development-time extraction, `scripts/stage-label-rules.py` accepts an openFDA label export and proposed relationships. It validates the ingredient identifier, product substance and verbatim evidence before creating review candidates. Clinical approval remains external to that script.

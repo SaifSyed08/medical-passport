@@ -6,3 +6,5 @@ dist/
 *.log
 .env
 __pycache__/
+
+/public/encoder-pack/

@@ -1,5 +1,5 @@
 // Risky medicine families, by the words that name a member, in the four demo languages. Lowercase.
-// Used by the record rules (server/rules.mjs) and the medicine-name finder (server/localInterpret.mjs).
+// Used by the interpreter's medicine-name finder (server/medicineMentions.mjs); the record check uses knowledge/kb.json.
 // Matched as substrings of the lowercased line (so "amoxicilina" also catches "amoxicilina-clavulanato").
 export const FAMILIES = {
   penicillin: [

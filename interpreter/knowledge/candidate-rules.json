@@ -1,0 +1,18 @@
+[
+  {
+    "ingredient": "ibuprofen",
+    "rxcui": "5640",
+    "condition": "kidney disease",
+    "severity": "label precaution",
+    "applicability": "Use of the product identified by this label in a person with kidney disease",
+    "precaution": "Ask a doctor before use.",
+    "section": "ask_doctor",
+    "evidence": "Ask a doctor before use if stomach bleeding warning applies to you you have a history of stomach problems, such as heartburn you have high blood pressure, heart disease, liver cirrhosis, kidney disease, asthma, or had a stroke you are taking a diuretic you have problems or serious side effects from taking pain relievers or fever reducers",
+    "source": "https://api.fda.gov/drug/label.json?search=id:4bd1345d-d116-426e-825f-bbf29381746a",
+    "set_id": "00653b7c-7099-487e-9a01-e89781c21323",
+    "label_version": "17",
+    "effective_time": "20260429",
+    "evidence_sha256": "75f4c68332536b109005bafebeddfdfda99519ab6562eb2dfcd416ac50fb5ee6",
+    "verification_status": "pending clinical review"
+  }
+]

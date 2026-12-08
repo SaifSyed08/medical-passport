@@ -1,0 +1,2765 @@
+{
+  "source": "https://www.gob.mx/cms/uploads/attachment/file/1096703/Alop_ticos_2025.pdf",
+  "registrations": [
+    {
+      "registration": "001M2025",
+      "brand": "MAYARIN",
+      "ingredient": "Heparina sódica",
+      "form": "Solución",
+      "expiry": "08-ene-2030",
+      "page": 1
+    },
+    {
+      "registration": "002M2025",
+      "brand": "KARPLAQUIM",
+      "ingredient": "Carboplatino",
+      "form": "Solución",
+      "expiry": "07-ene-2030",
+      "page": 1
+    },
+    {
+      "registration": "003M2025",
+      "brand": "BENTODANK",
+      "ingredient": "Betametasona",
+      "form": "Solución",
+      "expiry": "07-ene-2030",
+      "page": 1
+    },
+    {
+      "registration": "004M2025",
+      "brand": "LACINTESTIL",
+      "ingredient": "Lactulosa",
+      "form": "Jarabe",
+      "expiry": "07-ene-2030",
+      "page": 1
+    },
+    {
+      "registration": "005M2025",
+      "brand": "DEBROSTAN",
+      "ingredient": "Hidroxicloroquina",
+      "form": "Tableta",
+      "expiry": "07-ene-2030",
+      "page": 1
+    },
+    {
+      "registration": "006M2025",
+      "brand": "BLAZDOLL",
+      "ingredient": "Imiquimod",
+      "form": "Crema",
+      "expiry": "07-ene-2030",
+      "page": 1
+    },
+    {
+      "registration": "007M2025",
+      "brand": "PLIVANIK",
+      "ingredient": "Ropivacaína",
+      "form": "Solución",
+      "expiry": "07-ene-2030",
+      "page": 1
+    },
+    {
+      "registration": "008M2025",
+      "brand": "BIQFASONE",
+      "ingredient": "Betametasona",
+      "form": "Solución",
+      "expiry": "07-ene-2030",
+      "page": 1
+    },
+    {
+      "registration": "009M2025",
+      "brand": "TANBOS",
+      "ingredient": "Bosentán",
+      "form": "Tableta",
+      "expiry": "07-ene-2030",
+      "page": 1
+    },
+    {
+      "registration": "010M2025",
+      "brand": "B-QNYS",
+      "ingredient": "Senósidos A-B",
+      "form": "Tableta",
+      "expiry": "08-ene-2030",
+      "page": 1
+    },
+    {
+      "registration": "011M2025",
+      "brand": "GLIPA-MT",
+      "ingredient": "Sitagliptina / Metformina",
+      "form": "Tableta",
+      "expiry": "08-ene-2030",
+      "page": 1
+    },
+    {
+      "registration": "012M2025",
+      "brand": "PRODIGEST",
+      "ingredient": "Caolin / Pectina / Diyodohidroxiquinol eína / Furazolidona / Metilbromuro de homatropina",
+      "form": "Suspensión",
+      "expiry": "08-ene-2030",
+      "page": 1
+    },
+    {
+      "registration": "013M2025",
+      "brand": "NEXARIN",
+      "ingredient": "Heparina sódica",
+      "form": "Solución",
+      "expiry": "10-ene-2030",
+      "page": 1
+    },
+    {
+      "registration": "014M2025",
+      "brand": "ALYPHARM",
+      "ingredient": "Ketorolaco",
+      "form": "Tableta",
+      "expiry": "10-ene-2030",
+      "page": 2
+    },
+    {
+      "registration": "015M2025",
+      "brand": "DIVEPINA",
+      "ingredient": "Bromuro de pinaverio / Dimeticona",
+      "form": "Cápsula",
+      "expiry": "13-ene-2030",
+      "page": 2
+    },
+    {
+      "registration": "016M2025",
+      "brand": "ETHERA",
+      "ingredient": "Solifenacina",
+      "form": "Tableta",
+      "expiry": "13-ene-2030",
+      "page": 2
+    },
+    {
+      "registration": "017M2025",
+      "brand": "LASFLIGEN DPI",
+      "ingredient": "Salmeterol / Fluticasona",
+      "form": "Polvo",
+      "expiry": "13-ene-2030",
+      "page": 2
+    },
+    {
+      "registration": "018M2025",
+      "brand": "ZEUXONA",
+      "ingredient": "Ceftriaxona",
+      "form": "Solución",
+      "expiry": "13-ene-2030",
+      "page": 2
+    },
+    {
+      "registration": "019M2025",
+      "brand": "ALEXFLUM",
+      "ingredient": "Minoxidil",
+      "form": "Solución",
+      "expiry": "13-ene-2030",
+      "page": 2
+    },
+    {
+      "registration": "020M2025",
+      "brand": "ANKIZAM",
+      "ingredient": "Amitriptilina / Diazepam / Perfenazina",
+      "form": "Tableta",
+      "expiry": "13-ene-2030",
+      "page": 2
+    },
+    {
+      "registration": "021M2025",
+      "brand": "KISUNLA",
+      "ingredient": "Donanemab",
+      "form": "Solución",
+      "expiry": "14-ene-2030",
+      "page": 2
+    },
+    {
+      "registration": "022M2025",
+      "brand": "ULBLOT",
+      "ingredient": "Bleomicina",
+      "form": "Solución",
+      "expiry": "14-ene-2030",
+      "page": 2
+    },
+    {
+      "registration": "023M2025",
+      "brand": "ZOLTRAL",
+      "ingredient": "Omeprazol",
+      "form": "Solución",
+      "expiry": "14-ene-2030",
+      "page": 2
+    },
+    {
+      "registration": "024M2025",
+      "brand": "ROXXIAN",
+      "ingredient": "Bromuro de rocuronio",
+      "form": "Solución",
+      "expiry": "14-ene-2030",
+      "page": 2
+    },
+    {
+      "registration": "025M2025",
+      "brand": "INSTA SR",
+      "ingredient": "Eletriptán",
+      "form": "Tableta",
+      "expiry": "15-ene-2030",
+      "page": 2
+    },
+    {
+      "registration": "026M2025",
+      "brand": "VELOZIA",
+      "ingredient": "Sitagliptina",
+      "form": "Tableta",
+      "expiry": "15-ene-2030",
+      "page": 2
+    },
+    {
+      "registration": "027M2025",
+      "brand": "PAKID",
+      "ingredient": "Paracetamol / Ibuprofeno",
+      "form": "Tableta",
+      "expiry": "15-ene-2030",
+      "page": 3
+    },
+    {
+      "registration": "028M2025",
+      "brand": "TINAVIA",
+      "ingredient": "Sitagliptina",
+      "form": "Comprimido",
+      "expiry": "20-ene-2030",
+      "page": 3
+    },
+    {
+      "registration": "029M2025",
+      "brand": "CARIZAPINE",
+      "ingredient": "Carbamazepina",
+      "form": "Tableta",
+      "expiry": "20-ene-2030",
+      "page": 3
+    },
+    {
+      "registration": "030M2025",
+      "brand": "DIMECTIL",
+      "ingredient": "Diosmectita",
+      "form": "Polvo",
+      "expiry": "20-ene-2030",
+      "page": 3
+    },
+    {
+      "registration": "031M2025",
+      "brand": "JIMLY",
+      "ingredient": "Bevacizumab",
+      "form": "Solución",
+      "expiry": "20-ene-2030",
+      "page": 3
+    },
+    {
+      "registration": "032M2025",
+      "brand": "TRAZON",
+      "ingredient": "Trastuzumab",
+      "form": "Solución",
+      "expiry": "20-ene-2030",
+      "page": 3
+    },
+    {
+      "registration": "033M2025",
+      "brand": "FRAÍNA",
+      "ingredient": "Lidocaína",
+      "form": "Ungüento",
+      "expiry": "21-ene-2030",
+      "page": 3
+    },
+    {
+      "registration": "034M2025",
+      "brand": "DEANETTE",
+      "ingredient": "Dienogest",
+      "form": "Tableta",
+      "expiry": "22-ene-2030",
+      "page": 3
+    },
+    {
+      "registration": "035M2025",
+      "brand": "MALICCIDAN",
+      "ingredient": "Adapaleno / Clindamicina",
+      "form": "Gel",
+      "expiry": "22-ene-2030",
+      "page": 3
+    },
+    {
+      "registration": "036M2025",
+      "brand": "KEBIRAS",
+      "ingredient": "Docetaxel",
+      "form": "Solución",
+      "expiry": "22-ene-2030",
+      "page": 3
+    },
+    {
+      "registration": "037M2025",
+      "brand": "EMLITUR",
+      "ingredient": "Teriflunomida",
+      "form": "Tableta",
+      "expiry": "23-ene-2030",
+      "page": 3
+    },
+    {
+      "registration": "038M2025",
+      "brand": "VPH-GARD",
+      "ingredient": "Vacuna Recombinante Bivalente contra el virus del Papiloma Humano",
+      "form": "Suspensión",
+      "expiry": "27-ene-2030",
+      "page": 3
+    },
+    {
+      "registration": "039M2025",
+      "brand": "DUOXIN",
+      "ingredient": "Betametasona / Desloratadina",
+      "form": "Tableta",
+      "expiry": "28-ene-2030",
+      "page": 3
+    },
+    {
+      "registration": "040M2025",
+      "brand": "NERISTREN",
+      "ingredient": "Levodopa / Carbidopa",
+      "form": "Tableta",
+      "expiry": "28-ene-2030",
+      "page": 4
+    },
+    {
+      "registration": "041M2025",
+      "brand": "BESAR",
+      "ingredient": "Irbesartán",
+      "form": "Tableta",
+      "expiry": "28-ene-2030",
+      "page": 4
+    },
+    {
+      "registration": "042M2025",
+      "brand": "DRENCE",
+      "ingredient": "Dapagliflozina",
+      "form": "Tableta",
+      "expiry": "28-ene-2030",
+      "page": 4
+    },
+    {
+      "registration": "043M2025",
+      "brand": "RESCAMID",
+      "ingredient": "Midazolam",
+      "form": "Solución",
+      "expiry": "29-ene-2030",
+      "page": 4
+    },
+    {
+      "registration": "044M2025",
+      "brand": "VIRXUTEM",
+      "ingredient": "Tadalafil",
+      "form": "Tableta",
+      "expiry": "29-ene-2030",
+      "page": 4
+    },
+    {
+      "registration": "045M2025",
+      "brand": "OLCARE",
+      "ingredient": "Olmesartán medoxomilo",
+      "form": "Tableta",
+      "expiry": "30-ene-2030",
+      "page": 4
+    },
+    {
+      "registration": "046M2025",
+      "brand": "XIGLIF-M",
+      "ingredient": "Dapagliflozina / Metformina",
+      "form": "Tableta",
+      "expiry": "31-ene-2030",
+      "page": 4
+    },
+    {
+      "registration": "047M2025",
+      "brand": "BEKICOL",
+      "ingredient": "Ambroxol / Dextrometorfano",
+      "form": "Solución",
+      "expiry": "04-feb-2030",
+      "page": 4
+    },
+    {
+      "registration": "048M2025",
+      "brand": "LIBERECO",
+      "ingredient": "Sitagliptina",
+      "form": "Tableta",
+      "expiry": "04-feb-2030",
+      "page": 4
+    },
+    {
+      "registration": "049M2025",
+      "brand": "WESLIDER",
+      "ingredient": "Acetilcisteína",
+      "form": "Tableta",
+      "expiry": "05-feb-2030",
+      "page": 4
+    },
+    {
+      "registration": "050M2025",
+      "brand": "DIFLOSENSI",
+      "ingredient": "Dapagliflozina",
+      "form": "Tableta",
+      "expiry": "04-feb-2030",
+      "page": 4
+    },
+    {
+      "registration": "051M2025",
+      "brand": "NEOFIX",
+      "ingredient": "Paracetamol / Clorzoxazona",
+      "form": "Tableta",
+      "expiry": "04-feb-2030",
+      "page": 4
+    },
+    {
+      "registration": "052M2025",
+      "brand": "FANTER",
+      "ingredient": "Dapagliflozina",
+      "form": "Comprimido",
+      "expiry": "07-feb-2030",
+      "page": 4
+    },
+    {
+      "registration": "053M2025",
+      "brand": "CITRIFAST",
+      "ingredient": "Macrogol",
+      "form": "Polvo",
+      "expiry": "07-feb-2030",
+      "page": 4
+    },
+    {
+      "registration": "054M2025",
+      "brand": "VIALEBEX",
+      "ingredient": "Solución de Albumina humana",
+      "form": "Solución",
+      "expiry": "10-feb-2030",
+      "page": 5
+    },
+    {
+      "registration": "055M2025",
+      "brand": "KIZET",
+      "ingredient": "Pancreatina",
+      "form": "Cápsula",
+      "expiry": "11-feb-2030",
+      "page": 5
+    },
+    {
+      "registration": "056M2025",
+      "brand": "NATIV",
+      "ingredient": "Vildagliptina",
+      "form": "Tableta",
+      "expiry": "11-feb-2030",
+      "page": 5
+    },
+    {
+      "registration": "057M2025",
+      "brand": "PRAGMA",
+      "ingredient": "Ertapenem",
+      "form": "Solución",
+      "expiry": "11-feb-2030",
+      "page": 5
+    },
+    {
+      "registration": "058M2025",
+      "brand": "DACTRICARE",
+      "ingredient": "Mupirocina",
+      "form": "Ungüento",
+      "expiry": "14-feb-2030",
+      "page": 5
+    },
+    {
+      "registration": "059M2025",
+      "brand": "ILTUXAM-HCT",
+      "ingredient": "Olmesartán medoxomilo / Amlodipino / Hidroclorotiazida",
+      "form": "Comprimido",
+      "expiry": "14-feb-2030",
+      "page": 5
+    },
+    {
+      "registration": "060M2025",
+      "brand": "DOLAC DUO",
+      "ingredient": "Ketorolaco / Tramadol",
+      "form": "Cápsula",
+      "expiry": "18-feb-2030",
+      "page": 5
+    },
+    {
+      "registration": "061M2025",
+      "brand": "KIPUFEN",
+      "ingredient": "Ceftibuteno",
+      "form": "Cápsula",
+      "expiry": "18-feb-2030",
+      "page": 5
+    },
+    {
+      "registration": "062M2025",
+      "brand": "LEATRIZ",
+      "ingredient": "Sitagliptina",
+      "form": "Tableta",
+      "expiry": "18-feb-2030",
+      "page": 5
+    },
+    {
+      "registration": "063M2025",
+      "brand": "GONGOLA",
+      "ingredient": "Doxorubicina",
+      "form": "Solución",
+      "expiry": "18-feb-2030",
+      "page": 5
+    },
+    {
+      "registration": "064M2025",
+      "brand": "ULFOSMIL",
+      "ingredient": "Fosfomicina",
+      "form": "Granulado",
+      "expiry": "19-feb-2030",
+      "page": 5
+    },
+    {
+      "registration": "065M2025",
+      "brand": "LESCARE",
+      "ingredient": "levosimendán",
+      "form": "Solución",
+      "expiry": "21-feb-2030",
+      "page": 5
+    },
+    {
+      "registration": "066M2025",
+      "brand": "LIBERDUX",
+      "ingredient": "Desloratadina",
+      "form": "Tableta",
+      "expiry": "21-feb-2030",
+      "page": 5
+    },
+    {
+      "registration": "067M2025",
+      "brand": "LIDERIUM-FLAM",
+      "ingredient": "Clonixinato de lisina / Diclofenaco",
+      "form": "Solución",
+      "expiry": "21-feb-2030",
+      "page": 6
+    },
+    {
+      "registration": "068M2025",
+      "brand": "AMG-VYNCRAX",
+      "ingredient": "Vincristina",
+      "form": "Solución",
+      "expiry": "21-feb-2030",
+      "page": 6
+    },
+    {
+      "registration": "069M2025",
+      "brand": "CELESFFLER",
+      "ingredient": "Betametasona",
+      "form": "Solución",
+      "expiry": "21-feb-2030",
+      "page": 6
+    },
+    {
+      "registration": "070M2025",
+      "brand": "KACIXACIN",
+      "ingredient": "Loratadina / Betametasona",
+      "form": "Tableta",
+      "expiry": "21-feb-2030",
+      "page": 6
+    },
+    {
+      "registration": "071M2025",
+      "brand": "ANTOL",
+      "ingredient": "Ibuprofeno",
+      "form": "Cápsula",
+      "expiry": "25-feb-2030",
+      "page": 6
+    },
+    {
+      "registration": "072M2025",
+      "brand": "TRISEL",
+      "ingredient": "Selexipag",
+      "form": "Tableta",
+      "expiry": "25-feb-2030",
+      "page": 6
+    },
+    {
+      "registration": "073M2025",
+      "brand": "NOXOMOV",
+      "ingredient": "Betametasona",
+      "form": "Solución",
+      "expiry": "28-feb-2030",
+      "page": 6
+    },
+    {
+      "registration": "074M2025",
+      "brand": "PLEMTUM-M",
+      "ingredient": "Dapagliflozina / Metformina",
+      "form": "Tableta",
+      "expiry": "28-feb-2030",
+      "page": 6
+    },
+    {
+      "registration": "075M2025",
+      "brand": "PLEMTUM",
+      "ingredient": "Dapagliflozina",
+      "form": "Tableta",
+      "expiry": "04-mar-2030",
+      "page": 6
+    },
+    {
+      "registration": "076M2025",
+      "brand": "DYNAP",
+      "ingredient": "Dapagliflozina",
+      "form": "Tableta",
+      "expiry": "04-mar-2030",
+      "page": 6
+    },
+    {
+      "registration": "077M2025",
+      "brand": "DEVITALI",
+      "ingredient": "Dexketoprofeno",
+      "form": "Solución",
+      "expiry": "07-mar-2030",
+      "page": 6
+    },
+    {
+      "registration": "078M2025",
+      "brand": "VIL-XER",
+      "ingredient": "Vildagliptina",
+      "form": "Comprimido",
+      "expiry": "11-mar-2030",
+      "page": 6
+    },
+    {
+      "registration": "079M2025",
+      "brand": "POSIDER",
+      "ingredient": "Posaconazol",
+      "form": "Tableta",
+      "expiry": "11-mar-2030",
+      "page": 6
+    },
+    {
+      "registration": "080M2025",
+      "brand": "ORTOCOL",
+      "ingredient": "Diclofenaco sódico / Clorhidrato de piridoxina / Mononitrato de tiamina / Cianocobalamina",
+      "form": "Tableta",
+      "expiry": "13-mar-2030",
+      "page": 7
+    },
+    {
+      "registration": "081M2025",
+      "brand": "LUCIROL",
+      "ingredient": "Olmesartán medoxomilo",
+      "form": "Tableta",
+      "expiry": "13-mar-2030",
+      "page": 7
+    },
+    {
+      "registration": "082M2025",
+      "brand": "NERVOXA",
+      "ingredient": "Latanoprost",
+      "form": "Solución",
+      "expiry": "13-mar-2030",
+      "page": 7
+    },
+    {
+      "registration": "083M2025",
+      "brand": "LIPOVITASI-I",
+      "ingredient": "Levocarnitina",
+      "form": "Solución",
+      "expiry": "14-mar-2030",
+      "page": 7
+    },
+    {
+      "registration": "084M2025",
+      "brand": "FURICROL",
+      "ingredient": "Nitrofurantoína",
+      "form": "Cápsula",
+      "expiry": "18-mar-2030",
+      "page": 7
+    },
+    {
+      "registration": "085M2025",
+      "brand": "LICACINE",
+      "ingredient": "Ciclofosfamida",
+      "form": "Solución",
+      "expiry": "19-mar-2030",
+      "page": 7
+    },
+    {
+      "registration": "086M2025",
+      "brand": "DIGLAX",
+      "ingredient": "Sitagliptina",
+      "form": "Comprimido",
+      "expiry": "19-mar-2030",
+      "page": 7
+    },
+    {
+      "registration": "087M2025",
+      "brand": "VERTIKALIX",
+      "ingredient": "Dimenhidrinato",
+      "form": "Solución",
+      "expiry": "20-mar-2030",
+      "page": 7
+    },
+    {
+      "registration": "088M2025",
+      "brand": "INACRI",
+      "ingredient": "Bimatoprost / Timolol",
+      "form": "Solución",
+      "expiry": "20-mar-2030",
+      "page": 7
+    },
+    {
+      "registration": "089M2025",
+      "brand": "NAVIFLEXOL-G",
+      "ingredient": "Guaifenesina / Dextrometorfano",
+      "form": "Solución",
+      "expiry": "20-mar-2030",
+      "page": 7
+    },
+    {
+      "registration": "090M2025",
+      "brand": "MSNNUMI",
+      "ingredient": "Teriflunomida",
+      "form": "Tableta",
+      "expiry": "20-mar-2030",
+      "page": 7
+    },
+    {
+      "registration": "091M2025",
+      "brand": "MEVITALI",
+      "ingredient": "Meloxicam",
+      "form": "Solución",
+      "expiry": "20-mar-2030",
+      "page": 7
+    },
+    {
+      "registration": "092M2025",
+      "brand": "DEXDOS-E",
+      "ingredient": "Cianocobalamina / Tiamina / Piridoxina / Lidocaína / Dexametasona",
+      "form": "Solución",
+      "expiry": "21-mar-2030",
+      "page": 8
+    },
+    {
+      "registration": "093M2025",
+      "brand": "DAPOSAR",
+      "ingredient": "Dapagliflozina",
+      "form": "Tableta",
+      "expiry": "21-mar-2030",
+      "page": 8
+    },
+    {
+      "registration": "094M2025",
+      "brand": "TOFENADIN",
+      "ingredient": "Norepinefrina",
+      "form": "Solución",
+      "expiry": "26-mar-2030",
+      "page": 8
+    },
+    {
+      "registration": "095M2025",
+      "brand": "EMIDIKOL",
+      "ingredient": "Dextrometorfano",
+      "form": "Solución",
+      "expiry": "26-mar-2030",
+      "page": 8
+    },
+    {
+      "registration": "096M2025",
+      "brand": "MAYRIVA",
+      "ingredient": "Teriflunomida",
+      "form": "Tableta",
+      "expiry": "26-mar-2030",
+      "page": 8
+    },
+    {
+      "registration": "097M2025",
+      "brand": "RYEQO",
+      "ingredient": "Estradiol / Noretisterona / Relugolix",
+      "form": "Tableta",
+      "expiry": "28-mar-2030",
+      "page": 8
+    },
+    {
+      "registration": "098M2025",
+      "brand": "NESTEKABI",
+      "ingredient": "Flumazenil",
+      "form": "Solución",
+      "expiry": "31-mar-2030",
+      "page": 8
+    },
+    {
+      "registration": "099M2025",
+      "brand": "OWNES",
+      "ingredient": "Dorzolamida",
+      "form": "Solución",
+      "expiry": "01-abr-2030",
+      "page": 8
+    },
+    {
+      "registration": "100M2025",
+      "brand": "MAVIXINA - RELAX",
+      "ingredient": "Clonixinato de lisina / Clorhidrato de ciclobenzaprina",
+      "form": "Tableta",
+      "expiry": "02-abr-2030",
+      "page": 8
+    },
+    {
+      "registration": "101M2025",
+      "brand": "GESPEC",
+      "ingredient": "Bromhexina",
+      "form": "Solución",
+      "expiry": "02-abr-2030",
+      "page": 8
+    },
+    {
+      "registration": "102M2025",
+      "brand": "AKRADIM",
+      "ingredient": "Dexketoprofeno",
+      "form": "Solución",
+      "expiry": "02-abr-2030",
+      "page": 8
+    },
+    {
+      "registration": "103M2025",
+      "brand": "LIPOVITASI-S",
+      "ingredient": "Levocarnitina",
+      "form": "Solución",
+      "expiry": "03-abr-2030",
+      "page": 8
+    },
+    {
+      "registration": "104M2025",
+      "brand": "RUXID",
+      "ingredient": "Esomeprazol",
+      "form": "Cápsula",
+      "expiry": "04-abr-2030",
+      "page": 8
+    },
+    {
+      "registration": "105M2025",
+      "brand": "KELZY",
+      "ingredient": "Dienogest / Etinilestradiol",
+      "form": "Tableta",
+      "expiry": "04-abr-2030",
+      "page": 9
+    },
+    {
+      "registration": "106M2025",
+      "brand": "TUSILEN-DUAL",
+      "ingredient": "Dextrometorfano / Ambroxol",
+      "form": "Solución",
+      "expiry": "04-abr-2030",
+      "page": 9
+    },
+    {
+      "registration": "107M2025",
+      "brand": "EMBREMMA",
+      "ingredient": "Mesilato de eribulina",
+      "form": "Solución",
+      "expiry": "07-abr-2030",
+      "page": 9
+    },
+    {
+      "registration": "108M2025",
+      "brand": "RECRINDAL",
+      "ingredient": "Racecadotrilo",
+      "form": "Granulado",
+      "expiry": "09-abr-2030",
+      "page": 9
+    },
+    {
+      "registration": "109M2025",
+      "brand": "LASOMID IN",
+      "ingredient": "Lacosamida",
+      "form": "Solución",
+      "expiry": "09-abr-2030",
+      "page": 9
+    },
+    {
+      "registration": "110M2025",
+      "brand": "VERUM",
+      "ingredient": "Aminofenazona / Bufenina / Difenilpiralina",
+      "form": "Solución",
+      "expiry": "09-abr-2030",
+      "page": 9
+    },
+    {
+      "registration": "111M2025",
+      "brand": "RIDEXIN",
+      "ingredient": "Levocetirizina",
+      "form": "Tableta",
+      "expiry": "09-abr-2030",
+      "page": 9
+    },
+    {
+      "registration": "112M2025",
+      "brand": "LUNOREL",
+      "ingredient": "Teriflunomida",
+      "form": "Tableta",
+      "expiry": "10-abr-2030",
+      "page": 9
+    },
+    {
+      "registration": "113M2025",
+      "brand": "ETOCAR",
+      "ingredient": "Etoricoxib",
+      "form": "Tableta",
+      "expiry": "10-abr-2030",
+      "page": 9
+    },
+    {
+      "registration": "114M2025",
+      "brand": "OPSYNVI",
+      "ingredient": "Macitentán / Tadalafil",
+      "form": "Tableta",
+      "expiry": "11-abr-2030",
+      "page": 9
+    },
+    {
+      "registration": "115M2025",
+      "brand": "BEXSERO",
+      "ingredient": "Vacuna antimeningocócica del grupo B multicomponente (recombinante, adsorbida)",
+      "form": "Suspensión",
+      "expiry": "14-abr-2030",
+      "page": 9
+    },
+    {
+      "registration": "116M2025",
+      "brand": "LINAZIC",
+      "ingredient": "Linaclotida",
+      "form": "Cápsula",
+      "expiry": "15-abr-2030",
+      "page": 9
+    },
+    {
+      "registration": "117M2025",
+      "brand": "DULESVI",
+      "ingredient": "Duloxetina",
+      "form": "Cápsula",
+      "expiry": "15-abr-2030",
+      "page": 10
+    },
+    {
+      "registration": "118M2025",
+      "brand": "ROMANDOL",
+      "ingredient": "Cinitaprida",
+      "form": "Solución",
+      "expiry": "16-abr-2030",
+      "page": 10
+    },
+    {
+      "registration": "119M2025",
+      "brand": "BLENALI",
+      "ingredient": "Lenalidomida",
+      "form": "Cápsula",
+      "expiry": "16-abr-2030",
+      "page": 10
+    },
+    {
+      "registration": "120M2025",
+      "brand": "ETANVITAE",
+      "ingredient": "Eletriptán",
+      "form": "Tableta",
+      "expiry": "16-abr-2030",
+      "page": 10
+    },
+    {
+      "registration": "121M2025",
+      "brand": "GIRJOLIX",
+      "ingredient": "Dexametasona / Tobramicina",
+      "form": "Suspensión",
+      "expiry": "28-abr-2030",
+      "page": 10
+    },
+    {
+      "registration": "122M2025",
+      "brand": "PLAGREG",
+      "ingredient": "Prasugrel",
+      "form": "Tableta",
+      "expiry": "29-abr-2030",
+      "page": 10
+    },
+    {
+      "registration": "123M2025",
+      "brand": "FEMEXCEL",
+      "ingredient": "Fulvestrant",
+      "form": "Solución",
+      "expiry": "29-abr-2030",
+      "page": 10
+    },
+    {
+      "registration": "124M2025",
+      "brand": "DROVELIS",
+      "ingredient": "Drospirenona / Estetrol",
+      "form": "Tableta",
+      "expiry": "29-abr-2030",
+      "page": 10
+    },
+    {
+      "registration": "125M2025",
+      "brand": "SELENCOR",
+      "ingredient": "Irbesartán / Hidroclorotiazida",
+      "form": "Tableta",
+      "expiry": "30-abr-2030",
+      "page": 10
+    },
+    {
+      "registration": "126M2025",
+      "brand": "LUNGAIR",
+      "ingredient": "Teofilina / Ambroxol",
+      "form": "Jarabe",
+      "expiry": "30-abr-2030",
+      "page": 10
+    },
+    {
+      "registration": "127M2025",
+      "brand": "FICAREL",
+      "ingredient": "Ivermectina",
+      "form": "Tableta",
+      "expiry": "02-may-2030",
+      "page": 10
+    },
+    {
+      "registration": "128M2025",
+      "brand": "GALAVER NOCHE",
+      "ingredient": "Magaldrato / Dimeticona",
+      "form": "Suspensión",
+      "expiry": "02-may-2030",
+      "page": 10
+    },
+    {
+      "registration": "129M2025",
+      "brand": "DUO-CLINDOX",
+      "ingredient": "Bromuro de pinaverio / Dimeticona",
+      "form": "Cápsula",
+      "expiry": "02-may-2030",
+      "page": 10
+    },
+    {
+      "registration": "130M2025",
+      "brand": "PROZELLA",
+      "ingredient": "Abiraterona",
+      "form": "Tableta",
+      "expiry": "02-may-2030",
+      "page": 10
+    },
+    {
+      "registration": "131M2025",
+      "brand": "NORIO",
+      "ingredient": "Magaldrato / Simeticona",
+      "form": "Suspensión",
+      "expiry": "06-may-2030",
+      "page": 11
+    },
+    {
+      "registration": "132M2025",
+      "brand": "ANTIRIM",
+      "ingredient": "Irinotecán",
+      "form": "Solución",
+      "expiry": "06-may-2030",
+      "page": 11
+    },
+    {
+      "registration": "133M2025",
+      "brand": "AMSPARITY",
+      "ingredient": "Adalimumab",
+      "form": "Solución",
+      "expiry": "07-may-2030",
+      "page": 11
+    },
+    {
+      "registration": "134M2025",
+      "brand": "EBGLYSS",
+      "ingredient": "Lebrikizumab",
+      "form": "Solución",
+      "expiry": "07-may-2030",
+      "page": 11
+    },
+    {
+      "registration": "135M2025",
+      "brand": "JALIPMET",
+      "ingredient": "Sitagliptina / Metformina",
+      "form": "Comprimido",
+      "expiry": "08-may-2030",
+      "page": 11
+    },
+    {
+      "registration": "136M2025",
+      "brand": "ETRAL",
+      "ingredient": "Etoricoxib",
+      "form": "Granulado",
+      "expiry": "09-may-2030",
+      "page": 11
+    },
+    {
+      "registration": "137M2025",
+      "brand": "EFFEBAN",
+      "ingredient": "Rivaroxabán",
+      "form": "Comprimido",
+      "expiry": "09-may-2030",
+      "page": 11
+    },
+    {
+      "registration": "138M2025",
+      "brand": "SIMPONI IV",
+      "ingredient": "Golimumab",
+      "form": "Solución",
+      "expiry": "12-may-2030",
+      "page": 11
+    },
+    {
+      "registration": "139M2025",
+      "brand": "WINLEVI",
+      "ingredient": "Clascoterona",
+      "form": "Crema",
+      "expiry": "12-may-2030",
+      "page": 11
+    },
+    {
+      "registration": "140M2025",
+      "brand": "REGELTIC",
+      "ingredient": "Betametasona / Clotrimazol / Gentamicina",
+      "form": "Crema",
+      "expiry": "12-may-2030",
+      "page": 11
+    },
+    {
+      "registration": "141M2025",
+      "brand": "DOBPHAR",
+      "ingredient": "Dobutamina",
+      "form": "Solución",
+      "expiry": "16-may-2030",
+      "page": 11
+    },
+    {
+      "registration": "142M2025",
+      "brand": "COLLI-FLU",
+      "ingredient": "Clorfenamina / Fenilefrina / Paracetamol",
+      "form": "Solución",
+      "expiry": "19-may-2030",
+      "page": 11
+    },
+    {
+      "registration": "143M2025",
+      "brand": "BEYFORTUS",
+      "ingredient": "Nirsevimab",
+      "form": "Solución",
+      "expiry": "23-may-2030",
+      "page": 11
+    },
+    {
+      "registration": "144M2025",
+      "brand": "PIETRA-ED",
+      "ingredient": "Dienogest",
+      "form": "Comprimido",
+      "expiry": "27-may-2030",
+      "page": 12
+    },
+    {
+      "registration": "145M2025",
+      "brand": "RECOVERON-NG",
+      "ingredient": "Ácido acexámico / Neomicina",
+      "form": "Gel",
+      "expiry": "27-may-2030",
+      "page": 12
+    },
+    {
+      "registration": "146M2025",
+      "brand": "NIMENRIX",
+      "ingredient": "Vacuna antimeningocóccica conjugada de polisacárido de los grupos A, C, W-135 e Y",
+      "form": "Solución",
+      "expiry": "28-may-2030",
+      "page": 12
+    },
+    {
+      "registration": "147M2025",
+      "brand": "VILMETVITAE",
+      "ingredient": "Vildagliptina / Metformina",
+      "form": "Tableta",
+      "expiry": "28-may-2030",
+      "page": 12
+    },
+    {
+      "registration": "148M2025",
+      "brand": "PIDOCORT",
+      "ingredient": "Clopidogrel",
+      "form": "Tableta",
+      "expiry": "28-may-2030",
+      "page": 12
+    },
+    {
+      "registration": "149M2025",
+      "brand": "TETROCIX",
+      "ingredient": "Ketoconazol / Clindamicina",
+      "form": "Crema",
+      "expiry": "28-may-2030",
+      "page": 12
+    },
+    {
+      "registration": "150M2025",
+      "brand": "AMG-AELORIA",
+      "ingredient": "Ciclofosfamida",
+      "form": "Solución",
+      "expiry": "29-may-2030",
+      "page": 12
+    },
+    {
+      "registration": "151M2025",
+      "brand": "SINMISON´S",
+      "ingredient": "Tolterodina",
+      "form": "Tableta",
+      "expiry": "29-may-2030",
+      "page": 12
+    },
+    {
+      "registration": "152M2025",
+      "brand": "STADIUM",
+      "ingredient": "Dexketoprofeno",
+      "form": "Solución",
+      "expiry": "30-may-2030",
+      "page": 12
+    },
+    {
+      "registration": "154M2025",
+      "brand": "PILEFHID",
+      "ingredient": "Betametasona / Loratadina",
+      "form": "Solución",
+      "expiry": "02-jun-2030",
+      "page": 12
+    },
+    {
+      "registration": "155M2025",
+      "brand": "ZYRNOTIN",
+      "ingredient": "Erlotinib",
+      "form": "Tableta",
+      "expiry": "02-jun-2030",
+      "page": 12
+    },
+    {
+      "registration": "156M2025",
+      "brand": "X-MADI",
+      "ingredient": "Famotidina",
+      "form": "Cápsula",
+      "expiry": "02-jun-2030",
+      "page": 13
+    },
+    {
+      "registration": "157M2025",
+      "brand": "DINAGLIX DUO",
+      "ingredient": "Metformina / Sitagliptina",
+      "form": "Comprimido",
+      "expiry": "02-jun-2030",
+      "page": 13
+    },
+    {
+      "registration": "158M2025",
+      "brand": "TERAVIM",
+      "ingredient": "Dexketoprofeno",
+      "form": "Solución",
+      "expiry": "02-jun-2030",
+      "page": 13
+    },
+    {
+      "registration": "159M2025",
+      "brand": "LAZCLUZE",
+      "ingredient": "Lazertinib",
+      "form": "Tableta",
+      "expiry": "02-jun-2030",
+      "page": 13
+    },
+    {
+      "registration": "160M2025",
+      "brand": "BANGALI",
+      "ingredient": "Gemcitabina",
+      "form": "Solución",
+      "expiry": "04-jun-2030",
+      "page": 13
+    },
+    {
+      "registration": "161M2025",
+      "brand": "KOORSENSI",
+      "ingredient": "Paracetamol",
+      "form": "Solución",
+      "expiry": "04-jun-2030",
+      "page": 13
+    },
+    {
+      "registration": "162M2025",
+      "brand": "TEXRIV",
+      "ingredient": "Teriflunomida",
+      "form": "Tableta",
+      "expiry": "11-jun-2030",
+      "page": 13
+    },
+    {
+      "registration": "163M2025",
+      "brand": "VIRENTEL",
+      "ingredient": "Betahistina",
+      "form": "Tableta",
+      "expiry": "12-jun-2030",
+      "page": 13
+    },
+    {
+      "registration": "164M2025",
+      "brand": "LEBEN-DUET",
+      "ingredient": "Orlistat / L-Carnitina",
+      "form": "Cápsula",
+      "expiry": "12-jun-2030",
+      "page": 13
+    },
+    {
+      "registration": "165M2025",
+      "brand": "GALAMERYL",
+      "ingredient": "Sitagliptina / Metformina",
+      "form": "Tableta",
+      "expiry": "12-jun-2030",
+      "page": 13
+    },
+    {
+      "registration": "166M2025",
+      "brand": "ALLI_OST",
+      "ingredient": "Diclofenaco / Cianocobalamina / Piridoxina / Tiamina",
+      "form": "Tableta",
+      "expiry": "12-jun-2030",
+      "page": 13
+    },
+    {
+      "registration": "167M2025",
+      "brand": "VERIFLOX",
+      "ingredient": "Fenazopiridina / Norfloxacino",
+      "form": "Tableta",
+      "expiry": "12-jun-2030",
+      "page": 13
+    },
+    {
+      "registration": "168M2025",
+      "brand": "TRYANT",
+      "ingredient": "Dasatinib",
+      "form": "Tableta",
+      "expiry": "13-jun-2030",
+      "page": 13
+    },
+    {
+      "registration": "169M2025",
+      "brand": "LONGIVA",
+      "ingredient": "Bevacizumab",
+      "form": "Solución",
+      "expiry": "16-jun-2030",
+      "page": 13
+    },
+    {
+      "registration": "170M2025",
+      "brand": "SUNIX",
+      "ingredient": "Sunitinib",
+      "form": "Cápsula",
+      "expiry": "19-jun-2030",
+      "page": 14
+    },
+    {
+      "registration": "171M2025",
+      "brand": "RAAZID",
+      "ingredient": "Telmisartán / Hidroclorotiazida",
+      "form": "Tableta",
+      "expiry": "19-jun-2030",
+      "page": 14
+    },
+    {
+      "registration": "172M2025",
+      "brand": "DILXIND",
+      "ingredient": "Agua estéril para uso inyectable",
+      "form": "Solución",
+      "expiry": "25-jun-2030",
+      "page": 14
+    },
+    {
+      "registration": "173M2025",
+      "brand": "SIDAPVIA",
+      "ingredient": "Dapagliflozina / Sitagliptina",
+      "form": "Tableta",
+      "expiry": "26-jun-2030",
+      "page": 14
+    },
+    {
+      "registration": "174M2025",
+      "brand": "TEDANS",
+      "ingredient": "Lisdexanfetamina",
+      "form": "Cápsula",
+      "expiry": "02-jul-2030",
+      "page": 14
+    },
+    {
+      "registration": "175M2025",
+      "brand": "GENMATEC",
+      "ingredient": "Sugammadex",
+      "form": "Solución",
+      "expiry": "01-jul-2030",
+      "page": 14
+    },
+    {
+      "registration": "176M2025",
+      "brand": "JAGER",
+      "ingredient": "Loratadina / Betametasona",
+      "form": "Solución",
+      "expiry": "02-jul-2030",
+      "page": 14
+    },
+    {
+      "registration": "177M2025",
+      "brand": "APRETUDE",
+      "ingredient": "Cabotegravir",
+      "form": "Suspensión",
+      "expiry": "03-jul-2030",
+      "page": 14
+    },
+    {
+      "registration": "178M2025",
+      "brand": "APRETUDE",
+      "ingredient": "Cabotegravir",
+      "form": "Tableta",
+      "expiry": "03-jul-2030",
+      "page": 14
+    },
+    {
+      "registration": "179M2025",
+      "brand": "BISENKA",
+      "ingredient": "Diclofenaco / Tramadol",
+      "form": "Comprimido",
+      "expiry": "03-jul-2030",
+      "page": 14
+    },
+    {
+      "registration": "180M2025",
+      "brand": "FRENI-S IR",
+      "ingredient": "Quetiapina",
+      "form": "Tableta",
+      "expiry": "04-jul-2030",
+      "page": 14
+    },
+    {
+      "registration": "182M2025",
+      "brand": "DEXCAPLIN",
+      "ingredient": "Docetaxel",
+      "form": "Solución",
+      "expiry": "09-jul-2030",
+      "page": 14
+    },
+    {
+      "registration": "183M2025",
+      "brand": "QUIMIDRAL",
+      "ingredient": "Bromuro de pinaverio",
+      "form": "Jarabe",
+      "expiry": "09-jul-2030",
+      "page": 14
+    },
+    {
+      "registration": "184M2025",
+      "brand": "ALPHALIP-160",
+      "ingredient": "Fenofibrato",
+      "form": "Cápsula",
+      "expiry": "09-jul-2030",
+      "page": 14
+    },
+    {
+      "registration": "185M2025",
+      "brand": "DINUVI",
+      "ingredient": "Sitagliptina",
+      "form": "Comprimido",
+      "expiry": "11-jul-2030",
+      "page": 15
+    },
+    {
+      "registration": "186M2025",
+      "brand": "PRODENATRIM",
+      "ingredient": "Teriparatida",
+      "form": "Solución",
+      "expiry": "14-jul-2030",
+      "page": 15
+    },
+    {
+      "registration": "187M2025",
+      "brand": "SUFY",
+      "ingredient": "Sunitinib",
+      "form": "Cápsula",
+      "expiry": "15-jul-2030",
+      "page": 15
+    },
+    {
+      "registration": "188M2025",
+      "brand": "LEBRINA ASF",
+      "ingredient": "Fingolimod",
+      "form": "Cápsula",
+      "expiry": "16-jul-2030",
+      "page": 15
+    },
+    {
+      "registration": "189M2025",
+      "brand": "VARPHARM",
+      "ingredient": "Sevelámero",
+      "form": "Comprimido",
+      "expiry": "18-jul-2030",
+      "page": 15
+    },
+    {
+      "registration": "190M2025",
+      "brand": "VISTIMOL",
+      "ingredient": "Brimonidina / Timolol",
+      "form": "Solución",
+      "expiry": "18-jul-2030",
+      "page": 15
+    },
+    {
+      "registration": "191M2025",
+      "brand": "GUNARTEK-PED",
+      "ingredient": "Paracetamol",
+      "form": "Solución",
+      "expiry": "18-jul-2030",
+      "page": 15
+    },
+    {
+      "registration": "192M2025",
+      "brand": "FIBRYGA",
+      "ingredient": "Fibrinógeno humano",
+      "form": "Solución",
+      "expiry": "23-jul-2030",
+      "page": 15
+    },
+    {
+      "registration": "194M2025",
+      "brand": "SIMEVI-ST",
+      "ingredient": "Sitagliptina",
+      "form": "Jarabe",
+      "expiry": "24-jul-2030",
+      "page": 15
+    },
+    {
+      "registration": "195M2025",
+      "brand": "WYOST",
+      "ingredient": "Denosumab",
+      "form": "Solución",
+      "expiry": "29-jul-2030",
+      "page": 15
+    },
+    {
+      "registration": "196M2025",
+      "brand": "AKTIV",
+      "ingredient": "Sorafenib",
+      "form": "Tableta",
+      "expiry": "29-jul-2030",
+      "page": 15
+    },
+    {
+      "registration": "197M2025",
+      "brand": "LOTRIMINPWR",
+      "ingredient": "Terbinafina",
+      "form": "Aerosol",
+      "expiry": "31-jul-2030",
+      "page": 15
+    },
+    {
+      "registration": "199M2025",
+      "brand": "QUIMIXON",
+      "ingredient": "Diosmina / Hesperidina",
+      "form": "Tableta",
+      "expiry": "15-ago-2030",
+      "page": 16
+    },
+    {
+      "registration": "200M2025",
+      "brand": "BAFECT",
+      "ingredient": "Levofloxacino",
+      "form": "Tableta",
+      "expiry": "07-ago-2030",
+      "page": 16
+    },
+    {
+      "registration": "201M2025",
+      "brand": "CLANVITALIS",
+      "ingredient": "Cloropiramina",
+      "form": "Solución",
+      "expiry": "07-ago-2030",
+      "page": 16
+    },
+    {
+      "registration": "202M2025",
+      "brand": "CAMZYOS",
+      "ingredient": "Mavacamten",
+      "form": "Cápsula",
+      "expiry": "07-ago-2030",
+      "page": 16
+    },
+    {
+      "registration": "203M2025",
+      "brand": "ZYXEM DUAL",
+      "ingredient": "Montelukast / Levocetirizina",
+      "form": "Tableta",
+      "expiry": "07-ago-2030",
+      "page": 16
+    },
+    {
+      "registration": "204M2025",
+      "brand": "BAME",
+      "ingredient": "Sitagliptina / Metformina",
+      "form": "Comprimido",
+      "expiry": "07-ago-2030",
+      "page": 16
+    },
+    {
+      "registration": "205M2025",
+      "brand": "BLECIGEN",
+      "ingredient": "Bleomicina",
+      "form": "Solución",
+      "expiry": "11-ago-2030",
+      "page": 16
+    },
+    {
+      "registration": "206M2025",
+      "brand": "TAYRAX",
+      "ingredient": "Ciprofloxacino",
+      "form": "Tableta",
+      "expiry": "14-ago-2030",
+      "page": 16
+    },
+    {
+      "registration": "208M2025",
+      "brand": "TRIFECON",
+      "ingredient": "Paracetamol",
+      "form": "Solución",
+      "expiry": "14-ago-2030",
+      "page": 16
+    },
+    {
+      "registration": "209M2025",
+      "brand": "RYBREVANT FASPRO",
+      "ingredient": "Amivantamab",
+      "form": "Solución",
+      "expiry": "15-ago-2030",
+      "page": 16
+    },
+    {
+      "registration": "210M2025",
+      "brand": "JUBBONTI",
+      "ingredient": "Denosumab",
+      "form": "Solución",
+      "expiry": "18-ago-2030",
+      "page": 16
+    },
+    {
+      "registration": "211M2025",
+      "brand": "KOLIEK",
+      "ingredient": "Pantoprazol",
+      "form": "Solución",
+      "expiry": "25-ago-2030",
+      "page": 17
+    },
+    {
+      "registration": "212M2025",
+      "brand": "DALOVIA",
+      "ingredient": "Lopinavir / Ritonavir",
+      "form": "Tableta",
+      "expiry": "25-ago-2030",
+      "page": 17
+    },
+    {
+      "registration": "213M2025",
+      "brand": "KABIR",
+      "ingredient": "Dapagliflozina",
+      "form": "Tableta",
+      "expiry": "01-sep-2030",
+      "page": 17
+    },
+    {
+      "registration": "214M2025",
+      "brand": "KREFT",
+      "ingredient": "Rituximab",
+      "form": "Solución",
+      "expiry": "04-sep-2030",
+      "page": 17
+    },
+    {
+      "registration": "215M2025",
+      "brand": "TEMPRAFEN DUAL",
+      "ingredient": "Ibuprofeno / Paracetamol",
+      "form": "Tableta",
+      "expiry": "11-sep-2030",
+      "page": 17
+    },
+    {
+      "registration": "216M2025",
+      "brand": "CITITOR",
+      "ingredient": "Citicolina",
+      "form": "Comprimido",
+      "expiry": "05-sep-2030",
+      "page": 17
+    },
+    {
+      "registration": "217M2025",
+      "brand": "NIDEX-TAL",
+      "ingredient": "Difenidol",
+      "form": "Solución",
+      "expiry": "10-sep-2030",
+      "page": 17
+    },
+    {
+      "registration": "218M2025",
+      "brand": "ENPAREV",
+      "ingredient": "Sorafenib",
+      "form": "Comprimido",
+      "expiry": "10-sep-2030",
+      "page": 17
+    },
+    {
+      "registration": "219M2025",
+      "brand": "ARCHER",
+      "ingredient": "Telmisartán",
+      "form": "Tableta",
+      "expiry": "09-sep-2030",
+      "page": 17
+    },
+    {
+      "registration": "220M2025",
+      "brand": "QDENGA",
+      "ingredient": "Vacuna tetravalente de virus vivos atenuados contra el dengue",
+      "form": "Solución",
+      "expiry": "09-sep-2030",
+      "page": 17
+    },
+    {
+      "registration": "221M2025",
+      "brand": "SIILRAB",
+      "ingredient": "Vacuna antirrábica para uso humano preparada en cultivos de tejidos",
+      "form": "Suspensión",
+      "expiry": "09-sep-2030",
+      "page": 17
+    },
+    {
+      "registration": "222M2025",
+      "brand": "OMLYCLO",
+      "ingredient": "Omalizumab",
+      "form": "Solución",
+      "expiry": "09-sep-2030",
+      "page": 17
+    },
+    {
+      "registration": "223M2025",
+      "brand": "OXOZIL",
+      "ingredient": "Nafazolina",
+      "form": "Solución",
+      "expiry": "01-oct-2030",
+      "page": 18
+    },
+    {
+      "registration": "224M2025",
+      "brand": "IVIRET",
+      "ingredient": "Ibuprofeno",
+      "form": "Solución",
+      "expiry": "25-sep-2030",
+      "page": 18
+    },
+    {
+      "registration": "225M2025",
+      "brand": "PRECAZIT",
+      "ingredient": "Prazosina",
+      "form": "Comprimido",
+      "expiry": "11-sep-2030",
+      "page": 18
+    },
+    {
+      "registration": "226M2025",
+      "brand": "TIRKLIS",
+      "ingredient": "Fenofibrato",
+      "form": "Cápsula",
+      "expiry": "11-sep-2030",
+      "page": 18
+    },
+    {
+      "registration": "227M2025",
+      "brand": "CORTEXE",
+      "ingredient": "Teriflunomida",
+      "form": "Tableta",
+      "expiry": "19-sep-2030",
+      "page": 18
+    },
+    {
+      "registration": "228M2025",
+      "brand": "MAVIDOL K",
+      "ingredient": "Ketorolaco / Cafeína",
+      "form": "Tableta",
+      "expiry": "19-sep-2030",
+      "page": 18
+    },
+    {
+      "registration": "229M2025",
+      "brand": "PRVEVENIT",
+      "ingredient": "Lamivudina",
+      "form": "Solución",
+      "expiry": "25-sep-2030",
+      "page": 18
+    },
+    {
+      "registration": "230M2025",
+      "brand": "TIKEFEN",
+      "ingredient": "Ketotifeno",
+      "form": "Jarabe",
+      "expiry": "25-sep-2030",
+      "page": 18
+    },
+    {
+      "registration": "231M2025",
+      "brand": "IMEZIN",
+      "ingredient": "Imipenem / Cilastatina",
+      "form": "Solución",
+      "expiry": "25-sep-2030",
+      "page": 18
+    },
+    {
+      "registration": "232M2025",
+      "brand": "TRAZUEX",
+      "ingredient": "Tramadol",
+      "form": "Solución",
+      "expiry": "25-sep-2030",
+      "page": 18
+    },
+    {
+      "registration": "233M2025",
+      "brand": "DATROWAY",
+      "ingredient": "Datopotamab deruxtecan",
+      "form": "Solución",
+      "expiry": "29-sep-2030",
+      "page": 18
+    },
+    {
+      "registration": "234M2025",
+      "brand": "OCREVUS SC",
+      "ingredient": "Ocrelizumab",
+      "form": "Solución",
+      "expiry": "29-sep-2030",
+      "page": 18
+    },
+    {
+      "registration": "235M2025",
+      "brand": "SINORIS",
+      "ingredient": "Tramadol / Ketorolaco",
+      "form": "Tableta",
+      "expiry": "02-oct-2030",
+      "page": 18
+    },
+    {
+      "registration": "236M2025",
+      "brand": "VARLIPID",
+      "ingredient": "Lípidos intravenosos de cadena larga",
+      "form": "Emulsión",
+      "expiry": "15-oct-2030",
+      "page": 18
+    },
+    {
+      "registration": "237M2025",
+      "brand": "TECENTRIQ SC",
+      "ingredient": "Atezolizumab",
+      "form": "Solución",
+      "expiry": "09-oct-2030",
+      "page": 19
+    },
+    {
+      "registration": "238M2025",
+      "brand": "NERVIRIL",
+      "ingredient": "Levosimendán",
+      "form": "Solución",
+      "expiry": "09-oct-2030",
+      "page": 19
+    },
+    {
+      "registration": "239M2025",
+      "brand": "JAMATRAL",
+      "ingredient": "Sitagliptina",
+      "form": "Comprimido",
+      "expiry": "09-oct-2030",
+      "page": 19
+    },
+    {
+      "registration": "240M2025",
+      "brand": "BENEURDOL",
+      "ingredient": "Cianocobalamina / Tiamina / Lidocaína",
+      "form": "Solución",
+      "expiry": "09-oct-2030",
+      "page": 19
+    },
+    {
+      "registration": "241M2025",
+      "brand": "DUVORIMAT",
+      "ingredient": "Teriflunomida",
+      "form": "Tableta",
+      "expiry": "09-oct-2030",
+      "page": 19
+    },
+    {
+      "registration": "242M2025",
+      "brand": "PROTECTINA",
+      "ingredient": "Diosmina / Hesperidina",
+      "form": "Tableta",
+      "expiry": "09-oct-2030",
+      "page": 19
+    },
+    {
+      "registration": "244M2025",
+      "brand": "PAVBLU",
+      "ingredient": "Aflibercept",
+      "form": "Solución",
+      "expiry": "14-oct-2030",
+      "page": 19
+    },
+    {
+      "registration": "245M2025",
+      "brand": "FIBREC",
+      "ingredient": "Plantago psyllium",
+      "form": "Polvo",
+      "expiry": "14-oct-2030",
+      "page": 19
+    },
+    {
+      "registration": "246M2025",
+      "brand": "TREMFYA IV",
+      "ingredient": "Guselkumab",
+      "form": "Solución",
+      "expiry": "20-oct-2030",
+      "page": 19
+    },
+    {
+      "registration": "247M2025",
+      "brand": "YUFLYMA",
+      "ingredient": "Adalimumab",
+      "form": "Solución",
+      "expiry": "20-oct-2030",
+      "page": 19
+    },
+    {
+      "registration": "248M2025",
+      "brand": "MEXINVAC TIV",
+      "ingredient": "Vacuna antiinfluenza trivalente tipo A y B",
+      "form": "Suspensión",
+      "expiry": "19-dic-2030",
+      "page": 19
+    },
+    {
+      "registration": "249M2025",
+      "brand": "ZELTRINFOL",
+      "ingredient": "Ropivacaína",
+      "form": "Solución",
+      "expiry": "22-oct-2030",
+      "page": 19
+    },
+    {
+      "registration": "250M2025",
+      "brand": "VEMYRA",
+      "ingredient": "Sevelámero",
+      "form": "Tableta",
+      "expiry": "22-oct-2030",
+      "page": 20
+    },
+    {
+      "registration": "251M2025",
+      "brand": "DELHSAN",
+      "ingredient": "Losartán / Hidroclorotiazida",
+      "form": "Tableta",
+      "expiry": "27-oct-2030",
+      "page": 20
+    },
+    {
+      "registration": "252M2025",
+      "brand": "CAPNOF",
+      "ingredient": "Paracetamol",
+      "form": "Solución",
+      "expiry": "22-oct-2030",
+      "page": 20
+    },
+    {
+      "registration": "253M2025",
+      "brand": "ALIOPAM",
+      "ingredient": "Magaldrato / Dimeticona",
+      "form": "Suspensión",
+      "expiry": "22-oct-2030",
+      "page": 20
+    },
+    {
+      "registration": "254M2025",
+      "brand": "HEMOSTRIN",
+      "ingredient": "Ácido tranexámico",
+      "form": "Solución",
+      "expiry": "22-oct-2030",
+      "page": 20
+    },
+    {
+      "registration": "255M2025",
+      "brand": "VERUPINOL",
+      "ingredient": "Bromuro de pinaverio",
+      "form": "Tableta",
+      "expiry": "22-oct-2030",
+      "page": 20
+    },
+    {
+      "registration": "256M2025",
+      "brand": "UROMINOT",
+      "ingredient": "Fosfomicina",
+      "form": "Cápsula",
+      "expiry": "22-oct-2030",
+      "page": 20
+    },
+    {
+      "registration": "257M2025",
+      "brand": "KENBROTIL",
+      "ingredient": "Bromuro de otilonio",
+      "form": "Tableta",
+      "expiry": "22-oct-2030",
+      "page": 20
+    },
+    {
+      "registration": "258M2025",
+      "brand": "PANFANDROL",
+      "ingredient": "Alfa cetoanálogos de aminoácidos",
+      "form": "Tableta",
+      "expiry": "22-oct-2030",
+      "page": 20
+    },
+    {
+      "registration": "259M2025",
+      "brand": "PREQUIM-F",
+      "ingredient": "Fosaprepitant",
+      "form": "Solución",
+      "expiry": "22-oct-2030",
+      "page": 20
+    },
+    {
+      "registration": "260M2025",
+      "brand": "ILTUMAX",
+      "ingredient": "Olmesartán / Amlodipino",
+      "form": "Tableta",
+      "expiry": "24-oct-2030",
+      "page": 20
+    },
+    {
+      "registration": "261M2025",
+      "brand": "IDAZUMAB",
+      "ingredient": "Adalimumab",
+      "form": "Solución",
+      "expiry": "27-oct-2030",
+      "page": 20
+    },
+    {
+      "registration": "262M2025",
+      "brand": "HEPTROM",
+      "ingredient": "Heparina sódica",
+      "form": "Solución",
+      "expiry": "27-oct-2030",
+      "page": 20
+    },
+    {
+      "registration": "263M2025",
+      "brand": "VANFANE",
+      "ingredient": "Busulfan",
+      "form": "Solución",
+      "expiry": "27-oct-2030",
+      "page": 20
+    },
+    {
+      "registration": "264M2025",
+      "brand": "ALMAGEST",
+      "ingredient": "Almagato",
+      "form": "Suspensión",
+      "expiry": "27-oct-2030",
+      "page": 21
+    },
+    {
+      "registration": "265M2025",
+      "brand": "AURODRON",
+      "ingredient": "Ácido alendrónico",
+      "form": "Comprimido",
+      "expiry": "29-oct-2030",
+      "page": 21
+    },
+    {
+      "registration": "266M2025",
+      "brand": "LAKESIA",
+      "ingredient": "Ciclopirox",
+      "form": "Solución",
+      "expiry": "29-oct-2030",
+      "page": 21
+    },
+    {
+      "registration": "267M2025",
+      "brand": "GLIXEND",
+      "ingredient": "Dapagliflozina",
+      "form": "Tableta",
+      "expiry": "29-oct-2030",
+      "page": 21
+    },
+    {
+      "registration": "268M2025",
+      "brand": "UROMINOT",
+      "ingredient": "Fosfomicina",
+      "form": "Granulado",
+      "expiry": "29-oct-2030",
+      "page": 21
+    },
+    {
+      "registration": "269M2025",
+      "brand": "ROMIQFA",
+      "ingredient": "Ropivacaína",
+      "form": "Solución",
+      "expiry": "29-oct-2030",
+      "page": 21
+    },
+    {
+      "registration": "270M2025",
+      "brand": "RIDEVOL",
+      "ingredient": "Carvedilol",
+      "form": "Tableta",
+      "expiry": "29-oct-2030",
+      "page": 21
+    },
+    {
+      "registration": "271M2025",
+      "brand": "SYPTIME XR",
+      "ingredient": "Sitagliptina / Metformina",
+      "form": "Tableta",
+      "expiry": "29-oct-2030",
+      "page": 21
+    },
+    {
+      "registration": "272M2025",
+      "brand": "CARSIVAN",
+      "ingredient": "Levosimendan",
+      "form": "Solución",
+      "expiry": "29-oct-2030",
+      "page": 21
+    },
+    {
+      "registration": "273M2025",
+      "brand": "AURONAS",
+      "ingredient": "Anastrozol",
+      "form": "Tableta",
+      "expiry": "29-oct-2030",
+      "page": 21
+    },
+    {
+      "registration": "274M2025",
+      "brand": "FURICROL",
+      "ingredient": "Fosaprepitant",
+      "form": "Solución",
+      "expiry": "29-oct-2030",
+      "page": 21
+    },
+    {
+      "registration": "275M2025",
+      "brand": "ANTIFLU-DES GEL",
+      "ingredient": "Amantadina / Clorfenamina / Paracetamol",
+      "form": "Cápsula",
+      "expiry": "31-oct-2030",
+      "page": 21
+    },
+    {
+      "registration": "276M2025",
+      "brand": "SALPIFAR-INF",
+      "ingredient": "Paracetamol",
+      "form": "Jarabe",
+      "expiry": "04-nov-2030",
+      "page": 21
+    },
+    {
+      "registration": "277M2025",
+      "brand": "VELMORIN",
+      "ingredient": "Bromhexina",
+      "form": "Solución",
+      "expiry": "04-nov-2030",
+      "page": 22
+    },
+    {
+      "registration": "278M2025",
+      "brand": "MELMERA",
+      "ingredient": "Lenalidomida",
+      "form": "Cápsula",
+      "expiry": "04-nov-2030",
+      "page": 22
+    },
+    {
+      "registration": "279M2025",
+      "brand": "FROSDEM-P",
+      "ingredient": "Amantadina / Clorfenamina / Paracetamol",
+      "form": "Solución",
+      "expiry": "07-nov-2030",
+      "page": 22
+    },
+    {
+      "registration": "280M2025",
+      "brand": "ZETVIDA",
+      "ingredient": "Ezetimiba",
+      "form": "Tableta",
+      "expiry": "04-nov-2030",
+      "page": 22
+    },
+    {
+      "registration": "281M2025",
+      "brand": "MOLPLIN",
+      "ingredient": "Timolol",
+      "form": "Solución",
+      "expiry": "04-nov-2030",
+      "page": 22
+    },
+    {
+      "registration": "282M2025",
+      "brand": "OTTI",
+      "ingredient": "Bromuro de otilonio",
+      "form": "Tableta",
+      "expiry": "13-nov-2030",
+      "page": 22
+    },
+    {
+      "registration": "283M2025",
+      "brand": "LOVENTRAX",
+      "ingredient": "Rivaroxabán",
+      "form": "Tableta",
+      "expiry": "04-nov-2030",
+      "page": 22
+    },
+    {
+      "registration": "284M2025",
+      "brand": "LOVADENS",
+      "ingredient": "Losartán / Clortalidona",
+      "form": "Tableta",
+      "expiry": "04-nov-2030",
+      "page": 22
+    },
+    {
+      "registration": "285M2025",
+      "brand": "COLICRAM",
+      "ingredient": "Floroglucinol / Trimetilfloroglucinol",
+      "form": "Cápsula",
+      "expiry": "07-nov-2030",
+      "page": 22
+    },
+    {
+      "registration": "286M2025",
+      "brand": "VANGEM",
+      "ingredient": "Gemcitabina",
+      "form": "Solución",
+      "expiry": "07-nov-2030",
+      "page": 22
+    },
+    {
+      "registration": "287M2025",
+      "brand": "ULSAVIRET",
+      "ingredient": "Etravirina",
+      "form": "Tableta",
+      "expiry": "07-nov-2030",
+      "page": 22
+    },
+    {
+      "registration": "288M2025",
+      "brand": "ZENTROLIX",
+      "ingredient": "Clonazepam",
+      "form": "Solución",
+      "expiry": "07-nov-2030",
+      "page": 22
+    },
+    {
+      "registration": "289M2025",
+      "brand": "BENOSTA",
+      "ingredient": "Ácido alendrónico",
+      "form": "Tableta",
+      "expiry": "07-nov-2030",
+      "page": 22
+    },
+    {
+      "registration": "290M2025",
+      "brand": "CATOLAR",
+      "ingredient": "Bromuro de piridostigmina",
+      "form": "Tableta",
+      "expiry": "13-nov-2030",
+      "page": 22
+    },
+    {
+      "registration": "291M2025",
+      "brand": "BESTRAPOL",
+      "ingredient": "Propofol",
+      "form": "Emulsión",
+      "expiry": "07-nov-2030",
+      "page": 23
+    },
+    {
+      "registration": "292M2025",
+      "brand": "TAMBINDO DUO",
+      "ingredient": "Dutasterida / Tamsulosina",
+      "form": "Cápsula",
+      "expiry": "07-nov-2030",
+      "page": 23
+    },
+    {
+      "registration": "293M2025",
+      "brand": "EVERELLE",
+      "ingredient": "Estradiol",
+      "form": "Tableta",
+      "expiry": "12-nov-2030",
+      "page": 23
+    },
+    {
+      "registration": "294M2025",
+      "brand": "TOLSHA",
+      "ingredient": "Misoprostol",
+      "form": "Tableta",
+      "expiry": "12-nov-2030",
+      "page": 23
+    },
+    {
+      "registration": "295M2025",
+      "brand": "EXKRUTHERA",
+      "ingredient": "Fruquintinib",
+      "form": "Cápsula",
+      "expiry": "12-nov-2030",
+      "page": 23
+    },
+    {
+      "registration": "296M2025",
+      "brand": "DOLBUTIN",
+      "ingredient": "Trimebutina",
+      "form": "Tableta",
+      "expiry": "12-nov-2030",
+      "page": 23
+    },
+    {
+      "registration": "297M2025",
+      "brand": "DOVENIL",
+      "ingredient": "Diosmina / Hesperidina / Dobesilato de calcio",
+      "form": "Tableta",
+      "expiry": "12-nov-2030",
+      "page": 23
+    },
+    {
+      "registration": "298M2025",
+      "brand": "BIOVITA",
+      "ingredient": "Atorvastatina",
+      "form": "Tableta",
+      "expiry": "14-nov-2030",
+      "page": 23
+    },
+    {
+      "registration": "299M2025",
+      "brand": "TAMTRIN",
+      "ingredient": "Levetiracetam",
+      "form": "Solución",
+      "expiry": "03-dic-2030",
+      "page": 23
+    },
+    {
+      "registration": "300M2025",
+      "brand": "SITEVID",
+      "ingredient": "Sunitinib",
+      "form": "Cápsula",
+      "expiry": "14-nov-2030",
+      "page": 23
+    },
+    {
+      "registration": "301M2025",
+      "brand": "CAPLAC",
+      "ingredient": "Ketorolaco",
+      "form": "Solución",
+      "expiry": "14-nov-2030",
+      "page": 23
+    },
+    {
+      "registration": "302M2025",
+      "brand": "HEPTAR",
+      "ingredient": "Heparina sódica",
+      "form": "Solución",
+      "expiry": "14-nov-2030",
+      "page": 23
+    },
+    {
+      "registration": "303M2025",
+      "brand": "APICEM",
+      "ingredient": "Picosulfato sódico",
+      "form": "Tableta",
+      "expiry": "26-nov-2030",
+      "page": 23
+    },
+    {
+      "registration": "304M2025",
+      "brand": "ZOQUALO XR",
+      "ingredient": "Quetiapina",
+      "form": "Tableta",
+      "expiry": "26-nov-2030",
+      "page": 23
+    },
+    {
+      "registration": "305M2025",
+      "brand": "CHAMUNDI",
+      "ingredient": "Ivabradina",
+      "form": "Tableta",
+      "expiry": "26-nov-2030",
+      "page": 24
+    },
+    {
+      "registration": "306M2025",
+      "brand": "ALOVISTA",
+      "ingredient": "Raloxifeno",
+      "form": "Tableta",
+      "expiry": "26-nov-2030",
+      "page": 24
+    },
+    {
+      "registration": "307M2025",
+      "brand": "DOPEDROX",
+      "ingredient": "Clonixinato de lisina",
+      "form": "Comprimido",
+      "expiry": "03-dic-2030",
+      "page": 24
+    },
+    {
+      "registration": "308M2025",
+      "brand": "FLUMIST",
+      "ingredient": "Vacuna antiinfluenza trivalente tipo A y B, Atenuada",
+      "form": "Suspensión",
+      "expiry": "27-nov-2030",
+      "page": 24
+    },
+    {
+      "registration": "309M2025",
+      "brand": "CLESONIZ",
+      "ingredient": "Bevacizumab",
+      "form": "Solución",
+      "expiry": "27-nov-2030",
+      "page": 24
+    },
+    {
+      "registration": "310M2025",
+      "brand": "ARMOBIOX",
+      "ingredient": "Solución de albumina humana",
+      "form": "Solución",
+      "expiry": "28-nov-2030",
+      "page": 24
+    },
+    {
+      "registration": "311M2025",
+      "brand": "PRATZISEN",
+      "ingredient": "Piperacilina / Tazobactam",
+      "form": "Solución",
+      "expiry": "03-dic-2030",
+      "page": 24
+    },
+    {
+      "registration": "312M2025",
+      "brand": "CILDIMUS XR",
+      "ingredient": "Tacrolimus",
+      "form": "Cápsula",
+      "expiry": "03-dic-2030",
+      "page": 24
+    },
+    {
+      "registration": "313M2025",
+      "brand": "MAZA",
+      "ingredient": "Tamoxifeno",
+      "form": "Comprimido",
+      "expiry": "03-dic-2030",
+      "page": 24
+    },
+    {
+      "registration": "314M2025",
+      "brand": "MCITAN",
+      "ingredient": "Gemcitabina",
+      "form": "Solución",
+      "expiry": "03-dic-2030",
+      "page": 24
+    },
+    {
+      "registration": "315M2025",
+      "brand": "DOTIDEF",
+      "ingredient": "Dorzolamida / Timolol",
+      "form": "Solución",
+      "expiry": "03-dic-2030",
+      "page": 24
+    },
+    {
+      "registration": "316M2025",
+      "brand": "MORTRIXOL-J",
+      "ingredient": "Loratadina",
+      "form": "Jarabe",
+      "expiry": "03-dic-2030",
+      "page": 24
+    },
+    {
+      "registration": "317M2025",
+      "brand": "POLICLIN",
+      "ingredient": "Macrogol",
+      "form": "Polvo",
+      "expiry": "03-dic-2030",
+      "page": 24
+    },
+    {
+      "registration": "318M2025",
+      "brand": "CARHAS-DUO",
+      "ingredient": "Telmisartán / Hidroclorotiazida",
+      "form": "Tableta",
+      "expiry": "03-dic-2030",
+      "page": 25
+    },
+    {
+      "registration": "319M2025",
+      "brand": "LOLBIPRESS",
+      "ingredient": "Sitagliptina",
+      "form": "Tableta",
+      "expiry": "03-dic-2030",
+      "page": 25
+    },
+    {
+      "registration": "320M2025",
+      "brand": "PLINAFRED",
+      "ingredient": "Fenilefrina",
+      "form": "Solución",
+      "expiry": "03-dic-2030",
+      "page": 25
+    },
+    {
+      "registration": "321M2025",
+      "brand": "CAPLIOXA",
+      "ingredient": "Oxaliplatino",
+      "form": "Solución",
+      "expiry": "03-dic-2030",
+      "page": 25
+    },
+    {
+      "registration": "322M2025",
+      "brand": "BENVIA",
+      "ingredient": "Dimenhidrinato",
+      "form": "Jarabe",
+      "expiry": "03-dic-2030",
+      "page": 25
+    },
+    {
+      "registration": "323M2025",
+      "brand": "OMVOH",
+      "ingredient": "Mirikizumab",
+      "form": "Solución",
+      "expiry": "03-dic-2030",
+      "page": 25
+    },
+    {
+      "registration": "324M2025",
+      "brand": "COFAXAR",
+      "ingredient": "Zonisamida",
+      "form": "Cápsula",
+      "expiry": "10-dic-2030",
+      "page": 25
+    },
+    {
+      "registration": "326M2025",
+      "brand": "CANDIDERM",
+      "ingredient": "Clotrimazol",
+      "form": "Crema",
+      "expiry": "04-dic-2030",
+      "page": 25
+    },
+    {
+      "registration": "327M2025",
+      "brand": "SIIRRITAB",
+      "ingredient": "Trimebutina / Simeticona",
+      "form": "Tableta",
+      "expiry": "04-dic-2030",
+      "page": 25
+    },
+    {
+      "registration": "328M2025",
+      "brand": "DALMIUS",
+      "ingredient": "Desvenlafaxina",
+      "form": "Tableta",
+      "expiry": "12-dic-2030",
+      "page": 25
+    },
+    {
+      "registration": "329M2025",
+      "brand": "KARIBONE",
+      "ingredient": "Ácido zoledrónico",
+      "form": "Solución",
+      "expiry": "10-dic-2030",
+      "page": 25
+    },
+    {
+      "registration": "330M2025",
+      "brand": "GLIMETAL-DP",
+      "ingredient": "Glimepirida / Vildagliptina / Metformina",
+      "form": "Tableta",
+      "expiry": "10-dic-2030",
+      "page": 25
+    },
+    {
+      "registration": "331M2025",
+      "brand": "NEOPRAX",
+      "ingredient": "Citalopram",
+      "form": "Tableta",
+      "expiry": "10-dic-2030",
+      "page": 25
+    },
+    {
+      "registration": "332M2025",
+      "brand": "DELZID",
+      "ingredient": "Isoniazida",
+      "form": "Tableta",
+      "expiry": "10-dic-2030",
+      "page": 26
+    },
+    {
+      "registration": "333M2025",
+      "brand": "ABA-PEN",
+      "ingredient": "Hioscina / Ibuprofeno",
+      "form": "Tableta",
+      "expiry": "10-dic-2030",
+      "page": 26
+    },
+    {
+      "registration": "334M2025",
+      "brand": "ARBESTCAM",
+      "ingredient": "Piroxicam",
+      "form": "Gel",
+      "expiry": "10-dic-2030",
+      "page": 26
+    },
+    {
+      "registration": "335M2025",
+      "brand": "ULTRABENGUE SPRAY",
+      "ingredient": "Diclofenaco",
+      "form": "Aerosol",
+      "expiry": "10-dic-2030",
+      "page": 26
+    },
+    {
+      "registration": "336M2025",
+      "brand": "PLOBOR",
+      "ingredient": "Plerixafor",
+      "form": "Solución",
+      "expiry": "10-dic-2030",
+      "page": 26
+    },
+    {
+      "registration": "337M2025",
+      "brand": "EYESOC",
+      "ingredient": "Brimonidina",
+      "form": "Solución",
+      "expiry": "12-dic-2030",
+      "page": 26
+    },
+    {
+      "registration": "338M2025",
+      "brand": "DOXON",
+      "ingredient": "Dexketoprofeno",
+      "form": "Solución",
+      "expiry": "12-dic-2030",
+      "page": 26
+    },
+    {
+      "registration": "339M2025",
+      "brand": "PINAVIUM",
+      "ingredient": "Pinaverio / Dimeticona",
+      "form": "Cápsula",
+      "expiry": "12-dic-2030",
+      "page": 26
+    },
+    {
+      "registration": "340M2025",
+      "brand": "ZINIQFA",
+      "ingredient": "Sulfadiazina de plata",
+      "form": "Crema",
+      "expiry": "12-dic-2030",
+      "page": 26
+    },
+    {
+      "registration": "341M2025",
+      "brand": "SANVAX",
+      "ingredient": "Clindamicina / Ketaconazol",
+      "form": "Tableta",
+      "expiry": "12-dic-2030",
+      "page": 26
+    },
+    {
+      "registration": "342M2025",
+      "brand": "MITAFAR",
+      "ingredient": "Nitazoxanida",
+      "form": "Tableta",
+      "expiry": "12-dic-2030",
+      "page": 26
+    },
+    {
+      "registration": "343M2025",
+      "brand": "FLUZONE HIGH DOSE",
+      "ingredient": "Vacuna antiinfluenza trivalente tipos A y B (virus fraccionado, inactivo)",
+      "form": "Suspensión",
+      "expiry": "12-dic-2030",
+      "page": 26
+    },
+    {
+      "registration": "344M2025",
+      "brand": "GENOPRASHOT",
+      "ingredient": "Magaldrato / Dimeticona",
+      "form": "Gel",
+      "expiry": "16-dic-2030",
+      "page": 26
+    },
+    {
+      "registration": "345M2025",
+      "brand": "NODEXINA",
+      "ingredient": "Venlafaxina",
+      "form": "Cápsula",
+      "expiry": "16-dic-2030",
+      "page": 27
+    },
+    {
+      "registration": "346M2025",
+      "brand": "PALFIRST",
+      "ingredient": "Palbociclib",
+      "form": "Cápsula",
+      "expiry": "16-dic-2030",
+      "page": 27
+    },
+    {
+      "registration": "347M2025",
+      "brand": "TASUT",
+      "ingredient": "Piperacilina / Tazobactam",
+      "form": "Solución",
+      "expiry": "16-dic-2030",
+      "page": 27
+    },
+    {
+      "registration": "348M2025",
+      "brand": "NEMLUVIO",
+      "ingredient": "Nemolizumab",
+      "form": "Solución",
+      "expiry": "17-dic-2030",
+      "page": 27
+    },
+    {
+      "registration": "349M2025",
+      "brand": "VAXIGRIP",
+      "ingredient": "Vacuna antiinfluenza trivalente tipo A y B (virus fraccionados, inactivados)",
+      "form": "Suspensión",
+      "expiry": "19-dic-2030",
+      "page": 27
+    },
+    {
+      "registration": "350M2025",
+      "brand": "EMINOD",
+      "ingredient": "Fingolimod",
+      "form": "Cápsula",
+      "expiry": "18-dic-2030",
+      "page": 27
+    },
+    {
+      "registration": "351M2025",
+      "brand": "NYXIR",
+      "ingredient": "Melatonina",
+      "form": "Tableta",
+      "expiry": "18-dic-2030",
+      "page": 27
+    },
+    {
+      "registration": "352M2025",
+      "brand": "ORAFILM LOV",
+      "ingredient": "Sildenafil",
+      "form": "Laminilla",
+      "expiry": "18-dic-2030",
+      "page": 27
+    }
+  ]
+}

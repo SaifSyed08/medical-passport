@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { MODELS, HttpError, transcribe, chatJSON, chatJSONObject, speech } from "./openai.mjs";
 import { LOCAL_MODELS, transcribeLocal, chatJSONLocal, chatJSONObjectLocal, speechLocal, localStatus, translateRecordLocal } from "./local.mjs";
 import { interpretLocal } from "./localInterpret.mjs";
-import { contextByRules } from "./rules.mjs";
+import { localizeContextItems } from "./rules.mjs";
 import { cachedTranslation, recordKey } from "./recordCache.mjs";
 import { addReadings, READINGS_SCHEMA, readingsPrompt } from "./readings.mjs";
 import {
@@ -18,15 +18,28 @@ import {
   CONTEXT_SCHEMA, contextPrompt, contextUser,
   EQUIV_SCHEMA, equivPrompt, langName,
 } from "./prompts.mjs";
-import { findCurated, curatedMentionedIn, curatedEquivalent, equivalentLine, norm, localizeDrug, localizeNames } from "./drugs.mjs";
+import { findCurated, curatedMentionedIn, curatedEquivalent, equivalentLine, norm, localizeDrug } from "./drugs.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PROD = process.argv.includes("--prod") || process.env.NODE_ENV === "production";
 const PORT = Number(process.env.PORT || 5173);
 const HTTPS_PORT = Number(process.env.HTTPS_PORT || 5443);
 
+const localhostOnly = process.argv.includes("--localhost");
+const bindHost = localhostOnly ? "127.0.0.1" : undefined;
 const app = express();
 app.disable("x-powered-by");
+if (localhostOnly) {
+  const hosts = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
+  app.use((req, res, next) => {
+    const host = req.get("host");
+    const origin = req.get("origin");
+    if (!hosts.has(host) || (origin && origin !== `http://${host}`) || req.get("sec-fetch-site") === "cross-site" && req.path.startsWith("/api/")) {
+      return res.sendStatus(403);
+    }
+    next();
+  });
+}
 
 // Optional access code for when the server is reachable from the internet (e.g. through a tunnel):
 // open https://<host>/?code=<ACCESS_CODE> once on the phone; a cookie keeps it unlocked.
@@ -227,14 +240,6 @@ app.post("/api/interpret", wrap(async (req, res) => {
 
 /* ---------------------------------------------------------------- record context */
 
-function recordIds(record) {
-  const ids = new Set();
-  for (const v of Object.values(record || {})) {
-    if (Array.isArray(v)) for (const item of v) if (item && typeof item.id === "string") ids.add(item.id);
-  }
-  return ids;
-}
-
 app.post("/api/context", wrap(async (req, res) => {
   const text = str(req.body?.text, 2000).trim();
   const record = req.body?.record;
@@ -244,8 +249,11 @@ app.post("/api/context", wrap(async (req, res) => {
   const history = arr(req.body?.history, 6).map((h) => ({ speaker: str(h?.speaker, 20), text: str(h?.text, 600) }));
   const shown = arr(req.body?.shown, 40).map((s) => str(s, 60));
   const t0 = Date.now();
-  // On the device the record is checked by rules: no model, nothing to send anywhere.
-  const out = onDevice(req) ? { items: contextByRules({ record, text, speaker: str(req.body?.speaker, 40), doctorLang }) } : await brain(req).chatJSON({
+  if (onDevice(req)) {
+    const { default: engine } = await import("../TandemPrivate.swiftpm/Resources/context.cjs");
+    return res.json(engine.checkPrivateContext({ record, text, local, doctorLang, speaker: str(req.body?.speaker, 40) }));
+  }
+  const out = await brain(req).chatJSON({
     name: "record_context",
     schema: CONTEXT_SCHEMA,
     system: contextPrompt({ doctorLang, local }),
@@ -256,12 +264,7 @@ app.post("/api/context", wrap(async (req, res) => {
     // second later, but the translation never waits for them (they run beside the interpreter call).
     effort: process.env.CONTEXT_EFFORT || "low",
   });
-  const ids = recordIds(record);
-  // Medicine names on the cards read the local way (salbutamol -> albuterol for a US clinician).
-  const home = code(record?.patient?.homeCountry, local).toUpperCase();
-  const items = arr(out.items, 3)
-    .filter((i) => ids.has(i.id))
-    .map((i) => ({ ...i, title: localizeNames(i.title, home, local), detail: localizeNames(i.detail, home, local), why: localizeNames(i.why, home, local) }));
+  const items = localizeContextItems(arr(out.items, 3), record, local);
   res.json({ items, ms: Date.now() - t0 });
 }));
 
@@ -467,14 +470,14 @@ async function certificate() {
   return { key: pems.private, cert: pems.cert };
 }
 
-http.createServer(app).listen(PORT, () => {
+http.createServer(app).listen(PORT, bindHost, () => {
   console.log(`\nParity (${PROD ? "prod" : "dev"})`);
   console.log(`  this computer:  http://localhost:${PORT}`);
   console.log(`  models: stt=${MODELS.stt} llm=${MODELS.llm} context=${MODELS.context} tts=${MODELS.tts}`);
   if (!process.env.OPENAI_API_KEY) console.log("  WARNING: OPENAI_API_KEY is not set");
   if (ACCESS_CODE) console.log(`  locked: open any URL with ?code=${ACCESS_CODE} once per device`);
 });
-if (!process.argv.includes("--no-https")) {
+if (!localhostOnly && !process.argv.includes("--no-https")) {
   certificate()
     .then((tls) => {
       https.createServer(tls, app).listen(HTTPS_PORT, () => {
