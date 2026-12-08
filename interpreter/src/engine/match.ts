@@ -201,5 +201,7 @@ export function expand(refs: Iterable<string>): Exposure {
   }
   return { ings, groups };
 }
+/** An everyday word that must not be read as a drug by near-spelling. */
+export const isOrdinaryWord = (w: string) => deny.has(fold(w)) || SPANISH_VERB.test(w);
 export const atcOf = (rx: string) => kb.ing[rx]?.slice(1) || [];
 export const ingName = (rx: string) => kb.ing[rx]?.[0] || rx;

@@ -4,7 +4,7 @@
 //   2. rule:     the line exposes the patient to a group that a reviewed rule ties to a condition, lab or medicine on record
 // Everything else (own medicines, conditions talked about, symptoms that point at history, whole-section questions)
 // is "relevant": shown, never flashed.
-import { kb, tokenize, findDrugs, findPatterns, hasPattern, expand, atcOf, ingName, type Token, type Span, type Exposure } from "./match.ts";
+import { kb, tokenize, findDrugs, findPatterns, hasPattern, expand, atcOf, ingName, isOrdinaryWord, type Token, type Span, type Exposure } from "./match.ts";
 import { profileFor, type Profile, type Row } from "./profile.ts";
 import { mentionIntent } from "../../server/mentionIntent.mjs";
 import { patientDialogue } from "../../server/dialogueScope.mjs";
@@ -65,7 +65,7 @@ type Intent = "planned" | "unspecified" | "question" | "hypothetical" | "avoided
 const RISKY: Intent[] = ["planned", "unspecified", "question", "hypothetical"];
 const DIVIDER = /[;!?¿:\n]|[.](?!\d)|\b(?:but|pero|instead(?! of)|en cambio)\b/i;
 // Allergy-specific words only: "call us if you have a reaction" is counselling, not an allergy report.
-const ALLERGY_WORDS = /(?<![\p{L}])(?:allerg\w*|al[eé]rgic\w*|alergi\w*|anaphyla\w*|anafila\w*|react(?:s|ed)? to|reacciona\w* (?:a|con))(?![\p{L}])|アレルギー|एलर्जी/iu;
+const ALLERGY_WORDS = /(?<![\p{L}])(?:allerg\w*|al[eé]rgic\w*|alergi\w*|anaphyla\w*|anafila\w*|react(?:s|ed)? to|reactions? to|reacci[oó]n (?:a|con)|reacciona\w* (?:a|con))(?![\p{L}])|アレルギー|एलर्जी/iu;
 // Someone else's medicine: a relative or friend as the subject of the clause, in any of the four languages.
 const OTHER_PERSON = /\b(?:my|his|her|our|your)\s+(?:mother|father|mom|mum|dad|sister|brother|wife|husband|partner|son|daughter|child|kid|baby|grandmother|grandfather|grandma|grandpa|cousin|aunt|uncle|roommate|friend|neighbou?r|coworker)\b|(?<![\p{L}])(?:mi|su|tu)\s+(?:madre|padre|mam[aá]|pap[aá]|hermana|hermano|esposa|esposo|marido|pareja|hija|hijo|beb[eé]|abuela|abuelo|prim[oa]|t[ií][oa]|amig[oa]|vecin[oa]|compañer[oa])(?![\p{L}])|(?:मेरी?|मेरो)\s*(?:आमा|बुबा|बहिनी|दिदी|भाइ|दाजु|श्रीमती|श्रीमान|छोरा|छोरी|साथी)|(?:母|父|妻|夫|姉|妹|兄|弟|息子|娘|友達|ルームメイト)(?:が|は)/iu;
 // Past use downgrades an alert, so it needs real evidence: a distant time ("in 2019", "years ago", "as a child"),
@@ -73,7 +73,7 @@ const OTHER_PERSON = /\b(?:my|his|her|our|your)\s+(?:mother|father|mom|mum|dad|s
 // A bare "I took two Advil" is recent use and keeps its alert.
 const DISTANT = /\b(?:in|en|back in|del|de)\s+(?:(?:early|late|principios de|finales de)\s+)?(?:19|20)\d\d\b(?!\s*(?:mg|mcg|ml|units?|unidades))|\byears? ago\b|(?<![\p{L}])hace\s+(?:\p{L}+\s+){0,3}(?:años|meses)(?![\p{L}])|\bas a (?:child|kid)\b|\bwhen I was\b|\bde (?:niñ[oa]|pequeñ[oa]|chic[oa])\b|\bcuando era\b|[०-९]{4}\s*मा|पहिले|थियो|थिए/iu;
 const PAST_VERB = /(?<![\p{L}])(?:took|was given|had taken|used to take|gave me|made my|me dieron|me pusieron|me inyectaron|me tomé|tomé|tomaba)(?![\p{L}])/iu;
-const REACTION = /(?<![\p{L}])(?:swell\w*|swollen|hives|rash|broke out|throat|vomit\w*|threw up|couldn'?t breathe|hinch\w*|ronchas|roncha|garganta|vomit[eé]|erupci[oó]n|sarpullido|me ahogu[eé]|no pod[ií]a respirar)(?![\p{L}])/iu;
+const REACTION = /(?<![\p{L}])(?:swell\w*|swollen|hives|rash|broke out|throat|vomit\w*|threw up|couldn'?t breathe|can'?t breathe|wheez\w*|hinch\w*|ronchas|roncha|garganta|vomit[eé]|erupci[oó]n|sarpullido|me ahogu[eé]|no pod[ií]a respirar)(?![\p{L}])/iu;
 // A year only counts when it is behind us: "follow up in 2027" is a plan.
 const thisYear = new Date().getFullYear();
 const distant = (clause: string) => { const m = clause.match(DISTANT); if (!m) return false; const y = m[0].match(/(?:19|20)\d\d/); return !y || Number(y[0]) < thisYear; };
@@ -82,7 +82,12 @@ const NOW = /\b(?:minutes ago|hours? ago|an hour ago|today|now|this morning|toni
 const ASKING = /\b(?:have you (?:ever )?(?:taken|had|used|been given|received)|can you take|could you take|is it ok(?:ay)? (?:if|to)|ha tomado|ha usado|le han dado|puede tomar|puedo tomar|podr[ií]a tomar)\b/i;
 // A negator governs a mention when only other drug names and list words stand between them:
 // "no aspirin, ibuprofen or naproxen", "instead of Keflex", "we won't do ibuprofen". "Not sure, let's give ibuprofen" stays live.
-const NEGATOR = /(?<![\p{L}])(?:avoid(?:ing)?|evit\w*|without|sin|stop(?:ping)?|won'?t(?:\s+(?:do|give|use|start|prescribe|be giving|be using))?|will not(?:\s+(?:do|give|use|start|prescribe))?|do not (?:give|take|use|start)|don'?t (?:give|take|use|start)|never (?:take|use|give)|nunca (?:tome|use|tomes)|no (?:tome|tomes|use|tomar|usar|le d[eé])|stay away from|hold(?:ing)? (?:off on|the)?|skip|instead of|en lugar de|en vez de|rather than|(?:ya )?no (?:tomo|uso|estoy tomando|me tomo)|dej[eé] de tomar|stopped taking|no longer tak\w+|no (?:le |te |lo |la )?(?:vamos|voy) a (?:dar|usar|recetar|poner|indicar|empezar)|no|not|never|nunca|ni)(?![\p{L}])/giu;
+const NEGATOR = /(?<![\p{L}])(?:neither|nada de|(?<=\brather\b[^.;!?]*)than|avoid(?:ing)?|evit\w*|without|sin|(?<!(?:don'?t|do not|never|no)\s+)stop(?:ping)?|won'?t(?:\s+(?:do|give|use|start|prescribe|be giving|be using))?|will not(?:\s+(?:do|give|use|start|prescribe))?|do not (?:give|take|use|start)|don'?t (?:give|take|use|start)|never (?:take|use|give)|nunca (?:tome|use|tomes)|no (?:tome|tomes|use|tomar|usar|le d[eé])|stay away from|hold(?:ing)? (?:off on|the)?|(?<!(?:don'?t|do not|never)\s+)skip|instead of|en lugar de|en vez de|rather than|(?:ya )?no (?:tomo|uso|estoy tomando|me tomo)|dej[eé] de tomar|stopped taking|no longer tak\w+|no (?:le |te |lo |la )?(?:vamos|voy) a (?:dar|usar|recetar|poner|indicar|empezar)|no|not|never|nunca|ni)(?![\p{L}])/giu;
+const PREFERRED_AFTER = /^\s*(?:is|are|es|est[aá]|would be|ser[ií]a)\s+(?:better|fine|ok|okay|good|safe|preferred|the way to go|mejor|bien|buen[oa]|segur[oa])\b/iu;
+// A rejection after the name: "ibuprofen isn't a good idea", "ketorolac is not an option", "el propranolol no le conviene".
+const REJECTED_AFTER = /^\s*(?:(?:is|are)\s+(?:out|off the table|contraindicated|a bad idea|not (?:a good idea|an option|safe|recommended|ok(?:ay)?|for you))|is a no.?go|(?:isn'?t|aren'?t)\s+(?:a good idea|an option|safe|recommended|ok(?:ay)?|for you)|(?:est[aá]|queda)\s+(?:contraindicad|descartad)\w*|no (?:se )?(?:lo |la |le |te )?recomiendo|no (?:le |te )?(?:conviene|sirve|es (?:buena idea|opci[oó]n|segur[oa])))/iu;
+// "...it has aspirin", "...porque contiene aspirina": an explanation of the drug just named takes that drug's intent.
+const CONTAINS_BEFORE = /(?:\b(?:it|that|which|this|they)\s+(?:has|have|contains?|is)|(?<![\p{L}])(?:tiene|contiene|lleva|trae))\s*$/iu;
 const LIST_WORDS = /(?<![\p{L}])(?:or|and|nor|either|any|the|a|an|y|o|ni|nada de|de|el|la|los|las|for you|para usted|ni tampoco|you|le|te|usted)(?![\p{L}])|[,/]/giu;
 function negatedList(text: string, sp: Span, clauseStart: number, drugs: Span[]) {
   const before = text.slice(clauseStart, sp.s);
@@ -91,8 +96,12 @@ function negatedList(text: string, sp: Span, clauseStart: number, drugs: Span[])
   if (!last) return false;
   let between = text.slice(clauseStart + last.index! + last[0].length, sp.s);
   const offset = clauseStart + last.index! + last[0].length;
+  if (/^\s*[,:]/.test(between)) return false; // "No, ibuprofen is fine", "No: give it" (checked before list names are cut out)
+  // "Instead of azithromycin, amoxicillin": a substitution negates one name, not a list.
+  if (/instead of|en lugar de|en vez de|rather than|than/i.test(last[0]) && drugs.some((d) => d.s >= offset && d.e <= sp.s)) return false;
+  // "Skip the azithromycin, amoxicillin is better": the last name starts a new statement.
+  if (PREFERRED_AFTER.test(text.slice(sp.e))) return false;
   for (const d of drugs) if (d.s >= offset && d.e <= sp.s) between = between.replace(text.slice(d.s, d.e), " ");
-  if (/^\s*[,:]/.test(between)) return false; // "No, ibuprofen is fine", "No: give it"
   return between.replace(LIST_WORDS, " ").trim().split(/\s+/).filter(Boolean).length === 0;
 }
 
@@ -108,9 +117,12 @@ function allergyGoverns(text: string, sp: Span, clauseStart: number, clauseEnd: 
   }
   return false;
 }
-const OTHER_VERB = /(?<![\p{L}])(?:takes|is taking|was taking|has been taking|took|is on|was on|uses|used|was given|gets|had|has|is allergic|est[aá] tomando|is using|anda tomando|tak(?:es|ing) his|tak(?:es|ing) her|toma|tomaba|tom[oó]|se toma|usa|le dieron|le dan|es al[eé]rgic[oa]|tiene|tuvo)(?![\p{L}])/iu;
+const OTHER_VERB = /(?<![\p{L}])(?:needs|said \w+ helps (?:her|him)|helps (?:her|him)|est[aá] con|necesita|le recetaron|le recet[oó]|le ayuda|takes|is taking|was taking|has been taking|took|is on|was on|uses|used|was given|gets|had|has|is allergic|est[aá] tomando|is using|anda tomando|tak(?:es|ing) his|tak(?:es|ing) her|toma|tomaba|tom[oó]|se toma|usa|le dieron|le dan|es al[eé]rgic[oa]|tiene|tuvo)(?![\p{L}])/iu;
 
-function intentOf(text: string, sp: Span, drugs: Span[] = []): Intent {
+// How patients describe their own reactions without the word "allergic".
+const OWN_REACTION = /(?<![\p{L}])(?:can'?t take|cannot take|can not take|unable to take|not supposed to take|makes me (?!feel better|better)\w+|made me \w+|breaks? me out|I can'?t breathe|no puedo tomar|no debo tomar|me hace (?:daño|mal)|me cae mal|me (?:da|dan|dio|dieron) (?:ronchas|comez[oó]n|alergia|urticaria)|me hincha|me cierra la garganta|gives? me (?:an? )?(?:asthma|hives|rash|reaction|attack|swelling|ronchas)\w*|(?:almost|nearly) killed me|don'?t get along|casi me mata)(?![\p{L}])/iu;
+
+function intentOf(text: string, sp: Span, drugs: Span[] = [], speaker = "clinician"): Intent {
   const prefix = text.slice(0, sp.s).split(DIVIDER).at(-1) || "";
   const suffix = text.slice(sp.e).split(DIVIDER)[0] || "";
   const clause = prefix + text.slice(sp.s, sp.e) + suffix;
@@ -119,10 +131,14 @@ function intentOf(text: string, sp: Span, drugs: Span[] = []): Intent {
   const relative = clause.match(OTHER_PERSON);
   const rest = clause.replace(OTHER_PERSON, "");
   const latin = relative && /[a-z]/i.test(relative[0]);
-  if (relative && (!latin || OTHER_VERB.test(rest)) && !/(?<![\p{L}])(?:I|me|my own|you|para usted|usted|para m[ií]|I am|I'm|estoy|te|tú|le(?! (?:dieron|dan|dio|daban))|lo)(?![\p{L}])/iu.test(rest)) return "other-person";
+  if (relative && (!latin || OTHER_VERB.test(rest)) && !/(?<![\p{L}])(?:I|me|my own|you|para usted|usted|para m[ií]|I am|I'm|estoy|te|tú|le(?! (?:dieron|dan|dio|daban|recetaron|recet[oó]|ayuda))|lo)(?![\p{L}])/iu.test(rest)) return "other-person";
   const clauseStart = sp.s - prefix.length, clauseEnd = sp.e + suffix.length;
-  if (ALLERGY_WORDS.test(clause) && !ASKING.test(clause) && !NOT_ALLERGIC.test(clause) && allergyGoverns(text, sp, clauseStart, clauseEnd)) return "allergy-report";
-  if (PAST.test(clause) && !NOW.test(clause) && !ASKING.test(clause)) return "past";
+  // A patient talking about their allergies may pause ("allergic to, um, you know, amoxicillin"); a clinician's counselling may not.
+  if (ALLERGY_WORDS.test(clause) && !ASKING.test(clause) && !NOT_ALLERGIC.test(clause) && (speaker === "patient" || allergyGoverns(text, sp, clauseStart, clauseEnd))) return "allergy-report";
+  if (/(?<![\p{L}])(?:throw (?:it|them) (?:out|away)|get rid of (?:it|them)|t[ií]r(?:el[oa]s?|elo))(?![\p{L}])/iu.test(suffix)) return "avoided";
+  if (speaker === "patient" && !/[?¿]/.test(clause) && (OWN_REACTION.test(clause) || (/\b(?:when|whenever|every time|cuando|cada vez que)\b/i.test(clause) && REACTION.test(clause.replace(/can'?t breathe/i, "couldn't breathe"))))) return "allergy-report";
+  if (REJECTED_AFTER.test(text.slice(sp.e))) return "avoided";
+  if (PAST.test(clause) && !NOW.test(clause) && !ASKING.test(clause) && !NOT_ALLERGIC.test(clause)) return "past";
   const base = mentionIntent(text, sp.s, sp.e) as string;
   // An avoidance cue elsewhere in the clause ("...and avoid alcohol", "don't take more than four") is not about this drug:
   // only a negator that governs the mention counts (below).
@@ -173,21 +189,25 @@ export function checkLine(input: Input): Item[] {
   for (const m of drugs) {
     let e = expand(m.refs);
     if (inNoContrast(m)) e = { ings: new Set([...e.ings].filter((rx) => !kb.groups["iodinated-contrast"].members.includes(rx))), groups: new Set([...e.groups].filter((g) => g !== "iodinated-contrast" && g !== "gadolinium")) };
-    if (e.ings.size || e.groups.size) exposures.push({ ...e, span: m, surface: m.surface, intent: intentOf(text, m, drugs), fuzzy: m.fuzzy });
+    if (e.ings.size || e.groups.size) exposures.push({ ...e, span: m, surface: m.surface, intent: intentOf(text, m, drugs, input.speaker), fuzzy: m.fuzzy });
   }
   const ownMeds = profile.sections.medications as { id: string; name: string; generic: string }[];
   const ownNames = new Set(ownMeds.flatMap((m) => [m.name, str(m.name).split(/\s+/)[0], str(m.generic).split(/[\s+]/)[0]]).map((n) => fold(stripDose(n))));
   for (const m of findMentions(text, ownMeds) as { start: number; end: number; surface: string; name: string; med: Row | null }[]) {
     if (!m.med) continue;
     // A near-spelling counts only against the patient's own names: "water" is not the curated brand "Bayer".
-    if (fold(m.surface) !== fold(m.name) && !ownNames.has(fold(m.name))) continue;
+    const near = fold(m.surface) !== fold(m.name);
+    if (near && (!ownNames.has(fold(m.name)) || (/[a-z]/i.test(m.surface) && str(m.name).replace(/[^\p{L}]/gu, "").length <= 7) || isOrdinaryWord(m.surface))) continue; // "flexion" is not Flexon
     const entry = profile.meds.find((x) => x.row.id === m.med!.id);
     const span = { s: m.start, e: m.end };
-    const intent = intentOf(text, span, drugs);
+    const intent = intentOf(text, span, drugs, input.speaker);
     if (intent === "other-person") continue;
     add(m.med, "relevant", 1, rowTitle(m.med), [str(m.med.generic), str(m.med.dose), str(m.med.schedule)].filter(Boolean).join(" · "), `${L.own}${intent in L.intent ? ` ${L.intent[intent]}` : ""}`);
-    if (entry) exposures.push({ ings: entry.ings, groups: entry.groups, span, surface: m.surface, intent });
+    if (entry) exposures.push({ ings: entry.ings, groups: entry.groups, span, surface: m.surface, intent, fuzzy: near });
   }
+  // "Don't take Excedrin either, it has aspirin": the explained ingredient follows the drug before it.
+  exposures.sort((a, b) => a.span.s - b.span.s);
+  for (let i = 1; i < exposures.length; i++) if (CONTAINS_BEFORE.test(text.slice(Math.max(0, exposures[i].span.s - 40), exposures[i].span.s))) exposures[i].intent = exposures[i - 1].intent;
   const clauseHasNoContrast = (sp: Span) => { const c = clauseOf(text, sp); return noContrast.some((n) => n.s >= c.s && n.e <= c.e); };
   for (const [, proc] of Object.entries(kb.procedures)) {
     for (const sp of findPatterns(text, tokens, proc.say)) {
@@ -210,7 +230,8 @@ export function checkLine(input: Input): Item[] {
       const f = inGroup ? nameIn(kb.groups[inGroup].name, lang) : ingName(sameIng!);
       // Cite the ingredient that matched, with its own ATC code, not the first ingredient of a combination.
       const member = sameIng || [...x.ings].find((rx) => kb.groups[inGroup!].members.includes(rx));
-      const code = member && inGroup ? atcOf(member).find((c) => kb.groups[inGroup].atc.some((p) => c.startsWith(p))) : "";
+      const codes = member && inGroup ? atcOf(member).filter((c) => kb.groups[inGroup].atc.some((p) => c.startsWith(p))) : [];
+      const code = codes.find((c) => !c.startsWith("B01")) || codes[0] || "";
       const evidence = [member ? `${ingName(member)} · RxCUI ${member}` : "", code ? `ATC ${code}` : inGroup && !member ? `ATC ${kb.groups[inGroup].atc[0]}` : ""].filter(Boolean).join(" · ");
       const said = x.fuzzy ? L.heard(x.surface, member ? ingName(member) : f) : x.surface;
       const how = x.ings.size && inGroup && code?.startsWith("N02BB") ? L.cross(said, f) : x.ings.size && inGroup ? L.member(said, f) : x.ings.size > 1 && sameIng ? L.contains(said, ingName(sameIng)) : x.fuzzy ? `${said}.` : "";

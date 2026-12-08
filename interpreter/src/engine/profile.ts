@@ -71,10 +71,11 @@ export function compileProfile(record: Record<string, unknown>): Profile {
     for (const g of e.groups) push(p.medGroups, g, row);
   }
   // A condition entry that is denied or resolved ("No diabetes", "Gestational diabetes (2019, resolved)") is no basis for a rule.
-  const inactive = /^\s*(?:no|sin|niega|denies|negative for|negativo)\b|\b(?:resolved|resuelt[oa]|remitid[oa]|ruled out|descartad[oa])\b/i;
+  // "Resolved" only counts for the condition itself (the end of the entry or its status), not "CKD 3b, AKI resolved".
+  const denied = /^\s*(?:no|not|sin|niega|denies|negative for|negativo para)\b|\b(?:not pregnant|no embarazada|test negative|prueba negativa|negative pregnancy test)\b/i;
+  const ended = /\(?\s*(?:\d{4},?\s*)?(?:resolved|resuelt[oa]|remitid[oa]|ruled out|descartad[oa])\s*\)?\s*$/i;
   for (const row of p.sections.conditions) {
-    const text = [str(row.name), str(row.status)].join(" ");
-    if (inactive.test(text)) continue;
+    if (denied.test(str(row.name)) || ended.test(str(row.name)) || /^(?:resolved|inactive|resuelt[oa]|inactiv[oa]|ruled out)$/i.test(str(row.status).trim())) continue;
     for (const c of conditionsIn(str(row.name), "record")) push(p.basis, c, row);
   }
   for (const row of p.sections.labs) {

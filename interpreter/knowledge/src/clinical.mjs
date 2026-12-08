@@ -89,7 +89,7 @@ export const STOP_TERMS = ["iodine", "dye", "contrast", "water", "oxygen", "air"
 export const MEXICO_BRANDS = {
   "Tempra": ["acetaminophen"], "Conmel": ["dipyrone"], "Neo-Melubrina": ["dipyrone"], "Buscapina": ["butylscopolamine"],
   "Buscapina Compositum": ["butylscopolamine", "dipyrone"], "Dolo-Neurobión": ["diclofenac", "thiamine", "pyridoxine"],
-  "Benzetacil": ["penicillin g"], "Pentrexyl": ["ampicillin"], "Clamoxin": ["amoxicillin"],
+  "Benzetacil": ["penicillin g"], "Penprocilina": ["penicillin g"], "Bencilpenicilina": ["penicillin g"], "Pentrexyl": ["ampicillin"], "Clamoxin": ["amoxicillin"],
   "Dolac": ["ketorolac"], "Flanax": ["naproxen"], "Mesulid": ["nimesulide"], "Arcoxia": ["etoricoxib"], "Rantudil": ["acemetacin"],
   "Tafil": ["alprazolam"], "Rivotril": ["clonazepam"], "Losec": ["omeprazole"], "Eutirox": ["levothyroxine"], "Norvas": ["amlodipine"],
   "Lopresor": ["metoprolol"], "Dabex": ["metformin"], "Tramal": ["tramadol"], "Ciprobay": ["ciprofloxacin"], "Flagyl": ["metronidazole"],
@@ -108,7 +108,7 @@ export const SYNONYMS = {
   albuterol: ["salbutamol", "サルブタモール", "सल्बुटामोल"],
   epinephrine: ["adrenalina", "epinefrina", "adrenaline"],
   dipyrone: ["metamizole", "metamizol", "dipirona", "dipyrone", "neomelubrina", "neo melubrina"],
-  amoxicillin: ["amoxicilina", "アモキシシリン", "サワシリン", "एमोक्सिसिलिन", "अमोक्सिसिलिन"],
+  amoxicillin: ["amox", "amoxi", "amoxil", "amoxicilina", "アモキシシリン", "サワシリン", "एमोक्सिसिलिन", "अमोक्सिसिलिन"],
   "amoxicillin / clavulanate": ["augmentin", "amoxiclav", "amoxicilina clavulanato", "amoxicilina con acido clavulanico", "オーグメンチン"],
   ampicillin: ["ampicilina", "アンピシリン", "एम्पिसिलिन"],
   ibuprofen: ["ibuprofeno", "ibuprophen", "イブプロフェン", "आइबुप्रोफेन", "इबुप्रोफेन"],
