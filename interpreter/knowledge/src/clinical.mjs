@@ -71,7 +71,7 @@ export const GROUPS = {
     name: { en: "iodinated contrast", es: "medio de contraste yodado", ja: "ヨード造影剤", ne: "कन्ट्रास्ट डाइ" },
     atc: ["V08A"],
     terms: ["contrast", "contrast dye", "iv contrast", "iodinated contrast", "iodine contrast", "contrast media", "contrast medium", "iodine dye", "x ray dye", "ct dye", "iv dye", "dye for the scan", "dye for your scan", "dye for the ct", "dye for your ct",
-      "contraste", "medio de contraste", "contraste yodado", "al yodo", "yodo de los", "yodo del", "yodo para", "造影剤", "造影", "ヨード", "कन्ट्रास्ट", "कन्ट्राष्ट", "डाइ", "डाई"],
+      "contraste", "medio de contraste", "contraste yodado", "contrastad*", "al yodo", "yodo de los", "yodo del", "yodo para", "造影剤", "造影", "ヨード", "कन्ट्रास्ट", "कन्ट्राष्ट", "डाइ", "डाई"],
   },
   gadolinium: { name: { en: "gadolinium contrast", es: "gadolinio" }, atc: ["V08CA"], exclude: ["V08CA05", "V08CA07"], terms: ["gadolinium", "gadolinio", "mri contrast"] },
   "inhaled-asthma": { name: { en: "asthma inhaler", es: "inhalador para asma" }, atc: ["R03A", "R03B"], terms: [] },
@@ -103,7 +103,7 @@ export const EXTRA_INGREDIENTS = [["10582", "levothyroxine", "H03AA01"], ["3523"
 
 // Spanish and other names for ingredients that a suffix rule cannot derive (build-kb derives -cillin→-cilina, -ol, -ida…).
 export const SYNONYMS = {
-  aspirin: ["aspirina", "acido acetilsalicilico", "acetylsalicylic acid", "bayer", "bayer aspirin", "ecotrin", "bufferin", "aspirina bayer", "アスピリン", "एस्पिरिन"],
+  aspirin: ["disprin", "aspirina", "acido acetilsalicilico", "acetylsalicylic acid", "bayer", "bayer aspirin", "ecotrin", "bufferin", "aspirina bayer", "アスピリン", "एस्पिरिन"],
   acetaminophen: ["paracetamol", "acetaminofen", "acetaminofeno", "tylenol", "アセトアミノフェン", "カロナール", "पारासिटामोल", "सिटामोल", "cetamol"],
   albuterol: ["salbutamol", "サルブタモール", "सल्बुटामोल"],
   epinephrine: ["adrenalina", "epinefrina", "adrenaline"],
@@ -111,7 +111,8 @@ export const SYNONYMS = {
   amoxicillin: ["amox", "amoxi", "amoxil", "amoxicilina", "アモキシシリン", "サワシリン", "एमोक्सिसिलिन", "अमोक्सिसिलिन"],
   "amoxicillin / clavulanate": ["augmentin", "amoxiclav", "amoxicilina clavulanato", "amoxicilina con acido clavulanico", "オーグメンチン"],
   ampicillin: ["ampicilina", "アンピシリン", "एम्पिसिलिन"],
-  ibuprofen: ["ibuprofeno", "ibuprophen", "イブプロフェン", "आइबुप्रोफेन", "इबुप्रोफेन"],
+  ibuprofen: ["ibuprofeno", "ibuprophen", "brufen", "ibugesic", // Brufen, Ibugesic, Disprin: common in Nepal and India
+    "ブルフェン", "イブプロフェン", "आइबुप्रोफेन", "इबुप्रोफेन"],
   diclofenac: ["diclofenaco", "voltaren", "ジクロフェナク", "डाइक्लोफेनाक", "डिक्लोफेनाक"],
   ketorolac: ["ketorolaco", "toradol", "dolac", "ケトロラク", "केटोरोलाक"],
   naproxen: ["naproxeno", "aleve", "flanax", "ナプロキセン"],
@@ -254,7 +255,7 @@ export const SYMPTOMS = {
 // ---------------------------------------------------------------- procedures: exposures a plan can carry
 export const PROCEDURES = {
   "ct-contrast": {
-    say: ["ct with contrast", "contrast ct", "contrast enhanced ct", "ct angiogra*", "cta", "ct scan with contrast", "tac con contraste", "tomografia con contraste", "造影ct", "造影剤"],
+    say: ["ct with contrast", "contrast ct", "contrast enhanced ct", "ct angiogra*", "cta", "ct scan with contrast", "tac con contraste", "tomografia con contraste", "tomografia contrastada", "tac contrastada", "造影ct", "造影剤"],
     exposure: "iodinated-contrast",
   },
   ct: {
@@ -262,11 +263,11 @@ export const PROCEDURES = {
     say: ["ct", "ct scan", "cat scan", "computed tomography", "tac", "tomografia*", "シーティー", "सिटी स्क्यान", "सिटी", "सीटी"],
     possible: "iodinated-contrast",
   },
-  angiogram: { say: ["angiogra*", "cardiac cath*", "cateterismo", "angiografia*", "pyelogra*", "urogra*"], exposure: "iodinated-contrast" },
+  angiogram: { say: ["angiogra*", "angiotomografia*", "angio tac", "cardiac cath*", "cateterismo", "angiografia*", "pyelogra*", "urogra*"], exposure: "iodinated-contrast" },
   "mri-contrast": { say: ["mri with contrast", "mri with gadolinium", "resonancia con contraste", "resonancia con gadolinio", "gadolinium", "gadolinio"], exposure: "gadolinium" },
 };
 // Phrases that remove contrast from a plan, matched before anything else in a clause.
-export const NO_CONTRAST = ["in contrast", "contrast between", "the contrast is", "contraste entre", "by contrast", "contrast to", "contrast with", "en contraste", "por contraste", "non contrast", "noncontrast", "without contrast", "without iv contrast", "without dye", "no contrast", "sin contraste", "sin medio de contraste", "simple sin contraste", "造影なし", "単純ct"];
+export const NO_CONTRAST = ["in contrast", "contrast between", "the contrast is", "contraste entre", "by contrast", "en contraste", "por contraste", "non contrast", "noncontrast", "without contrast", "without iv contrast", "without dye", "no contrast", "sin contraste", "sin medio de contraste", "simple sin contraste", "造影なし", "単純ct"];
 
 // ---------------------------------------------------------------- rules (exposure × patient state)
 // exposure: a group id or an ingredient name. patient: a condition id, or "med:<group>" for a medicine the patient takes,
